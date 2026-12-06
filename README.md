@@ -2,7 +2,7 @@
 
 Lo-fi and tape-coloration multi-effect VST3 plugin, built with JUCE 9.0.5 and CMake.
 
-**Status: Phase 2a (signal chain, input and output gain).** The plugin builds as a VST3 and as a Standalone app. Input and output gain run through the signal chain. The effect modules are not implemented yet. See [PROJECT_STATUS.md](PROJECT_STATUS.md). The parameter reference, rebuilt from the earlier plugin's screenshots, is in [Docs/PARAMETERS.md](Docs/PARAMETERS.md).
+**Status: Phase 2b (noise generator).** The plugin builds as a VST3 and as a Standalone app. Input gain, the noise generator and output gain run through the signal chain. The effect modules are not implemented yet. See [PROJECT_STATUS.md](PROJECT_STATUS.md). The parameter reference, rebuilt from the earlier plugin's screenshots, is in [Docs/PARAMETERS.md](Docs/PARAMETERS.md).
 
 This tree was rebuilt from the master specification and the project documents after the earlier repository was lost (see [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)). It does not reproduce that earlier code, so its sound and parameters will differ from the approved renders.
 
@@ -61,7 +61,7 @@ Outputs (GCC build):
 
 ## Tests
 
-The unit tests are a console app, `HordakTests`. It builds with the plugin and runs without a window:
+The unit tests are a console app, `HordakTests`. It covers the DSP infrastructure, the noise engine and the parameter wiring. It builds with the plugin and runs without a window:
 
 ```bash
 build/gcc/HordakTests_artefacts/Release/HordakTests

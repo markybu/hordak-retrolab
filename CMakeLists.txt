@@ -26,6 +26,7 @@ endif()
 # Sources shared by the plugin and the unit tests, so both compile the same code.
 set(HORDAK_DSP_SOURCES
     Source/DSP/ModuleBase.cpp
+    Source/DSP/NoiseEngine.cpp
     Source/DSP/SignalChain.cpp)
 
 set(HORDAK_PARAMETER_SOURCES
@@ -96,6 +97,7 @@ juce_generate_juce_header(HordakTests)
 target_sources(HordakTests
     PRIVATE
         Tests/DSPTests.cpp
+        Tests/NoiseTests.cpp
         ${HORDAK_DSP_SOURCES}
         ${HORDAK_PARAMETER_SOURCES})
 

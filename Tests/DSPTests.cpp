@@ -676,6 +676,64 @@ public:
             expectWithinAbsoluteError (settings.inputGainDb, 12.0f, 0.01f);
         }
 
+        beginTest ("the noise parameters are registered and start off, on Vinyl Crackle, at Pre");
+        {
+            HostProcessor host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
+
+            params::ParameterCache cache;
+            cache.bind (apvts);
+
+            dsp::SignalSettings settings;
+            cache.read (settings);
+
+            expect (! settings.noise.enabled, "noise should start off");
+            expectEquals (static_cast<int> (settings.noise.type), static_cast<int> (dsp::NoiseType::vinylCrackle));
+            expect (! settings.noise.afterOutputGain, "routing should start at Pre");
+            expectWithinAbsoluteError (settings.noise.amount, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (settings.noise.tone, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (settings.noise.highCutHz, 20000.0f, 0.01f);
+            expectWithinAbsoluteError (settings.noise.lowCutHz, 20.0f, 0.01f);
+            expectWithinAbsoluteError (settings.noise.stereo, 1.0f, 1.0e-6f);
+            expectWithinAbsoluteError (settings.noise.follow, 0.0f, 1.0e-6f);
+            expectWithinAbsoluteError (settings.noise.ducking, 0.0f, 1.0e-6f);
+            expectWithinAbsoluteError (settings.noise.texture, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (settings.noise.randomness, 0.5f, 1.0e-6f);
+        }
+
+        beginTest ("noise values set on the host side reach the cache");
+        {
+            HostProcessor host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
+
+            auto* on = dynamic_cast<juce::AudioParameterBool*> (apvts.getParameter (params::id::noiseOn));
+            auto* type = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter (params::id::noiseType));
+            auto* routing = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter (params::id::noiseRouting));
+            auto* amount = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (params::id::noiseAmount));
+
+            expect (on != nullptr && type != nullptr && routing != nullptr && amount != nullptr,
+                    "a noise parameter has an unexpected type");
+
+            if (on != nullptr && type != nullptr && routing != nullptr && amount != nullptr)
+            {
+                on->setValueNotifyingHost (1.0f);
+                type->setValueNotifyingHost (7.0f / 8.0f);     // index 7 of 9: Static Noise
+                routing->setValueNotifyingHost (1.0f);         // index 1 of 2: Post
+                amount->setValueNotifyingHost (amount->convertTo0to1 (100.0f));
+            }
+
+            params::ParameterCache cache;
+            cache.bind (apvts);
+
+            dsp::SignalSettings settings;
+            cache.read (settings);
+
+            expect (settings.noise.enabled, "noise did not switch on");
+            expectEquals (static_cast<int> (settings.noise.type), static_cast<int> (dsp::NoiseType::staticNoise));
+            expect (settings.noise.afterOutputGain, "routing did not switch to Post");
+            expectWithinAbsoluteError (settings.noise.amount, 1.0f, 1.0e-6f);
+        }
+
         beginTest ("an unbound cache leaves the settings alone");
         {
             params::ParameterCache cache;

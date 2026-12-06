@@ -15,28 +15,32 @@ processor.
 Modules are independent processors behind one interface. The chain order is stored as data,
 so reordering later does not require rewriting the DSP engine.
 
-This section is the target design. In code today, only input and output gain run in the chain
-(Phase 2a), in a fixed order.
+This section is the target design. In code today (Phases 2a and 2b), input gain, the noise
+generator and output gain run in a fixed order. The noise sits at the input or the output of the
+chain, chosen by its Routing setting, not between the preamp and the tape mechanics. That position
+comes with Phase 3.
 
-## Current state (Phase 2a)
+## Current state (Phase 2b)
 
 ```
 Hordak-RetroLab/
 ├── CMakeLists.txt                  plugin (juce_add_plugin: VST3 + Standalone) and HordakTests
 ├── Source/
-│   ├── PluginProcessor.h/.cpp      AudioProcessor; owns the APVTS and the SignalChain
+│   ├── PluginProcessor.h/.cpp      AudioProcessor; owns the APVTS, the cache and the SignalChain
 │   ├── PluginEditor.h/.cpp         placeholder editor (title only)
 │   ├── DSP/
 │   │   ├── DspCommon.h             Rng, one-pole filters, RBJ biquad, SampleDelay (hordak::dsp)
 │   │   ├── ModuleBase.h/.cpp       module contract: prepare, process, reset, latency, ON/OFF crossfade
 │   │   ├── GainStage.h             linear gain with a 20 ms ramp
-│   │   └── SignalChain.h/.cpp      runs the stages; input and output gain
+│   │   ├── NoiseEngine.h/.cpp      noise generator: nine types, generated internally (a ModuleBase)
+│   │   └── SignalChain.h/.cpp      input gain, noise (Pre), output gain, noise (Post)
 │   └── Parameters/
 │       ├── ParameterIDs.h          parameter ID strings (hordak::params::id)
 │       ├── ParameterLayout.h/.cpp  createLayout(): the APVTS parameter list
 │       └── ParameterCache.h/.cpp   atomic reads of parameter values for processBlock
 ├── Tests/
-│   └── DSPTests.cpp                HordakTests: 27 suites
+│   ├── DSPTests.cpp                HordakTests: DSP infrastructure and parameter wiring
+│   └── NoiseTests.cpp              HordakTests: the noise engine
 ├── Scripts/
 │   └── backup.sh                   zip backup of the repository, including .git
 ├── Docs/
@@ -63,12 +67,11 @@ Namespaces: the code is in `hordak::dsp` and `hordak::params`. The generated `Ju
 
 ## Parameters and state
 
-- Phase 2a: `createParameterLayout()` registers `inputGain` and `outputGain`. The other parameters
-  (107 in total, see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)) are registered as their modules are
-  added.
+- Phase 2b: `createLayout()` registers `inputGain`, `outputGain` and the twelve noise parameters
+  (14 of 107, see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)). The other parameters are registered
+  as their modules are added.
 - The earlier parameter IDs are not available, so the IDs are new. Sessions saved with the earlier
-  version need a mapping from the earlier IDs before they restore (see
-  [NEXT_STEPS.md](NEXT_STEPS.md)).
+  version need a mapping from the earlier IDs before they restore (see [NEXT_STEPS.md](NEXT_STEPS.md)).
 - State is saved as XML from `apvts.copyState()` (`copyXmlToBinary`) and restored with
   `getXmlFromBinary` and `replaceState`. Preset versioning comes with the preset system.
 
@@ -77,8 +80,8 @@ Namespaces: the code is in `hordak::dsp` and `hordak::params`. The generated `Ju
 | Component | Files | Phase |
 |---|---|---|
 | Input and output gain | `Source/DSP/GainStage.h`, `Source/DSP/SignalChain.*` | 2a (done) |
+| Noise generator | `Source/DSP/NoiseEngine.*` | 2b (done) |
 | IN/OUT metering | `Source/PluginProcessor.cpp` (planned) | 2, not started |
-| Noise generator | `Source/DSP/NoiseEngine.*` | 2b |
 | Saturation (8 types, oversampled) | `Source/DSP/Saturation.*` | 2c |
 | Digital degradation and Codec | `Source/DSP/DigitalDegradation.*` | 2d |
 | Tape preamp, mechanics, wear | `Source/DSP/TapeEngine.*` | 3 |

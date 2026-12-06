@@ -31,7 +31,7 @@ The IDs below are new. The earlier IDs are not in the project folder or in the t
 | Phase | Parameters | Contents |
 |---|---|---|
 | 2a | 2 | Input and output gain (registered now) |
-| 2b | 12 | Noise |
+| 2b | 12 | Noise (registered now) |
 | 2c | 10 | Saturation (the spec's "Distortion") |
 | 2d | 16 | Digital degradation (11) and Codec (5) |
 | 3 | 33 | Preamp, Wow & Flutter, Wear, Mechanics, Tape Stop, Stereo, Analog Drift, Stereo Width (global) |
@@ -52,7 +52,7 @@ The IDs below are new. The earlier IDs are not in the project folder or in the t
 
 ## Noise (phase 2b)
 
-Spec: "Module 01, Noise generator".
+Spec: "Module 01, Noise generator". Registered in increment 2b. Defaults are the screenshot values. Percent controls run 0 to 100 % in steps of 0.1. Cutoffs run 20 Hz to 20 kHz (proposed), with the knob centred on 1 kHz.
 
 | Control (as shown) | ID | Type | Shown | Notes |
 |---|---|---|---|---|

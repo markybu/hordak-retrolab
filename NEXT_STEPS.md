@@ -1,7 +1,7 @@
 # Next Steps
 
-Resume from the last verified checkpoint: **Phase 2a** (signal chain, input and output gain). The
-previous checkpoint is the commit "Phase 1: project foundation".
+Resume from the last verified checkpoint: **Phase 2b** (noise generator). The previous checkpoint is
+the commit "Phase 2a: signal chain, input and output gain, unit tests" (`48af430`).
 
 ## Parameter list
 
@@ -18,11 +18,14 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
 
 1. **2a (done):** `ModuleBase`, `GainStage`, `SignalChain`, the parameter layout and cache, input and
    output gain, unit tests.
-2. **2b — NoiseEngine (12 parameters):**
+2. **2b (done):** `NoiseEngine`, 12 parameters, Pre/Post routing in `SignalChain`, unit tests.
    - Nine noise types, generated internally: filtered noise, coloured noise and random transient
      crackles. No external samples.
    - Controls: Amount, Tone, High Cut, Low Cut, Stereo, Follow, Ducking, Texture, Random, Pre/Post
      routing, and module ON.
+   - Open: the owner listens to the balance between the types, and confirms the IDs and ranges.
+   - Interim placement: the noise sits at the input or output of the chain. The target design puts it
+     between the preamp and the tape mechanics; that position comes with Phase 3.
 3. **2c — Saturation (10 parameters):**
    - Eight types, oversampled (`juce::dsp::Oversampling`).
    - Controls: Drive, Amount, Tone, Bias, Harmonics, Mix, Output, the Boost button, type and module ON.
@@ -40,6 +43,7 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
   (2), stereo width (3), and the global stereo width and analog drift (2).
 - Tape stop: buffered and crossfaded. It must report latency through `setLatencySamples` and must
   not fade the volume to fake the effect.
+- The noise module moves to its target position between the preamp and the tape mechanics.
 
 ## Phase 4 — Space, magnetic loss, filter, master (34 parameters)
 
@@ -64,5 +68,6 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
 - **Windows and macOS builds** need those machines, or CI runners in `.github/workflows/` (Phase 7).
 - **pluginval and the VST3 validator:** Phase 6.
 - **Ableton Live 11 and 12 testing:** needs those DAWs installed on Windows or macOS.
+- **Noise balance:** the owner listens (see PROJECT_STATUS.md, decision 4).
 - **Off-site copy:** optional. A private, empty GitHub repository would let backups be pushed off
   the working machine. Pushing needs the owner's instruction.

@@ -7,7 +7,21 @@
 // sessions saved with the earlier version do not restore their values (see NEXT_STEPS.md).
 namespace hordak::params::id
 {
-    // Input and output stages.
+    // Input and output stages (phase 2a).
     inline constexpr const char* inputGain  = "inputGain";
     inline constexpr const char* outputGain = "outputGain";
+
+    // Noise generator (phase 2b). Module ON first, then the controls in screenshot order.
+    inline constexpr const char* noiseOn       = "noiseOn";
+    inline constexpr const char* noiseType     = "noiseType";
+    inline constexpr const char* noiseRouting  = "noiseRouting";
+    inline constexpr const char* noiseAmount   = "noiseAmount";
+    inline constexpr const char* noiseTone     = "noiseTone";
+    inline constexpr const char* noiseHighCut  = "noiseHighCut";
+    inline constexpr const char* noiseLowCut   = "noiseLowCut";
+    inline constexpr const char* noiseStereo   = "noiseStereo";
+    inline constexpr const char* noiseFollow   = "noiseFollow";
+    inline constexpr const char* noiseDucking  = "noiseDucking";
+    inline constexpr const char* noiseTexture  = "noiseTexture";
+    inline constexpr const char* noiseRandom   = "noiseRandom";
 }

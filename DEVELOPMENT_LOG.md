@@ -1,5 +1,52 @@
 # Development Log
 
+## 2026-12-06 — Phase 2b: noise generator
+
+- Built `NoiseEngine` (`Source/DSP/NoiseEngine.*`) as a `ModuleBase`, so it has the same ON/OFF
+  crossfade and the same bit-exact off state as the other modules.
+- Placement: `SignalChain` runs input gain, then the noise if Routing is Pre, then output gain, then the
+  noise if Routing is Post. Pre noise is scaled by the output gain; Post noise is not. This is an interim
+  placement; the target design puts the noise between the preamp and the tape mechanics (Phase 3).
+- Nine types, all generated:
+  - Vinyl Crackle: pink noise at 0.2 plus random clicks.
+  - Vinyl Surface Noise: pink noise.
+  - Cassette Hiss and Analog Tape Hiss: white noise band-limited to 1 to 19 kHz and 0.8 to 12 kHz.
+  - VHS Noise: white noise band-limited to 1.5 to 8 kHz, with a slow 0.7 Hz level wobble.
+  - Electrical Hum: 60 Hz with its first four harmonics. Both channels hear the same mains.
+  - Studio Room Noise: brown noise.
+  - Static Noise: white noise whose level jumps between random targets.
+  - Dust and Random Transient Crackles: clicks only.
+- Behaviour of the other controls:
+  - Stereo mixes an independent noise source into the right channel and keeps the power constant.
+  - Follow and Ducking read the dry input level before the noise is added (attack 5 ms, release 100 ms,
+    full effect at a peak of 0.25).
+  - Tone below the middle darkens with a one-pole lowpass (800 Hz at 0 to 20 kHz at 50 %). Above the middle
+    it adds high-frequency tilt.
+  - High Cut and Low Cut filter the noise only, never the signal.
+  - Texture sets the crackle density and the VHS wobble depth. Randomness sets the spread of the crackle
+    levels and the static bursts.
+- Level calibration. The first Release run measured RMS at 100 % amount from 0.0097 (Dust crackle) to 0.21
+  (Static). The crackle types keep their own level, because they are sparse clicks; a higher RMS would make
+  them too loud. The seven continuous types were trimmed to 0.06 RMS (`typeTrim` in NoiseEngine.cpp). This
+  is a measured match, not a listening test. The owner needs to listen to it.
+- Parameters: twelve IDs (`noiseOn` to `noiseRandom`), registered after the 2a group with the screenshot
+  defaults. Ranges are proposed. The choice lists follow the spec; routing is "Pre" and "Post". 14 of 107
+  are registered now.
+- Tests: `Tests/NoiseTests.cpp` (14 checks) and two parameter checks in `Tests/DSPTests.cpp`. The first run
+  used a wide level band and logged the RMS of each type. The band was then narrowed and a level-matching
+  check was added.
+
+## 2026-12-06 — Verification: Clang 18.1, Phases 2a and 2b
+
+- Phase 2a, Release: 51 of 51 steps, 0 errors, 0 warnings. `HordakTests`: 27 suites, 0 failures. `ctest`:
+  1 of 1 passed. This closes the Clang gap recorded for Phase 2a.
+- Phase 2b, Release, incremental: 17 steps, 0 errors, 0 warnings. `HordakTests`: 44 suites, 0 failures.
+  `ctest`: 1 of 1 passed.
+- Phase 2b, GCC 13.3, Release, incremental: 17 steps, then 8 after the calibration change. 0 errors, 0 warnings.
+  `HordakTests`: 44 suites, 0 failures.
+- Standalone under Xvfb (GCC build, Phase 2b): still running at 15 s, no crash. Noise is off by default, so
+  this run covers the pass-through path only. The ALSA message about `/dev/snd/seq` is expected.
+
 ## 2026-12-06 — Phase 2a: signal chain, input and output gain
 
 - Built `ModuleBase` (the module contract), `GainStage`, `SignalChain`, the parameter layout and

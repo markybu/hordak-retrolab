@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GainStage.h"
+#include "NoiseEngine.h"
 
 namespace hordak::dsp
 {
@@ -12,12 +13,13 @@ struct SignalSettings
 {
     float inputGainDb = 0.0f;
     float outputGainDb = 0.0f;
+    NoiseSettings noise;
 };
 
 //==============================================================================
-// The signal chain. Phase 2 adds the modules in the order given by the master
-// specification (INPUT -> NOISE -> DISTORT -> DIGITAL -> OUTPUT). This increment
-// has the input and output stages only.
+// The signal chain: input gain, then the noise (routing Pre), then output gain, then the
+// noise again (routing Post). Only one of the two noise positions is active at a time.
+// The other modules join in the order of the master specification.
 class SignalChain
 {
 public:
@@ -37,6 +39,8 @@ public:
 private:
     GainStage inputStage;
     GainStage outputStage;
+    NoiseEngine noise;
+    bool noiseAfterOutput = false;
 };
 
 } // namespace hordak::dsp

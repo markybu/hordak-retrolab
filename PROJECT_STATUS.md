@@ -4,8 +4,8 @@ Last updated: 2026-12-06.
 
 ## Current phase
 
-**Phase 2a — signal chain, input and output gain: built and tested on Linux x86_64 with GCC 13.3.**
-The previous checkpoint is the commit "Phase 1: project foundation".
+**Phase 2b — noise generator: built and tested on Linux x86_64 with GCC 13.3 and Clang 18.1.**
+The previous checkpoint is the commit "Phase 2a: signal chain, input and output gain, unit tests" (`48af430`).
 
 ## What this repository is
 
@@ -24,24 +24,29 @@ listening reference only.
 | Toolchain | GCC 13.3.0, Clang 18.1.3, CMake 3.28.3, Ninja 1.11.1, Ubuntu 24.04 (x86_64) |
 | JUCE | 9.0.5 (tag, commit `d60b7a7`), C++17 |
 | Release build, GCC 13.3, Phase 2a | Passes: 54 of 54 steps, 0 errors, 0 warnings |
-| Unit tests, GCC 13.3, Phase 2a | `HordakTests`: 27 suites, 0 failures. `ctest`: 1 of 1 passed |
-| Release build, Clang 18.1 | Phase 1 only: 66 of 66 steps, 0 errors, 0 warnings. Not rebuilt for Phase 2a |
+| Release build, GCC 13.3, Phase 2b | Passes: 17 steps, then 8 after one calibration change. 0 errors, 0 warnings. Incremental build |
+| Unit tests, GCC 13.3, Phase 2b | `HordakTests`: 44 suites, 0 failures. `ctest`: 1 of 1 passed |
+| Release build, Clang 18.1, Phase 2a | Passes: 51 of 51 steps, 0 errors, 0 warnings |
+| Release build, Clang 18.1, Phase 2b | Passes: 17 steps, 0 errors, 0 warnings. Incremental build |
+| Unit tests, Clang 18.1, Phase 2b | `HordakTests`: 44 suites, 0 failures. `ctest`: 1 of 1 passed |
 | VST3 entry points, GCC, Phase 2a | `GetPluginFactory`, `ModuleEntry`, `ModuleExit` exported |
 | Standalone libraries | `libasound.so.2`, fontconfig and freetype linked (Phase 1, both builds) |
-| Standalone run, GCC, Phase 2a | Under Xvfb: still running at 12 s, no crash. The ALSA message about `/dev/snd/seq` is expected: this machine has no MIDI device |
+| Standalone run, GCC, Phase 2b | Under Xvfb: still running at 15 s, no crash. Noise is off by default, so this run covers the pass-through path. The ALSA message about `/dev/snd/seq` is expected: this machine has no MIDI device |
 | Backups | `Scripts/backup.sh`: zip includes `.git`, `unzip -t` passes, SHA-256 written |
 
 ## Not yet verified
 
-- **Clang 18.1 build for Phase 2a:** not rerun.
+- **Noise sound:** the levels were set by measurement (RMS at full amount), not by listening. The
+  owner needs to listen to the balance between the types.
 - **Windows 10/11 build:** not built. This environment is Linux only.
 - **macOS Intel and Apple Silicon builds:** not built.
 - **Steinberg VST3 validator and pluginval:** not run. `pluginval` is not installed here. Planned for Phase 6.
 - **Ableton Live 11 and 12 loading:** not tested. Requires those DAWs.
-- **Audio processing:** input and output gain only. No tape or effect module runs yet.
-- **Parameters:** 2 of 107 registered (`inputGain`, `outputGain`). The rest are listed in
-  [Docs/PARAMETERS.md](Docs/PARAMETERS.md) with proposed IDs and ranges. The earlier IDs are not
-  available.
+- **Audio processing:** input gain, output gain and the noise generator. The other modules (saturation,
+  digital degradation, tape, space, filter) are not implemented yet.
+- **Parameters:** 14 of 107 registered (`inputGain`, `outputGain`, and the 12 noise parameters). The rest
+  are listed in [Docs/PARAMETERS.md](Docs/PARAMETERS.md) with proposed IDs and ranges. The earlier IDs are
+  not available.
 
 ## Owner decisions still open
 
@@ -51,7 +56,10 @@ listening reference only.
    earlier version do not restore their values until one of these happens.
 3. **Spec or screenshot:** where they differ (Wow & Flutter, Stereo, CODEC, the choice lists), the
    owner chooses. The differences are listed in `Docs/PARAMETERS.md`.
-4. **Off-site copy (optional):** a private, empty GitHub repository. Not set up.
+4. **Noise levels and balance:** the continuous types are matched to 0.06 RMS at full amount, and the
+   crackle types keep their own level. The owner should listen and say whether the balance is right.
+5. **Hum frequency:** the hum is 60 Hz (Brazilian mains). A 50 Hz setting is not added unless the owner asks for one.
+6. **Off-site copy (optional):** a private, empty GitHub repository. Not set up.
 
 ## Build on Linux (Ubuntu 24.04, x86_64)
 
