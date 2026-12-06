@@ -1,5 +1,30 @@
 # Changelog
 
+## [Unreleased] — Phase 2c, 2026-12-06
+
+### Added
+- `hordak::dsp::Saturation`: eight saturation types (Tape, Tube, Transistor, Analog Console, Soft Clipping,
+  Hard Clipping, Fuzz, Warm Overdrive), run at 4× oversampling to reduce aliasing.
+- Ten saturation parameters: module ON (off by default), Type, Boost, Drive, Amount, Tone, Bias, Harmonics,
+  Mix and Output. Drive runs 0 to 24 dB and Bias runs −100 to 100 %. Both ranges are proposed.
+- Saturation in `SignalChain`, after the Pre noise and before the output gain.
+- Unit tests for the saturation module: finite and bounded output, the bit-exact clean path at Amount 0 and
+  Mix 0, harmonics from drive, asymmetry from bias, DC removal, Tone, aliasing against the base-rate clipper,
+  Output gain, latency and reset. Also chain and parameter tests for saturation.
+
+### Changed
+- The plugin now reports 6 samples of latency from the saturation oversampler. Hosts that support latency compensation use it.
+- `HordakTests`: 59 suites, all passing on GCC 13.3 and Clang 18.1.
+
+### Known limitations
+- Saturation has not been listened to. The meaning of Amount, Tone, Harmonics and Boost, and the Bias and Drive
+  ranges, are the author's readings of the spec and the screenshots. The owner should confirm them.
+- Aliasing is reduced, not removed. For Hard Clipping with a 15 kHz input, the 3 kHz alias is 32 dB below the
+  base-rate version. An 8× mode would reduce it further at more CPU cost; that is not measured.
+- Saturation is not yet between the preamp and the tape mechanics. The tape preamp (Phase 3) has its own
+  saturation control, which is not this module.
+- Output protection and MAGNITUDE scaling (spec lines 565 to 573) are not built.
+
 ## [Unreleased] — Phase 2b, 2026-12-06
 
 ### Added
@@ -49,8 +74,8 @@
 
 ## [0.2.0] — 2026-12-05
 
-Rebuilt from the master specification after the earlier repository was lost. The earlier commit
-history is not available.
+Rebuilt from the master specification after the earlier repository was lost. The earlier code was never in git, so there is no commit
+history to restore.
 
 ### Added
 - CMake project with a `juce_add_plugin` target (VST3 and Standalone), JUCE 9.0.5. JUCE is fetched

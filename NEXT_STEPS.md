@@ -1,7 +1,8 @@
 # Next Steps
 
-Resume from the last verified checkpoint: **Phase 2b** (noise generator). The previous checkpoint is
-the commit "Phase 2a: signal chain, input and output gain, unit tests" (`48af430`).
+Resume from the last verified checkpoint: **Phase 2c** (saturation), committed as "Phase 2c: saturation
+module, 10 parameters, unit tests". The previous checkpoint is the commit "Phase 2b: noise generator,
+Pre/Post routing, unit tests" (`4d477cc`).
 
 ## Parameter list
 
@@ -21,15 +22,20 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
 2. **2b (done):** `NoiseEngine`, 12 parameters, Pre/Post routing in `SignalChain`, unit tests.
    - Nine noise types, generated internally: filtered noise, coloured noise and random transient
      crackles. No external samples.
-   - Controls: Amount, Tone, High Cut, Low Cut, Stereo, Follow, Ducking, Texture, Random, Pre/Post
+   - Controls: type, Amount, Tone, High Cut, Low Cut, Stereo, Follow, Ducking, Texture, Random, Pre/Post
      routing, and module ON.
    - Open: the owner listens to the balance between the types, and confirms the IDs and ranges.
-   - Interim placement: the noise sits at the input or output of the chain. The target design puts it
-     between the preamp and the tape mechanics; that position comes with Phase 3.
-3. **2c — Saturation (10 parameters):**
-   - Eight types, oversampled (`juce::dsp::Oversampling`).
+   - Interim placement: the noise sits before the saturation and the output gain (Pre) or after them
+     (Post). The target design puts it between the preamp and the tape mechanics; that position comes with Phase 3.
+3. **2c (done):** `Saturation`, 10 parameters, unit tests.
+   - Eight types at 4× oversampling (`juce::dsp::Oversampling`), placed after the Pre noise and before
+     the output gain.
    - Controls: Drive, Amount, Tone, Bias, Harmonics, Mix, Output, the Boost button, type and module ON.
-   - Musical harmonic output, not gain only.
+   - Open: the owner listens to the saturation, and confirms the readings of Amount, Tone, Harmonics and
+     Boost, and the Drive and Bias ranges (PROJECT_STATUS.md, decision 7). Aliasing at 4× is reduced, not
+     removed: decide whether an 8× mode is needed.
+   - Interim placement: the target design puts DISTORT after the tape mechanics and wow and flutter. That
+     position comes with Phase 3.
 4. **2d — Digital degradation and Codec (16 parameters):**
    - Bit depth, sample-rate reduction with selectable interpolation, jitter, digital noise.
    - Codec (5 controls) is a proposal. The spec has no Codec module, only "Lo-Fi Codec-inspired
@@ -44,6 +50,7 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
 - Tape stop: buffered and crossfaded. It must report latency through `setLatencySamples` and must
   not fade the volume to fake the effect.
 - The noise module moves to its target position between the preamp and the tape mechanics.
+- The saturation moves to its target position, after the tape mechanics and wow and flutter.
 
 ## Phase 4 — Space, magnetic loss, filter, master (34 parameters)
 
@@ -60,14 +67,15 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
 
 ## Phase 7 — Release
 
-- Windows and macOS builds, CI runners in `.github/workflows/`, and packaging.
+- Windows and macOS builds, CI runners, and packaging.
 
 ## Open items
 
 - **Licence decision** (AGPLv3 or commercial JUCE) before any public release.
-- **Windows and macOS builds** need those machines, or CI runners in `.github/workflows/` (Phase 7).
+- **Windows and macOS builds** need those machines, or CI runners (Phase 7).
 - **pluginval and the VST3 validator:** Phase 6.
 - **Ableton Live 11 and 12 testing:** needs those DAWs installed on Windows or macOS.
 - **Noise balance:** the owner listens (see PROJECT_STATUS.md, decision 4).
+- **Saturation readings and ranges:** the owner listens and confirms (see PROJECT_STATUS.md, decision 7).
 - **Off-site copy:** optional. A private, empty GitHub repository would let backups be pushed off
   the working machine. Pushing needs the owner's instruction.

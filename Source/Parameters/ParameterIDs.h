@@ -24,4 +24,16 @@ namespace hordak::params::id
     inline constexpr const char* noiseDucking  = "noiseDucking";
     inline constexpr const char* noiseTexture  = "noiseTexture";
     inline constexpr const char* noiseRandom   = "noiseRandom";
+
+    // Saturation (phase 2c). Module ON first, then the controls in screenshot order.
+    inline constexpr const char* satOn        = "satOn";
+    inline constexpr const char* satType      = "satType";
+    inline constexpr const char* satBoost     = "satBoost";
+    inline constexpr const char* satDrive     = "satDrive";
+    inline constexpr const char* satAmount    = "satAmount";
+    inline constexpr const char* satTone      = "satTone";
+    inline constexpr const char* satBias      = "satBias";
+    inline constexpr const char* satHarmonics = "satHarmonics";
+    inline constexpr const char* satMix       = "satMix";
+    inline constexpr const char* satOutput    = "satOutput";
 }

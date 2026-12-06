@@ -10,6 +10,7 @@
 #include "DSP/DspCommon.h"
 #include "DSP/GainStage.h"
 #include "DSP/ModuleBase.h"
+#include "DSP/Saturation.h"
 #include "DSP/SignalChain.h"
 #include "Parameters/ParameterCache.h"
 #include "Parameters/ParameterIDs.h"
@@ -621,12 +622,70 @@ public:
             expectWithinAbsoluteError (buffer.getSample (1, 511), 0.5f, 1.0e-4f);
         }
 
-        beginTest ("the chain reports zero latency");
+        beginTest ("the chain reports the latency of its saturation stage");
         {
+            dsp::Saturation saturation;
+            saturation.prepare (testSampleRate, 512, 2);
+
             dsp::SignalChain chain;
             chain.prepare (testSampleRate, 512, 2);
 
-            expectEquals (chain.getLatencySamples(), 0);
+            expect (saturation.getLatencySamples() > 0, "the oversampling filters should add some latency");
+            expectEquals (chain.getLatencySamples(), saturation.getLatencySamples());
+        }
+
+        beginTest ("saturation inside the chain changes the signal only when it is on");
+        {
+            // About 2 s of a 1 kHz sine through a fresh chain, returning the left channel.
+            const auto runChain = [] (bool saturationOn)
+            {
+                dsp::SignalChain chain;
+                chain.prepare (testSampleRate, 512, 2);
+
+                dsp::SignalSettings settings;
+                settings.saturation.enabled = saturationOn;
+                settings.saturation.type = dsp::SaturationType::hardClipping;
+                settings.saturation.driveDb = 24.0f;
+                settings.saturation.amount = 1.0f;
+                settings.saturation.mix = 1.0f;
+                settings.saturation.harmonics = 0.0f;
+                chain.setSettings (settings);
+
+                std::vector<float> output;
+                juce::AudioBuffer<float> buffer (2, 512);
+
+                for (int block = 0; block < 200; ++block)
+                {
+                    for (int n = 0; n < 512; ++n)
+                    {
+                        const auto sample = static_cast<double> (block * 512 + n);
+                        const auto phase = juce::MathConstants<double>::twoPi * 1000.0 * sample / testSampleRate;
+                        const auto value = 0.3f * static_cast<float> (std::sin (phase));
+
+                        buffer.setSample (0, n, value);
+                        buffer.setSample (1, n, value);
+                    }
+
+                    chain.process (buffer);
+
+                    for (int n = 0; n < 512; ++n)
+                        output.push_back (buffer.getSample (0, n));
+                }
+
+                return output;
+            };
+
+            const auto clean = runChain (false);
+            const auto saturated = runChain (true);
+            double sum = 0.0;
+
+            for (size_t i = clean.size() - 48000; i < clean.size(); ++i)   // the last second
+            {
+                const auto difference = static_cast<double> (saturated[i]) - static_cast<double> (clean[i]);
+                sum += difference * difference;
+            }
+
+            expect (std::sqrt (sum / 48000.0) > 0.05, "saturation did not change the signal inside the chain");
         }
     }
 };
@@ -732,6 +791,66 @@ public:
             expectEquals (static_cast<int> (settings.noise.type), static_cast<int> (dsp::NoiseType::staticNoise));
             expect (settings.noise.afterOutputGain, "routing did not switch to Post");
             expectWithinAbsoluteError (settings.noise.amount, 1.0f, 1.0e-6f);
+        }
+
+        beginTest ("the saturation parameters are registered, start off, and sit at the screenshot values");
+        {
+            HostProcessor host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
+
+            params::ParameterCache cache;
+            cache.bind (apvts);
+
+            dsp::SignalSettings settings;
+            cache.read (settings);
+
+            const auto& sat = settings.saturation;
+            expect (! sat.enabled, "saturation should start off");
+            expectEquals (static_cast<int> (sat.type), static_cast<int> (dsp::SaturationType::tape));
+            expect (! sat.boost, "boost should start off");
+            expectWithinAbsoluteError (sat.driveDb, 6.0f, 1.0e-6f);
+            expectWithinAbsoluteError (sat.amount, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (sat.tone, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (sat.bias, 0.0f, 1.0e-6f);
+            expectWithinAbsoluteError (sat.harmonics, 0.3f, 1.0e-6f);
+            expectWithinAbsoluteError (sat.mix, 1.0f, 1.0e-6f);
+            expectWithinAbsoluteError (sat.outputDb, 0.0f, 1.0e-6f);
+        }
+
+        beginTest ("saturation values set on the host side reach the cache");
+        {
+            HostProcessor host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
+
+            auto* on = dynamic_cast<juce::AudioParameterBool*> (apvts.getParameter (params::id::satOn));
+            auto* type = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter (params::id::satType));
+            auto* drive = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (params::id::satDrive));
+            auto* bias = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (params::id::satBias));
+            auto* output = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (params::id::satOutput));
+
+            expect (on != nullptr && type != nullptr && drive != nullptr && bias != nullptr && output != nullptr,
+                    "a saturation parameter has an unexpected type");
+
+            if (on != nullptr && type != nullptr && drive != nullptr && bias != nullptr && output != nullptr)
+            {
+                on->setValueNotifyingHost (1.0f);
+                type->setValueNotifyingHost (3.0f / 7.0f);      // index 3 of 8: Analog Console
+                drive->setValueNotifyingHost (drive->convertTo0to1 (18.0f));
+                bias->setValueNotifyingHost (bias->convertTo0to1 (-50.0f));
+                output->setValueNotifyingHost (output->convertTo0to1 (6.0f));
+            }
+
+            params::ParameterCache cache;
+            cache.bind (apvts);
+
+            dsp::SignalSettings settings;
+            cache.read (settings);
+
+            expect (settings.saturation.enabled, "saturation did not switch on");
+            expectEquals (static_cast<int> (settings.saturation.type), static_cast<int> (dsp::SaturationType::analogConsole));
+            expectWithinAbsoluteError (settings.saturation.driveDb, 18.0f, 0.01f);
+            expectWithinAbsoluteError (settings.saturation.bias, -0.5f, 0.001f);
+            expectWithinAbsoluteError (settings.saturation.outputDb, 6.0f, 0.01f);
         }
 
         beginTest ("an unbound cache leaves the settings alone");

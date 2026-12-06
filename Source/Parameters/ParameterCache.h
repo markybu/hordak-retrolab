@@ -37,6 +37,18 @@ private:
     std::atomic<float>* noiseDucking = nullptr;
     std::atomic<float>* noiseTexture = nullptr;
     std::atomic<float>* noiseRandom = nullptr;
+
+    // Saturation (phase 2c).
+    std::atomic<float>* satOn = nullptr;
+    std::atomic<float>* satType = nullptr;
+    std::atomic<float>* satBoost = nullptr;
+    std::atomic<float>* satDrive = nullptr;
+    std::atomic<float>* satAmount = nullptr;
+    std::atomic<float>* satTone = nullptr;
+    std::atomic<float>* satBias = nullptr;
+    std::atomic<float>* satHarmonics = nullptr;
+    std::atomic<float>* satMix = nullptr;
+    std::atomic<float>* satOutput = nullptr;
 };
 
 } // namespace hordak::params

@@ -2,6 +2,7 @@
 #include "ParameterIDs.h"
 
 #include "../DSP/NoiseEngine.h"
+#include "../DSP/Saturation.h"
 
 namespace hordak::params
 {
@@ -28,6 +29,12 @@ namespace
         return juce::jlimit (0.0f, 1.0f, 0.01f * raw->load (std::memory_order_relaxed));
     }
 
+    // A bipolar percentage (-100 to 100) as a fraction (-1 to 1).
+    float readBipolar (const std::atomic<float>* raw) noexcept
+    {
+        return juce::jlimit (-1.0f, 1.0f, 0.01f * raw->load (std::memory_order_relaxed));
+    }
+
     bool readToggle (const std::atomic<float>* raw) noexcept
     {
         return raw->load (std::memory_order_relaxed) > 0.5f;
@@ -51,6 +58,17 @@ void ParameterCache::bind (juce::AudioProcessorValueTreeState& apvts)
     noiseDucking = findRaw (apvts, id::noiseDucking);
     noiseTexture = findRaw (apvts, id::noiseTexture);
     noiseRandom = findRaw (apvts, id::noiseRandom);
+
+    satOn = findRaw (apvts, id::satOn);
+    satType = findRaw (apvts, id::satType);
+    satBoost = findRaw (apvts, id::satBoost);
+    satDrive = findRaw (apvts, id::satDrive);
+    satAmount = findRaw (apvts, id::satAmount);
+    satTone = findRaw (apvts, id::satTone);
+    satBias = findRaw (apvts, id::satBias);
+    satHarmonics = findRaw (apvts, id::satHarmonics);
+    satMix = findRaw (apvts, id::satMix);
+    satOutput = findRaw (apvts, id::satOutput);
 
     bound = true;
 }
@@ -76,6 +94,18 @@ void ParameterCache::read (dsp::SignalSettings& settings) const noexcept
     noise.ducking = readPercent (noiseDucking);
     noise.texture = readPercent (noiseTexture);
     noise.randomness = readPercent (noiseRandom);
+
+    auto& sat = settings.saturation;
+    sat.enabled = readToggle (satOn);
+    sat.type = static_cast<dsp::SaturationType> (readChoice (satType, static_cast<int> (dsp::SaturationType::count)));
+    sat.boost = readToggle (satBoost);
+    sat.driveDb = satDrive->load (std::memory_order_relaxed);
+    sat.amount = readPercent (satAmount);
+    sat.tone = readPercent (satTone);
+    sat.bias = readBipolar (satBias);
+    sat.harmonics = readPercent (satHarmonics);
+    sat.mix = readPercent (satMix);
+    sat.outputDb = satOutput->load (std::memory_order_relaxed);
 }
 
 } // namespace hordak::params

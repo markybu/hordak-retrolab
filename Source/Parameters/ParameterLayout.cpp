@@ -2,6 +2,7 @@
 #include "ParameterIDs.h"
 
 #include "../DSP/NoiseEngine.h"
+#include "../DSP/Saturation.h"
 
 #include <cstddef>
 #include <iterator>
@@ -21,6 +22,15 @@ namespace
 
     static_assert (std::size (noiseTypeNames) == static_cast<std::size_t> (dsp::NoiseType::count),
                    "the choice list must match dsp::NoiseType");
+
+    // Saturation types, in the order of the master specification. The first is shown as "Tape" (Docs/PARAMETERS.md).
+    constexpr const char* const saturationTypeNames[] {
+        "Tape", "Tube Saturation", "Transistor", "Analog Console",
+        "Soft Clipping", "Hard Clipping", "Fuzz", "Warm Overdrive"
+    };
+
+    static_assert (std::size (saturationTypeNames) == static_cast<std::size_t> (dsp::SaturationType::count),
+                   "the choice list must match dsp::SaturationType");
 
     juce::ParameterID makeID (const char* identifier)
     {
@@ -46,6 +56,16 @@ namespace
                                                             juce::AudioParameterFloatAttributes().withLabel ("dB"));
     }
 
+    // A decibel value between two limits. Saturation Drive uses 0 to 24 dB, a range proposed in Docs/PARAMETERS.md.
+    std::unique_ptr<juce::AudioParameterFloat> makeDecibelParameter (const char* identifier, const char* name,
+                                                                     float minDb, float maxDb, float defaultDb)
+    {
+        return std::make_unique<juce::AudioParameterFloat> (makeID (identifier), name,
+                                                            juce::NormalisableRange<float> (minDb, maxDb, 0.01f),
+                                                            defaultDb,
+                                                            juce::AudioParameterFloatAttributes().withLabel ("dB"));
+    }
+
     std::unique_ptr<juce::AudioParameterBool> makeToggleParameter (const char* identifier, const char* name,
                                                                    bool defaultOn)
     {
@@ -64,6 +84,16 @@ namespace
     {
         return std::make_unique<juce::AudioParameterFloat> (makeID (identifier), name,
                                                             juce::NormalisableRange<float> (0.0f, 100.0f, 0.1f),
+                                                            defaultPercent,
+                                                            juce::AudioParameterFloatAttributes().withLabel ("%"));
+    }
+
+    // A bipolar percentage from -100 to 100, as used by Saturation Bias. ParameterCache divides by 100.
+    std::unique_ptr<juce::AudioParameterFloat> makeBipolarPercentParameter (const char* identifier, const char* name,
+                                                                            float defaultPercent)
+    {
+        return std::make_unique<juce::AudioParameterFloat> (makeID (identifier), name,
+                                                            juce::NormalisableRange<float> (-100.0f, 100.0f, 0.1f),
                                                             defaultPercent,
                                                             juce::AudioParameterFloatAttributes().withLabel ("%"));
     }
@@ -101,6 +131,18 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (makePercentParameter (id::noiseDucking, "Noise Ducking", 0.0f));
     layout.add (makePercentParameter (id::noiseTexture, "Noise Texture", 50.0f));
     layout.add (makePercentParameter (id::noiseRandom, "Noise Random", 50.0f));
+
+    // Saturation (phase 2c). Defaults are the screenshot values; Bias is bipolar and the Drive range is proposed.
+    layout.add (makeToggleParameter (id::satOn, "Saturation On", false));
+    layout.add (makeChoiceParameter (id::satType, "Saturation Type", toStringArray (saturationTypeNames), 0));
+    layout.add (makeToggleParameter (id::satBoost, "Saturation Boost", false));
+    layout.add (makeDecibelParameter (id::satDrive, "Saturation Drive", 0.0f, 24.0f, 6.0f));
+    layout.add (makePercentParameter (id::satAmount, "Saturation Amount", 50.0f));
+    layout.add (makePercentParameter (id::satTone, "Saturation Tone", 50.0f));
+    layout.add (makeBipolarPercentParameter (id::satBias, "Saturation Bias", 0.0f));
+    layout.add (makePercentParameter (id::satHarmonics, "Saturation Harmonics", 30.0f));
+    layout.add (makePercentParameter (id::satMix, "Saturation Mix", 100.0f));
+    layout.add (makeGainParameter (id::satOutput, "Saturation Output"));
 
     return layout;
 }

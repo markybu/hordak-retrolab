@@ -15,12 +15,13 @@ processor.
 Modules are independent processors behind one interface. The chain order is stored as data,
 so reordering later does not require rewriting the DSP engine.
 
-This section is the target design. In code today (Phases 2a and 2b), input gain, the noise
-generator and output gain run in a fixed order. The noise sits at the input or the output of the
-chain, chosen by its Routing setting, not between the preamp and the tape mechanics. That position
-comes with Phase 3.
+This section is the target design. In code today (Phases 2a to 2c), input gain, the noise generator,
+saturation and output gain run in a fixed order. The noise sits before the saturation and the output
+gain (Routing Pre) or after them (Routing Post). The saturation is not yet after the tape mechanics and
+wow and flutter, as the target design places it. Those modules come with Phase 3, and they move the
+noise and the saturation to their target positions.
 
-## Current state (Phase 2b)
+## Current state (Phase 2c)
 
 ```
 Hordak-RetroLab/
@@ -33,14 +34,16 @@ Hordak-RetroLab/
 │   │   ├── ModuleBase.h/.cpp       module contract: prepare, process, reset, latency, ON/OFF crossfade
 │   │   ├── GainStage.h             linear gain with a 20 ms ramp
 │   │   ├── NoiseEngine.h/.cpp      noise generator: nine types, generated internally (a ModuleBase)
-│   │   └── SignalChain.h/.cpp      input gain, noise (Pre), output gain, noise (Post)
+│   │   ├── Saturation.h/.cpp       saturation: eight curves at 4× oversampling (a ModuleBase)
+│   │   └── SignalChain.h/.cpp      input gain, noise (Pre), saturation, output gain, noise (Post)
 │   └── Parameters/
 │       ├── ParameterIDs.h          parameter ID strings (hordak::params::id)
 │       ├── ParameterLayout.h/.cpp  createLayout(): the APVTS parameter list
 │       └── ParameterCache.h/.cpp   atomic reads of parameter values for processBlock
 ├── Tests/
-│   ├── DSPTests.cpp                HordakTests: DSP infrastructure and parameter wiring
-│   └── NoiseTests.cpp              HordakTests: the noise engine
+│   ├── DSPTests.cpp                HordakTests: DSP infrastructure, the chain and the parameter wiring
+│   ├── NoiseTests.cpp              HordakTests: the noise engine
+│   └── SaturationTests.cpp         HordakTests: the saturation module
 ├── Scripts/
 │   └── backup.sh                   zip backup of the repository, including .git
 ├── Docs/
@@ -59,7 +62,7 @@ Namespaces: the code is in `hordak::dsp` and `hordak::params`. The generated `Ju
 
 - `processBlock` does not allocate, take blocking mutexes, or do file I/O.
 - Parameters are read through `AudioProcessorValueTreeState` raw pointers or atomic caches,
-  and smoothed on the audio thread.
+  and smoothed by the modules that use them (GainStage ramps over 20 ms).
 - `prepareToPlay` is the only place for allocation and buffer sizing.
 - Denormals are suppressed with `juce::ScopedNoDenormals` in every `processBlock`.
 - A module that is off is not processed. Its output is the dry signal, delayed by the module's
@@ -67,9 +70,9 @@ Namespaces: the code is in `hordak::dsp` and `hordak::params`. The generated `Ju
 
 ## Parameters and state
 
-- Phase 2b: `createLayout()` registers `inputGain`, `outputGain` and the twelve noise parameters
-  (14 of 107, see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)). The other parameters are registered
-  as their modules are added.
+- Phase 2c: `createLayout()` registers `inputGain`, `outputGain`, the twelve noise parameters and the
+  ten saturation parameters (24 of 107, see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)). The other
+  parameters are registered as their modules are added.
 - The earlier parameter IDs are not available, so the IDs are new. Sessions saved with the earlier
   version need a mapping from the earlier IDs before they restore (see [NEXT_STEPS.md](NEXT_STEPS.md)).
 - State is saved as XML from `apvts.copyState()` (`copyXmlToBinary`) and restored with
@@ -81,8 +84,8 @@ Namespaces: the code is in `hordak::dsp` and `hordak::params`. The generated `Ju
 |---|---|---|
 | Input and output gain | `Source/DSP/GainStage.h`, `Source/DSP/SignalChain.*` | 2a (done) |
 | Noise generator | `Source/DSP/NoiseEngine.*` | 2b (done) |
-| IN/OUT metering | `Source/PluginProcessor.cpp` (planned) | 2, not started |
-| Saturation (8 types, oversampled) | `Source/DSP/Saturation.*` | 2c |
+| Saturation (8 types, oversampled) | `Source/DSP/Saturation.*` | 2c (done) |
+| IN/OUT metering | `Source/UI/MeterComponent.*` (planned) | 5, not started |
 | Digital degradation and Codec | `Source/DSP/DigitalDegradation.*` | 2d |
 | Tape preamp, mechanics, wear | `Source/DSP/TapeEngine.*` | 3 |
 | Wow/flutter | `Source/DSP/WowFlutter.*` | 3 |
@@ -93,7 +96,7 @@ Namespaces: the code is in `hordak::dsp` and `hordak::params`. The generated `Ju
 | Magnetic / loss | `Source/DSP/MagneticLoss.*` | 4 |
 | Tape filter | `Source/DSP/FilterEngine.*` | 4 |
 | UI | `Source/UI/*` | 5 |
-| Presets | `Source/Presets/*` | 5/8 |
+| Presets | `Source/Presets/*` | not yet scheduled |
 
 The file layout follows the master specification. It is adjusted when a reason is recorded in
 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).

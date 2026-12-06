@@ -27,6 +27,7 @@ endif()
 set(HORDAK_DSP_SOURCES
     Source/DSP/ModuleBase.cpp
     Source/DSP/NoiseEngine.cpp
+    Source/DSP/Saturation.cpp
     Source/DSP/SignalChain.cpp)
 
 set(HORDAK_PARAMETER_SOURCES
@@ -98,6 +99,7 @@ target_sources(HordakTests
     PRIVATE
         Tests/DSPTests.cpp
         Tests/NoiseTests.cpp
+        Tests/SaturationTests.cpp
         ${HORDAK_DSP_SOURCES}
         ${HORDAK_PARAMETER_SOURCES})
 
@@ -114,6 +116,7 @@ target_link_libraries(HordakTests
         juce::juce_audio_basics
         juce::juce_audio_processors
         juce::juce_core
+        juce::juce_dsp
         juce::juce_gui_basics
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags)

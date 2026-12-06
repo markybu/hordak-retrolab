@@ -1,5 +1,51 @@
 # Development Log
 
+## 2026-12-06 — Phase 2c: saturation
+
+- Built `Saturation` (`Source/DSP/Saturation.*`) as a `ModuleBase`. Eight curves: Tape, Tube, Transistor,
+  Analog Console, Soft Clipping, Hard Clipping, Fuzz, Warm Overdrive. The curves run at 4× through
+  `juce::dsp::Oversampling` (half-band polyphase IIR, max quality). The module reports 6 samples of latency,
+  and its dry path is delayed by the same amount, so Amount, Mix and the ON/OFF crossfade stay aligned.
+- Placement: `SignalChain` runs input gain, noise (Pre), saturation, output gain, noise (Post). The spec's
+  chain puts NOISE before DISTORT, and this order keeps that relative order. The tape mechanics come later.
+- Ten parameters (`satOn` to `satOutput`), registered with the screenshot defaults. Module ON is off by
+  default. Ranges are proposed: Drive 0 to 24 dB, Bias −100 to 100 % (bipolar), Output ±24 dB.
+- The spec names the controls but does not define them. These readings are the author's and need the owner's
+  confirmation:
+  - Drive is the gain into the curve. Boost adds 6 dB of drive.
+  - Each curve is divided by √drive. More drive adds colour rather than level: the quiet-signal level rises by
+    √drive, and the curve's ceiling falls by the same factor. Fuzz has a slope of 3 at the origin, so it is
+    louder on quiet signals.
+  - Amount blends the clean and the shaped signal. At 0 the output is the clean input, bit-exact.
+  - Tone: below the middle, a one-pole lowpass from 20 kHz (at the middle) down to 1.2 kHz (at 0), on a log
+    scale. Above the middle, it adds high frequencies: x + k·(x − lowpass at 1 kHz).
+  - Bias: a DC offset of up to ±0.3 into the curve. The shaped signal is high-passed at 5 Hz, so no DC leaves
+    the module.
+  - Harmonics: a blend between the curve of the type (0) and hard clipping (1). This is a guess at the
+    screenshot control.
+  - Output: gain on the processed signal, before Mix.
+  - Mix: dry/wet, after Amount, Tone and Output.
+- `Tests/SaturationTests.cpp`: 12 checks. Three checks were added to `Tests/DSPTests.cpp`: the chain reports
+  the saturation latency, saturation inside the chain changes the signal only when it is on, and the
+  saturation parameters' defaults and host values.
+- The first run failed 8 checks of the bounded-output test. The check covered the first 20 ms, while the
+  module is still switching on and the dry input (amplitude 4.0) passes through. The check now starts after
+  the 0.5 s settle. The module was not changed.
+- Measured on the Release builds (GCC and Clang print the same figures):
+  - Third harmonic of a 1 kHz tape stage at amplitude 0.2: 0.0033 at 0 dB drive, 0.243 at 24 dB.
+  - Hard Clipping with a 15 kHz input at 12 dB drive: the 3 kHz alias is 0.132 at the base rate and 0.0032
+    with 4× oversampling, 32 dB lower.
+  - Saturation latency: 6 samples. The chain reported 0 before this phase.
+- Parameters: 24 of 107 are registered now.
+
+## 2026-12-06 — Verification: Phase 2c, GCC 13.3 and Clang 18.1, Release
+
+- GCC 13.3: 62 steps, 0 errors, 0 warnings. After one test fix, 3 steps, 0 errors, 0 warnings.
+  `HordakTests`: 59 suites, 0 failures. `ctest`: 1 of 1 passed.
+- Clang 18.1: 62 steps, 0 errors, 0 warnings. `HordakTests`: 59 suites, 0 failures. `ctest`: 1 of 1 passed.
+- Standalone under Xvfb (GCC): still running at 15 s, no crash. Saturation is off by default, so this run
+  covers the pass-through path only. The ALSA message about `/dev/snd/seq` is expected.
+
 ## 2026-12-06 — Phase 2b: noise generator
 
 - Built `NoiseEngine` (`Source/DSP/NoiseEngine.*`) as a `ModuleBase`, so it has the same ON/OFF

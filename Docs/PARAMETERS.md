@@ -32,7 +32,7 @@ The IDs below are new. The earlier IDs are not in the project folder or in the t
 |---|---|---|
 | 2a | 2 | Input and output gain (registered now) |
 | 2b | 12 | Noise (registered now) |
-| 2c | 10 | Saturation (the spec's "Distortion") |
+| 2c | 10 | Saturation (registered now) |
 | 2d | 16 | Digital degradation (11) and Codec (5) |
 | 3 | 33 | Preamp, Wow & Flutter, Wear, Mechanics, Tape Stop, Stereo, Analog Drift, Stereo Width (global) |
 | 4 | 34 | Space, Magnetic/Loss, Tape Filter, Master, Magnitude, Dry/Wet, Bypass |
@@ -81,10 +81,20 @@ Spec: "Module 03, Distortion / Saturation".
 | Drive | `satDrive` | float, dB | 6.0 dB | |
 | Amount | `satAmount` | float, % | 50 % | |
 | Tone | `satTone` | float, % | 50 % | |
-| Bias | `satBias` | float, % | 0 % | Bipolar or not is unclear from the screenshot |
-| Harmonics | `satHarmonics` | float, % | 30 % | |
+| Bias | `satBias` | float, % | 0 % | Registered as bipolar, −100 to 100 %. The screenshot is unclear on this, so it is to confirm |
+| Harmonics | `satHarmonics` | float, % | 30 % | Meaning not given in the spec. Registered as a blend between the curve of the type (0) and hard clipping (1) |
 | Mix | `satMix` | float, % | 100 % | |
-| Output | `satOutput` | float, dB | 0.0 dB | |
+| Output | `satOutput` | float, dB | 0.0 dB | Range ±24 dB (proposed). Applied to the processed signal, before Mix |
+
+Phase 2c notes (registered in `ParameterLayout`, 10 parameters). The ranges are proposed: Drive 0 to 24 dB, Bias bipolar, Output ±24 dB. Module ON is off by default, as in the noise module. The spec names Amount, Tone, Harmonics and Bias but does not define them, and it describes Boost only as an "optional preamp boost mode". The readings used are:
+
+- **Boost:** adds 6 dB of drive.
+- **Amount:** blends the clean and the shaped signal. At 0 the shaped part is removed: with Tone at 50 % and Output at 0 dB, the output is then the clean input, delayed by the latency, and bit-exact.
+- **Tone:** below 50 %, a lowpass whose cutoff falls on a log scale from 20 kHz at 50 % to 1.2 kHz at 0 %. Above 50 %, adds a copy of the content above about 1 kHz, up to a full copy at 100 %. 50 % is flat.
+- **Harmonics:** see the table.
+- **Bias:** a DC offset of up to ±0.3 into the curve. A 5 Hz highpass removes the DC it leaves behind.
+
+Each curve is divided by the square root of the drive, so more drive saturates the signal without raising its peaks. Apart from Fuzz, the curves have a slope of 1 at the origin, so quiet signals rise by the square root of the drive. Fuzz has a slope of 3, so its quiet signals rise three times as much, as in a fuzz pedal. The module runs at 4× oversampling and reports 6 samples of latency.
 
 ## Digital degradation (phase 2d)
 
