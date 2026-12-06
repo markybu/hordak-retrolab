@@ -1,11 +1,11 @@
 # HORDAK RETROLAB — Project Status
 
-Last updated: 2026-12-05.
+Last updated: 2026-12-06.
 
 ## Current phase
 
-**Phase 1 — Project foundation: complete on Linux x86_64.** The commit "Phase 1: project foundation"
-is the verified checkpoint.
+**Phase 2a — signal chain, input and output gain: built and tested on Linux x86_64 with GCC 13.3.**
+The previous checkpoint is the commit "Phase 1: project foundation".
 
 ## What this repository is
 
@@ -23,27 +23,35 @@ listening reference only.
 |---|---|
 | Toolchain | GCC 13.3.0, Clang 18.1.3, CMake 3.28.3, Ninja 1.11.1, Ubuntu 24.04 (x86_64) |
 | JUCE | 9.0.5 (tag, commit `d60b7a7`), C++17 |
-| Configure | Passes (GCC 13.3 and Clang 18.1 builds) |
-| Release build, GCC 13.3 | Passes: 0 errors, 0 warnings |
-| Release build, Clang 18.1 | Passes: 66 of 66 steps, 0 errors, 0 warnings |
-| VST3 entry points | `GetPluginFactory`, `ModuleEntry`, `ModuleExit` exported (both builds) |
-| Standalone libraries | `libasound.so.2`, fontconfig and freetype linked (both builds); `ldd` shows no missing libraries |
-| Standalone run | Under Xvfb: GCC build running at 8 s and 12 s, Clang build at 10 s, no crash. Placeholder window shown in a screenshot. The ALSA message about `/dev/snd/seq` is expected: this machine has no MIDI device |
+| Release build, GCC 13.3, Phase 2a | Passes: 54 of 54 steps, 0 errors, 0 warnings |
+| Unit tests, GCC 13.3, Phase 2a | `HordakTests`: 27 suites, 0 failures. `ctest`: 1 of 1 passed |
+| Release build, Clang 18.1 | Phase 1 only: 66 of 66 steps, 0 errors, 0 warnings. Not rebuilt for Phase 2a |
+| VST3 entry points, GCC, Phase 2a | `GetPluginFactory`, `ModuleEntry`, `ModuleExit` exported |
+| Standalone libraries | `libasound.so.2`, fontconfig and freetype linked (Phase 1, both builds) |
+| Standalone run, GCC, Phase 2a | Under Xvfb: still running at 12 s, no crash. The ALSA message about `/dev/snd/seq` is expected: this machine has no MIDI device |
 | Backups | `Scripts/backup.sh`: zip includes `.git`, `unzip -t` passes, SHA-256 written |
 
 ## Not yet verified
 
+- **Clang 18.1 build for Phase 2a:** not rerun.
 - **Windows 10/11 build:** not built. This environment is Linux only.
 - **macOS Intel and Apple Silicon builds:** not built.
 - **Steinberg VST3 validator and pluginval:** not run. `pluginval` is not installed here. Planned for Phase 6.
 - **Ableton Live 11 and 12 loading:** not tested. Requires those DAWs.
-- **Audio processing:** none yet. The plugin passes audio through unchanged.
-- **Parameter list:** not restored. See [NEXT_STEPS.md](NEXT_STEPS.md).
+- **Audio processing:** input and output gain only. No tape or effect module runs yet.
+- **Parameters:** 2 of 107 registered (`inputGain`, `outputGain`). The rest are listed in
+  [Docs/PARAMETERS.md](Docs/PARAMETERS.md) with proposed IDs and ranges. The earlier IDs are not
+  available.
 
 ## Owner decisions still open
 
 1. **Project licence:** AGPLv3 or a commercial JUCE licence. See [LICENSES.md](LICENSES.md).
-2. **Off-site copy (optional):** a private, empty GitHub repository. Not set up.
+2. **Parameter IDs and ranges:** the values in `Docs/PARAMETERS.md` are proposed. Confirm them, or
+   send the earlier architecture document so the earlier IDs can be kept. Sessions saved with the
+   earlier version do not restore their values until one of these happens.
+3. **Spec or screenshot:** where they differ (Wow & Flutter, Stereo, CODEC, the choice lists), the
+   owner chooses. The differences are listed in `Docs/PARAMETERS.md`.
+4. **Off-site copy (optional):** a private, empty GitHub repository. Not set up.
 
 ## Build on Linux (Ubuntu 24.04, x86_64)
 

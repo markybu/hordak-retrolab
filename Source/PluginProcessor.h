@@ -2,16 +2,20 @@
 
 #include <JuceHeader.h>
 
+#include "DSP/SignalChain.h"
+#include "Parameters/ParameterCache.h"
+
 //==============================================================================
-// HORDAK RETROLAB audio processor. Phase 1: a stereo pass-through with an empty
-// parameter layout. Phase 2 adds the documented parameters to createParameterLayout().
+// HORDAK RETROLAB audio processor. Phase 2, increment 2a: input and output gain run
+// through the signal chain, with parameters from the parameter layout. The other
+// modules join the chain in later increments.
 class HordakRetroLabProcessor : public juce::AudioProcessor
 {
 public:
     HordakRetroLabProcessor();
     ~HordakRetroLabProcessor() override = default;
 
-    void prepareToPlay (double sampleRate, int samplesPerBlock) override;
+    void prepareToPlay (double newSampleRate, int newSamplesPerBlock) override;
     void releaseResources() override {}
     bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
@@ -39,6 +43,9 @@ public:
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
+
+    hordak::dsp::SignalChain chain;
+    hordak::params::ParameterCache parameterCache;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HordakRetroLabProcessor)
 };

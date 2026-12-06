@@ -23,6 +23,20 @@ else()
 endif()
 
 #==============================================================================
+# Sources shared by the plugin and the unit tests, so both compile the same code.
+set(HORDAK_DSP_SOURCES
+    Source/DSP/ModuleBase.cpp
+    Source/DSP/SignalChain.cpp)
+
+set(HORDAK_PARAMETER_SOURCES
+    Source/Parameters/ParameterCache.cpp
+    Source/Parameters/ParameterLayout.cpp)
+
+# JUCE 9.0.5 (juce_LookAndFeel_V2.cpp) trips GCC 13's -Wdangling-reference. The code is JUCE's,
+# not ours, so the warning is switched off for GCC only. Clang has no such warning.
+set(HORDAK_JUCE_GCC_FLAGS "$<$<COMPILE_LANG_AND_ID:CXX,GNU>:-Wno-dangling-reference>")
+
+#==============================================================================
 # VST3 and Standalone plugin.
 juce_add_plugin(HordakRetroLab
     COMPANY_NAME                "Hordak"
@@ -41,10 +55,14 @@ juce_add_plugin(HordakRetroLab
 
 juce_generate_juce_header(HordakRetroLab)
 
+target_compile_options(HordakRetroLab PRIVATE ${HORDAK_JUCE_GCC_FLAGS})
+
 target_sources(HordakRetroLab
     PRIVATE
         Source/PluginProcessor.cpp
-        Source/PluginEditor.cpp)
+        Source/PluginEditor.cpp
+        ${HORDAK_DSP_SOURCES}
+        ${HORDAK_PARAMETER_SOURCES})
 
 target_compile_definitions(HordakRetroLab
     PUBLIC
@@ -64,3 +82,40 @@ target_link_libraries(HordakRetroLab
         juce::juce_gui_extra
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags)
+
+#==============================================================================
+# Unit tests: a console app with no window. Built with the plugin. Run
+# build/<compiler>/HordakTests_artefacts/Release/HordakTests; exit code 0 means every test passed.
+enable_testing()
+
+juce_add_console_app(HordakTests
+    PRODUCT_NAME "HordakTests")
+
+juce_generate_juce_header(HordakTests)
+
+target_sources(HordakTests
+    PRIVATE
+        Tests/DSPTests.cpp
+        ${HORDAK_DSP_SOURCES}
+        ${HORDAK_PARAMETER_SOURCES})
+
+target_include_directories(HordakTests PRIVATE Source)
+
+target_compile_definitions(HordakTests
+    PRIVATE
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+        JUCE_REPORT_APP_USAGE=0)
+
+target_link_libraries(HordakTests
+    PRIVATE
+        juce::juce_audio_basics
+        juce::juce_audio_processors
+        juce::juce_core
+        juce::juce_gui_basics
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_warning_flags)
+
+target_compile_options(HordakTests PRIVATE ${HORDAK_JUCE_GCC_FLAGS})
+
+add_test(NAME HordakTests COMMAND HordakTests)

@@ -1,5 +1,31 @@
 # Development Log
 
+## 2026-12-06 — Phase 2a: signal chain, input and output gain
+
+- Built `ModuleBase` (the module contract), `GainStage`, `SignalChain`, the parameter layout and
+  `ParameterCache`, and the `HordakTests` unit tests.
+- Review before the first build: `SmoothedValue::setTargetValue` was called every block, which could
+  restart the ramp. It is now called only when the target changes. The module ON flag became
+  `std::atomic<bool>`, because the audio thread reads it while the message thread writes it.
+- Build failure: `reference to 'dsp' is ambiguous`. `JuceHeader.h` has `using namespace juce;`, so a
+  bare `dsp` clashes with `juce::dsp`. Fixed by naming the code `hordak::dsp` and `hordak::params`.
+  `DONT_SET_USING_JUCE_NAMESPACE` would also have fixed it, but it forces a full JUCE rebuild and
+  changes every JUCE include, so it was not used.
+- `-Wfloat-equal` on exact float comparisons. The comparisons in `GainStage` and in the tests are
+  exact on purpose, so they use `juce::exactlyEqual`, which says so.
+- Warning from JUCE itself: `juce_LookAndFeel_V2.cpp:413` triggers GCC 13's `-Wdangling-reference`.
+  It is switched off for GCC only, in both targets (`HORDAK_JUCE_GCC_FLAGS` in CMakeLists.txt). Clang
+  has no such warning. The flag change rebuilt every JUCE object.
+- GCC 13.3 Release: 54 of 54 steps, 0 errors, 0 warnings. `HordakTests`: 27 suites, 0 failures.
+  `ctest`: 1 of 1 passed. VST3 exports `GetPluginFactory`, `ModuleEntry` and `ModuleExit`.
+  Standalone under Xvfb still running at 12 s, no crash.
+- Parameters: the MODULES and TAPE screenshots show 107 parameters including global bypass, the same
+  count as the earlier architecture document. Names, types, shown values and phase are in
+  `Docs/PARAMETERS.md`. Ranges and IDs are proposed; the earlier IDs are not available.
+- The spec and the screenshots differ in several places (Wow & Flutter Rate, Stereo modulation,
+  CODEC, the choice lists). They are listed in `Docs/PARAMETERS.md` for the owner to decide. The
+  spec-only controls are not registered yet.
+
 ## 2026-12-04 — Earlier repository lost; rebuild authorised
 
 - The working container was replaced. The earlier repository (phases 1 to 5, increment 8

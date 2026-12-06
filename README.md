@@ -2,7 +2,7 @@
 
 Lo-fi and tape-coloration multi-effect VST3 plugin, built with JUCE 9.0.5 and CMake.
 
-**Status: Phase 1 (project foundation).** The plugin builds as a VST3 and as a Standalone app and passes audio through unchanged. No effect processing exists yet. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
+**Status: Phase 2a (signal chain, input and output gain).** The plugin builds as a VST3 and as a Standalone app. Input and output gain run through the signal chain. The effect modules are not implemented yet. See [PROJECT_STATUS.md](PROJECT_STATUS.md). The parameter reference, rebuilt from the earlier plugin's screenshots, is in [Docs/PARAMETERS.md](Docs/PARAMETERS.md).
 
 This tree was rebuilt from the master specification and the project documents after the earlier repository was lost (see [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)). It does not reproduce that earlier code, so its sound and parameters will differ from the approved renders.
 
@@ -58,6 +58,16 @@ Outputs (GCC build):
 
 - `build/gcc/HordakRetroLab_artefacts/Release/VST3/HORDAK RETROLAB.vst3`
 - `build/gcc/HordakRetroLab_artefacts/Release/Standalone/HORDAK RETROLAB`
+
+## Tests
+
+The unit tests are a console app, `HordakTests`. It builds with the plugin and runs without a window:
+
+```bash
+build/gcc/HordakTests_artefacts/Release/HordakTests
+```
+
+The exit code is 0 when every test passes. `ctest --test-dir build/gcc` runs the same binary.
 
 ## Backups
 

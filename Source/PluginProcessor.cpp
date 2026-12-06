@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "Parameters/ParameterLayout.h"
 
 HordakRetroLabProcessor::HordakRetroLabProcessor()
     : AudioProcessor (BusesProperties()
@@ -7,15 +8,18 @@ HordakRetroLabProcessor::HordakRetroLabProcessor()
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       apvts (*this, nullptr, "PARAMETERS", createParameterLayout())
 {
+    parameterCache.bind (apvts);
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout HordakRetroLabProcessor::createParameterLayout()
 {
-    return {};
+    return hordak::params::createLayout();
 }
 
-void HordakRetroLabProcessor::prepareToPlay (double /*sampleRate*/, int /*samplesPerBlock*/)
+void HordakRetroLabProcessor::prepareToPlay (double newSampleRate, int newSamplesPerBlock)
 {
+    chain.prepare (newSampleRate, newSamplesPerBlock, 2);
+    setLatencySamples (chain.getLatencySamples());
 }
 
 bool HordakRetroLabProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -34,6 +38,11 @@ void HordakRetroLabProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
 
     for (auto channel = getTotalNumInputChannels(); channel < getTotalNumOutputChannels(); ++channel)
         buffer.clear (channel, 0, buffer.getNumSamples());
+
+    hordak::dsp::SignalSettings settings;
+    parameterCache.read (settings);
+    chain.setSettings (settings);
+    chain.process (buffer);
 }
 
 juce::AudioProcessorEditor* HordakRetroLabProcessor::createEditor()

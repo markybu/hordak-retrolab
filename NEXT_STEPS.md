@@ -1,35 +1,62 @@
 # Next Steps
 
-Resume from the last verified checkpoint: **Phase 1 complete** (commit "Phase 1: project foundation").
+Resume from the last verified checkpoint: **Phase 2a** (signal chain, input and output gain). The
+previous checkpoint is the commit "Phase 1: project foundation".
 
-## Before Phase 2: parameter list
+## Parameter list
 
-The detailed architecture document from the earlier project (parameter IDs, ranges and count) is
-not in the project folder. Phase 2 needs it so parameter IDs stay compatible with sessions saved
-in the earlier version. Attach that document again, or confirm that new IDs are acceptable.
+Partly resolved. [Docs/PARAMETERS.md](Docs/PARAMETERS.md) lists the 107 parameters from the earlier
+plugin's MODULES and TAPE screenshots, with names, types, shown values and phase. Still open:
+
+- **Ranges:** not visible in the screenshots. The file proposes them.
+- **IDs:** the earlier IDs are not available, so new ones are proposed. Sessions saved with the
+  earlier version do not restore until the owner sends the earlier architecture document, or
+  confirms the new IDs.
+- **Spec and screenshots:** where they differ, the owner decides (see the file).
 
 ## Phase 2 — DSP foundation
 
-1. Add `Source/DSP/` processors behind a shared base interface (prepare, process, reset, latency).
-2. Register parameters in `createParameterLayout()`:
-   - Per-module ON/OFF and amount.
-   - Input and output gain, with smoothing.
-3. Implement `NoiseEngine`:
-   - Internal generators only: filtered noise, coloured noise, random transient crackles.
-   - All noise types from the spec, plus Ducking and Stereo.
-4. Implement `Saturation`:
+1. **2a (done):** `ModuleBase`, `GainStage`, `SignalChain`, the parameter layout and cache, input and
+   output gain, unit tests.
+2. **2b — NoiseEngine (12 parameters):**
+   - Nine noise types, generated internally: filtered noise, coloured noise and random transient
+     crackles. No external samples.
+   - Controls: Amount, Tone, High Cut, Low Cut, Stereo, Follow, Ducking, Texture, Random, Pre/Post
+     routing, and module ON.
+3. **2c — Saturation (10 parameters):**
    - Eight types, oversampled (`juce::dsp::Oversampling`).
+   - Controls: Drive, Amount, Tone, Bias, Harmonics, Mix, Output, the Boost button, type and module ON.
    - Musical harmonic output, not gain only.
-5. Implement `DigitalDegradation`:
+4. **2d — Digital degradation and Codec (16 parameters):**
    - Bit depth, sample-rate reduction with selectable interpolation, jitter, digital noise.
-6. After each step, build and run a pass-through test under Xvfb.
+   - Codec (5 controls) is a proposal. The spec has no Codec module, only "Lo-Fi Codec-inspired
+     degradation" as a feature of Digital.
+5. After each step: build with GCC and Clang, run `HordakTests`, and run a Standalone pass-through
+   test under Xvfb.
 
-## Phase 3 — Tape engine
+## Phase 3 — Tape engine (33 parameters)
 
-- Preamp, wow and flutter (interpolated delay lines), wear, mechanics, tape stop (buffered and
-  crossfaded), stereo width.
-- Tape stop must report latency through `setLatencySamples` and must not fade the volume to fake
-  the effect.
+- Preamp (7), wow and flutter with interpolated delay lines (8), wear (6), mechanics (5), tape stop
+  (2), stereo width (3), and the global stereo width and analog drift (2).
+- Tape stop: buffered and crossfaded. It must report latency through `setLatencySamples` and must
+  not fade the volume to fake the effect.
+
+## Phase 4 — Space, magnetic loss, filter, master (34 parameters)
+
+- Space (12), magnetic loss (9), tape filter (5), master (5), and the global magnitude, dry/wet and
+  bypass (3).
+
+## Phase 5 — Interface
+
+- The MODULES and TAPE tabs as in the screenshots, with the A/B buttons, bypass and the IN/OUT meters.
+
+## Phase 6 — Tests and validation
+
+- pluginval, the Steinberg VST3 validator, and DAW loading (Ableton Live 11 and 12).
+
+## Phase 7 — Release
+
+- Windows and macOS builds, CI runners in `.github/workflows/`, and packaging.
 
 ## Open items
 

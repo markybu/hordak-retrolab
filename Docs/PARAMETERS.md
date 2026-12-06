@@ -1,0 +1,282 @@
+# Parameter reference
+
+The parameter list of HORDAK RETROLAB, rebuilt from the two screenshots of the earlier plugin. They are kept in this repository:
+
+- [`reference/ui-modules-tab.png`](reference/ui-modules-tab.png): MODULES tab
+- [`reference/ui-tape-tab.png`](reference/ui-tape-tab.png): TAPE tab
+
+The screenshots show each control, its label, and the value it displayed. They do not show parameter IDs, exact ranges, or full choice lists. Those are marked **proposed** below.
+
+## Count
+
+106 controls plus global bypass make **107 parameters**. The earlier architecture document also gave 107, including global bypass, so this list matches the earlier plugin.
+
+The A and B buttons and the IN/OUT meters on the screenshots are not parameters and are not counted.
+
+## Compatibility
+
+The IDs below are new. The earlier IDs are not in the project folder or in the transcript. A session or preset saved with the earlier plugin will not restore its values until the IDs are mapped. If a session saved with the earlier plugin still exists, its saved state may contain the old IDs. Reading one would confirm them.
+
+## Conventions
+
+- **ID**: camel case with a module prefix. IDs are part of saved state. Do not rename one after a release.
+- **Type**: `float`, `bool` (toggle, or module ON), `choice` (combo box).
+- **Shown**: the value on the screenshot. These values are treated as the defaults; the owner should confirm them.
+- **Range**: not visible in the screenshots. A range given here is **proposed**: percent is 0 to 100 %, and filter cutoffs run from 20 Hz to 20 kHz.
+- **Phase**: the phase in which the control is registered in `ParameterLayout`. See [NEXT_STEPS.md](../NEXT_STEPS.md).
+- **Module ON**: the LED at the top right of each module header. It is unlit in both screenshots, so the proposed default is off.
+
+## Summary by phase
+
+| Phase | Parameters | Contents |
+|---|---|---|
+| 2a | 2 | Input and output gain (registered now) |
+| 2b | 12 | Noise |
+| 2c | 10 | Saturation (the spec's "Distortion") |
+| 2d | 16 | Digital degradation (11) and Codec (5) |
+| 3 | 33 | Preamp, Wow & Flutter, Wear, Mechanics, Tape Stop, Stereo, Analog Drift, Stereo Width (global) |
+| 4 | 34 | Space, Magnetic/Loss, Tape Filter, Master, Magnitude, Dry/Wet, Bypass |
+| **Total** | **107** | |
+
+## Global
+
+| Control (as shown) | ID | Type | Shown | Phase | Notes |
+|---|---|---|---|---|---|
+| Bypass (top bar) | `bypass` | bool | off (proposed) | 4 | Spec: global bypass |
+| Magnitude | `magnitude` | float, % | 100 % | 4 | Spec: MAGNITUDE, the global intensity; all enabled modules scale with it |
+| Dry/Wet | `dryWet` | float, % | 100 % | 4 | Spec: DRY/WET |
+| Input | `inputGain` | float, dB | 0.0 dB | 2a | Registered in increment 2a, range ±24 dB (proposed) |
+| Output | `outputGain` | float, dB | 0.0 dB | 2a | Registered in increment 2a, range ±24 dB (proposed) |
+| Stereo Width (bottom bar) | `globalStereoWidth` | float, % | 100 % | 3 | Spec: STEREO WIDTH (global). Not the same control as the STEREO module's Width |
+| Analog Drift | `analogDrift` | float, % | 0 % | 3 | Spec: ANALOG DRIFT (global control list) |
+
+## Noise (phase 2b)
+
+Spec: "Module 01, Noise generator".
+
+| Control (as shown) | ID | Type | Shown | Notes |
+|---|---|---|---|---|
+| Module ON | `noiseOn` | bool | not clear | |
+| Type | `noiseType` | choice | Vinyl Crackle | 9 options, see [Choice options](#choice-options) |
+| Routing | `noiseRouting` | choice | Pre | Spec: Pre/Post Routing |
+| Amount | `noiseAmount` | float, % | 50 % | Spec: Noise Amount |
+| Tone | `noiseTone` | float, % | 50 % | |
+| High Cut | `noiseHighCut` | float, Hz | 20.0 kHz | Range 20 Hz to 20 kHz (proposed) |
+| Low Cut | `noiseLowCut` | float, Hz | 20 Hz | Range 20 Hz to 20 kHz (proposed) |
+| Stereo | `noiseStereo` | float, % | 100 % | |
+| Follow | `noiseFollow` | float, % | 0 % | Spec: Noise Follow |
+| Ducking | `noiseDucking` | float, % | 0 % | |
+| Texture | `noiseTexture` | float, % | 50 % | |
+| Random | `noiseRandom` | float, % | 50 % | Spec: Noise Randomness |
+
+## Saturation (phase 2c)
+
+Spec: "Module 03, Distortion / Saturation".
+
+| Control (as shown) | ID | Type | Shown | Notes |
+|---|---|---|---|---|
+| Module ON | `satOn` | bool | not clear | |
+| Type | `satType` | choice | Tape | Spec: "Tape Saturation". 8 options, see [Choice options](#choice-options) |
+| Boost (button) | `satBoost` | bool | off (grey) | Spec: "optional preamp boost mode" |
+| Drive | `satDrive` | float, dB | 6.0 dB | |
+| Amount | `satAmount` | float, % | 50 % | |
+| Tone | `satTone` | float, % | 50 % | |
+| Bias | `satBias` | float, % | 0 % | Bipolar or not is unclear from the screenshot |
+| Harmonics | `satHarmonics` | float, % | 30 % | |
+| Mix | `satMix` | float, % | 100 % | |
+| Output | `satOutput` | float, dB | 0.0 dB | |
+
+## Digital degradation (phase 2d)
+
+Spec: "Module 04, Digital Degradation". The spec's Codec feature belongs here.
+
+| Control (as shown) | ID | Type | Shown | Notes |
+|---|---|---|---|---|
+| Module ON | `digitalOn` | bool | not clear | |
+| Interp | `digitalInterp` | choice | Hold | Spec: "adjustable interpolation". The other options are not in the spec |
+| Amount | `digitalAmount` | float, % | 50 % | |
+| Bits | `digitalBits` | float, bit | 16 bit | Spec: 16, 12, 8, 6 bit and lower. Range 1 to 16 bit (proposed) |
+| Rate | `digitalRate` | float, kHz | 48.0 kHz | Spec: Sample Rate. Range 1 to 48 kHz (proposed) |
+| Crush | `digitalCrush` | float, % | 0 % | |
+| Jitter | `digitalJitter` | float, % | 0 % | |
+| Noise | `digitalNoise` | float, % | 0 % | Spec: Digital Noise |
+| Tone | `digitalTone` | float, % | 50 % | |
+| Artifacts | `digitalArtifacts` | float, % | 0 % | Listed in the spec as a feature, not as a control |
+| Mix | `digitalMix` | float, % | 100 % | |
+
+## Codec (phase 2d, proposed)
+
+The spec has no separate CODEC module. It lists "Lo-Fi Codec-inspired degradation" as a feature of Digital Degradation, without controls. The screenshot shows four controls, so they are kept here as a proposal.
+
+| Control (as shown) | ID | Type | Shown | Notes |
+|---|---|---|---|---|
+| Module ON | `codecOn` | bool | not clear | |
+| Amount | `codecAmount` | float, % | 50 % | |
+| Bandwidth | `codecBandwidth` | float, % | 100 % | |
+| Smear | `codecSmear` | float, % | 0 % | |
+| Mix | `codecMix` | float, % | 100 % | |
+
+## Preamp (phase 3)
+
+Spec: "Tape Preamp". Its controls are Drive, Boost, Tone, Saturation, Noise and Output Gain.
+
+| Control (as shown) | ID | Type | Shown | Notes |
+|---|---|---|---|---|
+| Module ON | `preampOn` | bool | not clear | |
+| Input Boost (button) | `preampInputBoost` | bool | off (grey) | Spec: Boost |
+| Drive | `preampDrive` | float, dB | 6.0 dB | |
+| Tone | `preampTone` | float, % | 50 % | |
+| Saturation | `preampSaturation` | float, % | 50 % | |
+| Noise | `preampNoise` | float, % | 0 % | |
+| Output | `preampOutput` | float, dB | 0.0 dB | Spec: Output Gain |
+
+## Wow & Flutter (phase 3)
+
+Spec: "Module 02, Tape Wow & Flutter".
+
+| Control (as shown) | ID | Type | Shown | Notes |
+|---|---|---|---|---|
+| Module ON | `wowFlutterOn` | bool | not clear | |
+| Sync (button) | `wowFlutterSync` | bool | off (grey) | Spec: Tempo Sync |
+| Length | `wowFlutterLength` | choice | 1 beat | Not in the spec. Other options unknown |
+| Wow | `wowFlutterWow` | float, % | 50 % | Spec: Wow Amount |
+| Flutter | `wowFlutterFlutter` | float, % | 30 % | Spec: Flutter Amount |
+| Rate | `wowFlutterRate` | float, Hz | 9.0 Hz | The screenshot shows one rate. The spec has Wow Rate and Flutter Rate |
+| Random | `wowFlutterRandom` | float, % | 50 % | Spec: Randomness |
+| Tempo | `wowFlutterTempo` | float, BPM | 120 BPM | Not in the spec. Shown next to Sync |
+
+## Wear (phase 3)
+
+Spec: "Tape Wear".
+
+| Control (as shown) | ID | Type | Shown | Notes |
+|---|---|---|---|---|
+| Module ON | `wearOn` | bool | not clear | |
+| Amount | `wearAmount` | float, % | 50 % | Spec: Wear |
+| Freq Loss | `wearFreqLoss` | float, % | 50 % | Spec: Frequency Loss |
+| Dropouts | `wearDropouts` | float, % | 30 % | |
+| Level Var | `wearLevelVar` | float, % | 30 % | Spec: Random Level Variation |
+| Tape Age | `wearTapeAge` | float, % | 30 % | |
+
+## Mechanics (phase 3)
+
+Spec: "Tape Mechanics".
+
+| Control (as shown) | ID | Type | Shown | Notes |
+|---|---|---|---|---|
+| Module ON | `mechanicsOn` | bool | not clear | |
+| Amount | `mechanicsAmount` | float, % | 30 % | Spec: Mechanics |
+| Motor | `mechanicsMotor` | float, % | 50 % | Spec: Motor Noise |
+| Intensity | `mechanicsIntensity` | float, % | 50 % | |
+| Random | `mechanicsRandom` | float, % | 50 % | Spec: Randomness |
+
+## Tape Stop (phase 3)
+
+Spec: "Tape Stop".
+
+| Control (as shown) | ID | Type | Shown | Notes |
+|---|---|---|---|---|
+| Module ON | `tapeStopOn` | bool | not clear | |
+| Length | `tapeStopLength` | choice | 1 bar | 6 options in the spec, see [Choice options](#choice-options) |
+
+## Stereo (phase 3)
+
+Spec: "Stereo Width".
+
+| Control (as shown) | ID | Type | Shown | Notes |
+|---|---|---|---|---|
+| Module ON | `stereoOn` | bool | not clear | |
+| Width | `stereoWidth` | float, % | 100 % | Spec: Stereo width |
+| Correl. | `stereoCorrelation` | float, % | 100 % | Spec: Adjustable correlation |
+
+## Space (phase 4)
+
+Spec: "Module 05, Space / Reverb".
+
+| Control (as shown) | ID | Type | Shown | Notes |
+|---|---|---|---|---|
+| Module ON | `spaceOn` | bool | not clear | |
+| Type | `spaceType` | choice | Vintage Plate | 7 options, see [Choice options](#choice-options) |
+| Size | `spaceSize` | float, % | 50 % | |
+| Decay | `spaceDecay` | float, % | 50 % | |
+| Pre-delay | `spacePreDelay` | float, ms | 10 ms | Range 0 to 250 ms (proposed) |
+| Damping | `spaceDamping` | float, % | 40 % | |
+| Diffusion | `spaceDiffusion` | float, % | 70 % | |
+| Tone | `spaceTone` | float, % | 50 % | |
+| Width | `spaceWidth` | float, % | 100 % | |
+| Wet | `spaceWet` | float, % | 30 % | |
+| Dry | `spaceDry` | float, % | 100 % | |
+| Ducking | `spaceDucking` | float, % | 0 % | |
+
+## Magnetic / Loss (phase 4)
+
+Spec: "Module 06, Magnetic / Loss".
+
+| Control (as shown) | ID | Type | Shown | Notes |
+|---|---|---|---|---|
+| Module ON | `magneticLossOn` | bool | not clear | |
+| Wear | `magneticLossWear` | float, % | 30 % | |
+| Dropout | `magneticLossDropout` | float, % | 30 % | |
+| Loss | `magneticLossLoss` | float, % | 30 % | |
+| Degrade | `magneticLossDegrade` | float, % | 30 % | Spec: Degradation |
+| Random | `magneticLossRandom` | float, % | 50 % | Spec: Randomness |
+| Volume | `magneticLossVolume` | float, % | 30 % | Spec: Volume Instability |
+| HF Loss | `magneticLossHfLoss` | float, % | 20 % | Spec: High Frequency Loss |
+| Intensity | `magneticLossIntensity` | float, % | 50 % | |
+
+## Tape Filter (phase 4)
+
+Spec: "Tape Filter". A 12 dB/octave low pass and high pass, with a single TILT-style macro.
+
+| Control (as shown) | ID | Type | Shown | Notes |
+|---|---|---|---|---|
+| Module ON | `tapeFilterOn` | bool | not clear | |
+| Low Pass | `tapeFilterLowPass` | float, Hz | 20.0 kHz | Range 20 Hz to 20 kHz (proposed) |
+| High Pass | `tapeFilterHighPass` | float, Hz | 20 Hz | Range 20 Hz to 20 kHz (proposed) |
+| Resonance | `tapeFilterResonance` | float, % | 0 % | |
+| Tilt | `tapeFilterTilt` | float, bipolar | Flat | Centre position is shown as "Flat". Range -100 to +100 (proposed) |
+
+## Master (phase 4)
+
+Spec: "5. GLOBAL CONTROLS" lists GLOBAL DRIVE, GLOBAL TONE, MASTER LOW CUT and MASTER HIGH CUT. Output protection is in another part of the spec. This section has no ON switch.
+
+| Control (as shown) | ID | Type | Shown | Notes |
+|---|---|---|---|---|
+| Protection (button) | `masterProtection` | bool | lit (orange outline) | Spec: output protection against clipping. Proposed default: on |
+| Drive | `masterDrive` | float, % | 0 % | Spec: GLOBAL DRIVE |
+| Tone | `masterTone` | float, % | 50 % | Spec: GLOBAL TONE |
+| Low Cut | `masterLowCut` | float, Hz | 20 Hz | Spec: MASTER LOW CUT |
+| High Cut | `masterHighCut` | float, Hz | 20.0 kHz | Spec: MASTER HIGH CUT |
+
+## Choice options
+
+Options from the spec are listed in full. Where the spec gives none, only the value on screen is known.
+
+- **noiseType** (9, spec): Vinyl Crackle, Vinyl Surface Noise, Cassette Hiss, VHS Noise, Analog Tape Hiss, Electrical Hum, Studio Room Noise, Static Noise, Dust and Random Transient Crackles.
+- **noiseRouting** (2, from "Pre/Post Routing"): Pre, Post.
+- **satType** (8, spec): Tape Saturation (shown as "Tape"), Tube Saturation, Transistor, Analog Console, Soft Clipping, Hard Clipping, Fuzz, Warm Overdrive.
+- **digitalInterp**: Hold (shown). The spec does not list the options.
+- **spaceType** (7, spec): Small Room, Vintage Plate, Spring-inspired, Hall, Tape Echo-inspired Ambience, Lo-Fi Room, Dark Space.
+- **wowFlutterLength**: 1 beat (shown). The spec does not list the options.
+- **tapeStopLength** (6, spec): 8 bars, 4 bars, 2 bars, 1 bar, 1/2 bar, 1/4 bar.
+
+## Spec and screenshots: differences
+
+These are not decided here. Each one is recorded so the owner can choose. The screenshot is the reference for the 107 parameters above.
+
+**In the spec, not on the screenshots (not registered):**
+
+- Wow & Flutter: Modulation Shape, Stereo Phase, Flux, and one of Wow Rate and Flutter Rate. The screenshot has one Rate control, and it is not clear which one it is.
+- Stereo: Stereo Wow, Stereo Flutter, independent L/R modulation phases.
+
+**On the screenshots, not described in the spec (kept):**
+
+- The CODEC module (four controls). The spec mentions a codec-inspired degradation only as a Digital feature.
+- Wow & Flutter Tempo (BPM) and Length. The spec names neither, and gives no options for Length.
+- The Digital Interp options. The spec says "adjustable interpolation" but lists none.
+
+**Same control, different name:**
+
+- "Amount" on Wear and Mechanics is the spec's "Wear" and "Mechanics".
+- "Random" is "Randomness", "Level Var" is "Random Level Variation", "Correl." is "Adjustable correlation", "Degrade" is "Degradation".
+- "Stereo Width" appears twice on the screenshots: in the bottom bar (`globalStereoWidth`) and in the Stereo module (`stereoWidth`). The spec has the same two: a global STEREO WIDTH control, and a STEREO WIDTH module section.
