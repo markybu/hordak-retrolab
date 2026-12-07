@@ -624,7 +624,7 @@ public:
             expectWithinAbsoluteError (buffer.getSample (1, 511), 0.5f, 1.0e-4f);
         }
 
-        beginTest ("the chain reports the latency of its saturation stage");
+        beginTest ("the chain reports the latency of its saturation stage and its wow and flutter delay");
         {
             dsp::Saturation saturation;
             saturation.prepare (testSampleRate, 512, 2);
@@ -633,7 +633,11 @@ public:
             chain.prepare (testSampleRate, 512, 2);
 
             expect (saturation.getLatencySamples() > 0, "the oversampling filters should add some latency");
-            expectEquals (chain.getLatencySamples(), saturation.getLatencySamples());
+            dsp::WowFlutter wowFlutter;
+            wowFlutter.prepare (testSampleRate, 512, 2);
+
+            expect (wowFlutter.getLatencySamples() > 0, "the wow and flutter delay should add some latency");
+            expectEquals (chain.getLatencySamples(), saturation.getLatencySamples() + wowFlutter.getLatencySamples());
         }
 
         beginTest ("saturation inside the chain changes the signal only when it is on");

@@ -1,5 +1,38 @@
 # Changelog
 
+## [Unreleased] — Phase 3b, 2026-12-07
+
+### Added
+- `hordak::dsp::WowFlutter` (`Source/DSP/WowFlutter.*`): wow and flutter as a delay line that swings around a 5 ms
+  centre. The wow runs at 0.8 Hz, or in Sync to the tempo. The flutter runs at Flutter Rate (1 to 20 Hz). Wow Amount,
+  Flutter Amount and Randomness set the depth. At full depth the peak pitch change is about ±0.6 % (wow) and ±0.3 % (flutter), except at the slowest rates, where the swing is capped.
+  The module reports the centre as its latency.
+- Sync: one wow cycle lasts Length beats (1/2 to 8 beats), and the flutter runs at eight times the wow. The host tempo is
+  read from the playhead. Without one, the Tempo parameter (120 BPM) is used.
+- `hordak::dsp::StereoWidth` (`Source/DSP/StereoWidth.*`): mid/side width from 0 % (mono) to 200 %. Its Correlation sets
+  how much the two sides' wow and flutter move together, while the module is on.
+- `hordak::dsp::StereoImage`: the same width without an ON switch. It is the global Stereo Width, at the end of the chain.
+- `hordak::dsp::AnalogDrift` (`Source/DSP/AnalogDrift.*`): slow level (up to ±1.5 dB) and tone drift at full amount.
+  Both channels get the same change.
+- Thirteen parameters: wow and flutter (8), stereo (3), global stereo width (1) and analog drift (1). The module ON switches
+  are off by default. Ranges are proposed.
+- Unit tests in `Tests/PlaybackTests.cpp` (17 test sections): wow and flutter (bit-exact off and zero-depth delay, level,
+  sync rates, correlation at 100 % and 0 %, finite output at the fastest settings), the stereo module and the global width,
+  and analog drift.
+
+### Changed
+- `HordakTests`: 126 suites, all passing on GCC 13.3 and Clang 18.1.
+- The plugin reports 246 samples of latency at 48 kHz: 240 from wow and flutter and 6 from saturation.
+- Chain order: wow and flutter after the mechanics, stereo after them, and analog drift and the global stereo width last.
+- The host tempo is read in `processBlock` and passed to the chain in `SignalSettings`.
+
+### Known limitations
+- Nothing has been listened to. The readings and ranges of wow and flutter, stereo and drift are the author's (see
+  Docs/PARAMETERS.md, Phase 3b notes).
+- The Length choices and the Rate, Tempo and Width ranges are proposals.
+- The Standalone app gives no host tempo, so Sync uses the Tempo parameter there.
+- Tape stop (3c) is not built yet.
+
 ## [Unreleased] — Phase 3a, 2026-12-07
 
 ### Added

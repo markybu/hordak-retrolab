@@ -5,6 +5,7 @@
 #include "../DSP/Saturation.h"
 #include "../DSP/DigitalDegradation.h"
 #include "../DSP/Codec.h"
+#include "../DSP/WowFlutter.h"
 
 #include <cstddef>
 #include <iterator>
@@ -39,6 +40,12 @@ namespace
 
     static_assert (std::size (digitalInterpNames) == static_cast<std::size_t> (dsp::DigitalInterpolation::count),
                    "the choice list must match dsp::DigitalInterpolation");
+
+    // Wow and flutter length: the beats in one wow cycle when Sync is on. The default is "1 beat" (proposed).
+    constexpr const char* const wowFlutterLengthNames[] { "1/2 beat", "1 beat", "2 beats", "4 beats", "8 beats" };
+
+    static_assert (std::size (wowFlutterLengthNames) == static_cast<std::size_t> (dsp::wowFlutterLengthCount),
+                   "the choice list must match dsp::wowFlutterLengthCount");
 
     juce::ParameterID makeID (const char* identifier)
     {
@@ -102,6 +109,16 @@ namespace
     {
         return std::make_unique<juce::AudioParameterFloat> (makeID (identifier), name,
                                                             juce::NormalisableRange<float> (-100.0f, 100.0f, 0.1f),
+                                                            defaultPercent,
+                                                            juce::AudioParameterFloatAttributes().withLabel ("%"));
+    }
+
+    // A stereo width from 0 % to 200 %, shown with a % sign. The DSP takes a factor (0 to 2); ParameterCache divides by 100.
+    std::unique_ptr<juce::AudioParameterFloat> makeWidthParameter (const char* identifier, const char* name,
+                                                                   float defaultPercent)
+    {
+        return std::make_unique<juce::AudioParameterFloat> (makeID (identifier), name,
+                                                            juce::NormalisableRange<float> (0.0f, 200.0f, 0.1f),
                                                             defaultPercent,
                                                             juce::AudioParameterFloatAttributes().withLabel ("%"));
     }
@@ -206,6 +223,25 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (makePercentParameter (id::mechanicsMotor, "Mechanics Motor", 50.0f));
     layout.add (makePercentParameter (id::mechanicsIntensity, "Mechanics Intensity", 50.0f));
     layout.add (makePercentParameter (id::mechanicsRandom, "Mechanics Random", 50.0f));
+
+    // Wow and flutter (phase 3b). Defaults are the screenshot values. The Rate and Tempo ranges are proposed.
+    layout.add (makeToggleParameter (id::wowFlutterOn, "Wow Flutter On", false));
+    layout.add (makeToggleParameter (id::wowFlutterSync, "Wow Flutter Sync", false));
+    layout.add (makeChoiceParameter (id::wowFlutterLength, "Wow Flutter Length", toStringArray (wowFlutterLengthNames), 1));
+    layout.add (makePercentParameter (id::wowFlutterWow, "Wow Amount", 50.0f));
+    layout.add (makePercentParameter (id::wowFlutterFlutter, "Flutter Amount", 30.0f));
+    layout.add (makeRangeParameter (id::wowFlutterRate, "Flutter Rate", 1.0f, 20.0f, 0.1f, 9.0f, "Hz"));
+    layout.add (makePercentParameter (id::wowFlutterRandom, "Wow Flutter Randomness", 50.0f));
+    layout.add (makeRangeParameter (id::wowFlutterTempo, "Wow Flutter Tempo", 20.0f, 300.0f, 0.1f, 120.0f, "BPM"));
+
+    // Stereo (phase 3b). Width is 0 to 200 % and Correlation 0 to 100 % (both proposed).
+    layout.add (makeToggleParameter (id::stereoOn, "Stereo On", false));
+    layout.add (makeWidthParameter (id::stereoWidth, "Stereo Width", 100.0f));
+    layout.add (makePercentParameter (id::stereoCorrelation, "Stereo Correlation", 100.0f));
+
+    // Global controls (phase 3b).
+    layout.add (makeWidthParameter (id::globalStereoWidth, "Global Stereo Width", 100.0f));
+    layout.add (makePercentParameter (id::analogDrift, "Analog Drift", 0.0f));
 
     return layout;
 }

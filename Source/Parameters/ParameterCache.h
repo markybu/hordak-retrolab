@@ -93,6 +93,23 @@ private:
     std::atomic<float>* mechanicsMotor = nullptr;
     std::atomic<float>* mechanicsIntensity = nullptr;
     std::atomic<float>* mechanicsRandom = nullptr;
+
+    // Wow and flutter (phase 3b).
+    std::atomic<float>* wowFlutterOn = nullptr;
+    std::atomic<float>* wowFlutterSync = nullptr;
+    std::atomic<float>* wowFlutterLength = nullptr;
+    std::atomic<float>* wowFlutterWow = nullptr;
+    std::atomic<float>* wowFlutterFlutter = nullptr;
+    std::atomic<float>* wowFlutterRate = nullptr;
+    std::atomic<float>* wowFlutterRandom = nullptr;
+    std::atomic<float>* wowFlutterTempo = nullptr;
+
+    // Stereo and the global controls (phase 3b).
+    std::atomic<float>* stereoOn = nullptr;
+    std::atomic<float>* stereoWidth = nullptr;
+    std::atomic<float>* stereoCorrelation = nullptr;
+    std::atomic<float>* globalStereoWidth = nullptr;
+    std::atomic<float>* analogDrift = nullptr;
 };
 
 } // namespace hordak::params

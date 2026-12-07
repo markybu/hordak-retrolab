@@ -1,5 +1,49 @@
 # Development Log
 
+## 2026-12-07 — Verification: Phase 3b, GCC 13.3 and Clang 18.1, Release
+
+- GCC 13.3: the first build took 23 steps, with 0 errors and 1 warning: `-Wshadow` in `PluginProcessor.cpp` (line 46).
+  A local named `playHead` shadowed the processor's own member. The local is now `hostPlayHead`. The rebuild took 5 steps,
+  with 0 errors and 0 warnings. `HordakTests`: 126 suites, 0 failures. `ctest`: 1 of 1 passed.
+- Clang 18.1: 23 steps, 0 errors, 0 warnings. `HordakTests`: 126 suites, 0 failures. `ctest`: 1 of 1 passed.
+- Standalone under Xvfb (GCC): still running when the timeout ended (exit code 124), no crash. The ALSA message about
+  `/dev/snd/seq` is expected: this machine has no MIDI device. All modules are off by default, so this run covers the
+  pass-through path only.
+- Push: blocked. `add_repo` for `markybu/hordak-retrolab` returned "not found on github.com, or this session's GitHub
+  credential doesn't have access to it". Nothing was pushed and no remote was added. The owner needs to connect GitHub
+  (claude.ai Settings → Connectors) and grant access to that repository, then Claude retries the push. A later
+  `list_repos` check found no repository matching "hordak".
+
+## 2026-12-07 — Phase 3b: wow and flutter, stereo, global stereo width, analog drift
+
+- Built `WowFlutter` (`Source/DSP/WowFlutter.*`), `StereoWidth` and `StereoImage` (`Source/DSP/StereoWidth.*`), and
+  `AnalogDrift` (`Source/DSP/AnalogDrift.*`). `WowFlutter` and `StereoWidth` are `ModuleBase`s, so they have the same ON/OFF
+  crossfade and the same bit-exact off state. `StereoImage` and `AnalogDrift` have no ON switch: their amount is the control.
+- Wow and flutter: a delay line with a 5 ms centre, read with four-point Hermite interpolation. The centre is rounded to a
+  whole number of samples, so at zero depth the output is bit-exact. The module reports the centre as its latency (240 samples at 48 kHz).
+- Pitch rule: the delay swing is p / (2πf), where p is the peak pitch change at full depth (0.6 % for the wow, 0.3 % for the
+  flutter). This keeps the pitch change at its depth at every rate the cap allows. A fixed swing would give 2.5 times the pitch change at 2 Hz
+  as at 0.8 Hz. The swing is capped at 2 ms (wow) and 0.5 ms (flutter), so slow rates stay inside the delay. The cap applies below
+  about 0.5 Hz for the wow and about 1 Hz for the flutter, and there the pitch change is smaller than its depth.
+- Correlation: each side's depth wander is √ρ · shared + √(1 − ρ) · own. That makes the correlation between the sides exactly ρ.
+  At 100 % the sides are identical; at 0 % they are independent. The correlation counts only while the Stereo module is on.
+  Otherwise `SignalChain` passes 100 %, which leaves the image as it was.
+- Sync: one wow cycle is Length beats at the host tempo, and the flutter is eight times the wow. The host tempo comes from
+  `AudioPlayHead::getPosition()` in `processBlock`. Without one (the Standalone app), the Tempo parameter (120 BPM) is used.
+- Stereo: mid/side, with the side scaled by the width. At exactly 1 the signal passes untouched, because the mid/side round
+  trip would change the last bits.
+- Analog drift: the level and the tone wander on shared random sources at 0.2 Hz and 0.15 Hz. The tone only moves toward a
+  6 kHz lowpass, so it is never brighter than the input. Both channels get the same change.
+- Placement: `SignalChain` runs input gain, preamp, noise (Pre), mechanics, wow and flutter, stereo, wear, saturation, digital
+  degradation, codec, output gain, noise (Post), analog drift, global stereo width. The chain latency is the sum of the module
+  latencies: 246 samples at 48 kHz.
+- Parameters: 13 (`wowFlutterOn` to `wowFlutterTempo`, `stereoOn` to `stereoCorrelation`, `globalStereoWidth`, `analogDrift`).
+  71 of 107 are registered now. The Length choices (1/2, 1, 2, 4, 8 beats) are a proposal; the spec gives no options.
+- Tests: `Tests/PlaybackTests.cpp` (17 test sections). The chain latency test in `Tests/DSPTests.cpp` now expects the saturation
+  latency plus the wow and flutter latency.
+- Docs: `Docs/PARAMETERS.md` places Tape Stop under phase 3c. Its section had been labelled "Wow & Flutter (phase 3b)" by mistake,
+  and that is corrected.
+
 ## 2026-12-07 — Verification: Phase 3a, GCC 13.3 and Clang 18.1, Release
 
 - GCC 13.3: 24 steps (the first build after the new files), 0 errors, 0 warnings. `HordakTests`: 109 suites, 0 failures.

@@ -10,10 +10,14 @@ void SignalChain::prepare (double sampleRate, int maxBlockSize, int numChannels)
     preamp.prepare (sampleRate, maxBlockSize, numChannels);
     noise.prepare (sampleRate, maxBlockSize, numChannels);
     mechanics.prepare (sampleRate, maxBlockSize, numChannels);
+    wowFlutter.prepare (sampleRate, maxBlockSize, numChannels);
+    stereo.prepare (sampleRate, maxBlockSize, numChannels);
     wear.prepare (sampleRate, maxBlockSize, numChannels);
     saturation.prepare (sampleRate, maxBlockSize, numChannels);
     digital.prepare (sampleRate, maxBlockSize, numChannels);
     codec.prepare (sampleRate, maxBlockSize, numChannels);
+    globalStereo.prepare (sampleRate);
+    analogDrift.prepare (sampleRate);
 }
 
 void SignalChain::reset()
@@ -23,10 +27,14 @@ void SignalChain::reset()
     preamp.reset();
     noise.reset();
     mechanics.reset();
+    wowFlutter.reset();
+    stereo.reset();
     wear.reset();
     saturation.reset();
     digital.reset();
     codec.reset();
+    globalStereo.reset();
+    analogDrift.reset();
 }
 
 void SignalChain::setSettings (const SignalSettings& newSettings) noexcept
@@ -36,10 +44,24 @@ void SignalChain::setSettings (const SignalSettings& newSettings) noexcept
     preamp.setSettings (newSettings.preamp);
     noise.setSettings (newSettings.noise);
     mechanics.setSettings (newSettings.mechanics);
+
+    // Wow and flutter take the host tempo when there is one. The stereo correlation counts only while the Stereo
+    // module is on. Otherwise both sides move together, which leaves the image as it was.
+    auto wowSettings = newSettings.wowFlutter;
+
+    if (newSettings.hostTempoBpm > 0.0)
+        wowSettings.tempoBpm = static_cast<float> (newSettings.hostTempoBpm);
+
+    wowSettings.stereoCorrelation = newSettings.stereo.enabled ? newSettings.stereo.correlation : 1.0f;
+    wowFlutter.setSettings (wowSettings);
+    stereo.setSettings (newSettings.stereo);
+
     wear.setSettings (newSettings.wear);
     saturation.setSettings (newSettings.saturation);
     digital.setSettings (newSettings.digital);
     codec.setSettings (newSettings.codec);
+    globalStereo.setWidth (newSettings.globalStereoWidth);
+    analogDrift.setAmount (newSettings.analogDrift);
     noiseAfterOutput = newSettings.noise.afterOutputGain;
 }
 
@@ -53,6 +75,8 @@ void SignalChain::process (juce::AudioBuffer<float>& buffer) noexcept
         noise.process (buffer);
 
     mechanics.process (buffer);
+    wowFlutter.process (buffer);
+    stereo.process (buffer);
     wear.process (buffer);
     saturation.process (buffer);
     digital.process (buffer);
@@ -62,13 +86,16 @@ void SignalChain::process (juce::AudioBuffer<float>& buffer) noexcept
     // Post: the noise is added after the output gain and is not scaled by it.
     if (noiseAfterOutput)
         noise.process (buffer);
+
+    analogDrift.process (buffer);
+    globalStereo.process (buffer);
 }
 
 int SignalChain::getLatencySamples() const noexcept
 {
     return preamp.getLatencySamples() + noise.getLatencySamples() + mechanics.getLatencySamples()
-         + wear.getLatencySamples() + saturation.getLatencySamples()
-         + digital.getLatencySamples() + codec.getLatencySamples();
+         + wowFlutter.getLatencySamples() + stereo.getLatencySamples() + wear.getLatencySamples()
+         + saturation.getLatencySamples() + digital.getLatencySamples() + codec.getLatencySamples();
 }
 
 } // namespace hordak::dsp

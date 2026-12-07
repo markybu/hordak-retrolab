@@ -4,8 +4,8 @@ Last updated: 2026-12-07.
 
 ## Current phase
 
-**Phase 3a — tape preamp, mechanics and wear: built and tested on Linux x86_64 with GCC 13.3 and Clang 18.1.**
-The previous checkpoint is the commit "Phase 2d: digital degradation and codec, 16 parameters, unit tests" (`e542f64`).
+**Phase 3b — wow and flutter, stereo, global stereo width and analog drift: built and tested on Linux x86_64 with GCC 13.3 and Clang 18.1.**
+The previous checkpoint is the commit "Phase 3a: tape preamp, mechanics and wear, 18 parameters, unit tests" (`1f9e45a`). This checkpoint is the newest commit on `main`.
 
 ## What this repository is
 
@@ -49,6 +49,11 @@ reference for names and values.
 | Standalone run, GCC, Phase 2b | Under Xvfb: still running at 15 s, no crash. The ALSA message about `/dev/snd/seq` is expected: this machine has no MIDI device |
 | Standalone run, GCC, Phase 2c | Under Xvfb: still running at 15 s, no crash. Saturation is off by default, so this run covers the pass-through path |
 | Standalone run, GCC, Phase 2d | Under Xvfb: still running at 15 s (exit 124), no crash. Digital and codec are off by default, so this run covers the pass-through path |
+| Release build, GCC 13.3, Phase 3b | First build: 23 steps, with 1 warning: `-Wshadow`, a local named `playHead` in `PluginProcessor.cpp` shadowed a member. Fixed by renaming it `hostPlayHead`. Rebuild: 5 steps, 0 errors, 0 warnings |
+| Unit tests, GCC 13.3, Phase 3b | `HordakTests`: 126 suites, 0 failures. `ctest`: 1 of 1 passed |
+| Release build, Clang 18.1, Phase 3b | Passes: 23 steps. 0 errors, 0 warnings |
+| Unit tests, Clang 18.1, Phase 3b | `HordakTests`: 126 suites, 0 failures. `ctest`: 1 of 1 passed |
+| Standalone run, GCC, Phase 3b | Under Xvfb: still running when the timeout ended (exit 124), no crash. The ALSA message about `/dev/snd/seq` is expected (no MIDI device). The modules are off by default, so this run covers the pass-through path |
 | Backups | `Scripts/backup.sh`: zip includes `.git`, `unzip -t` passes, SHA-256 written |
 
 ## Not yet verified
@@ -61,17 +66,19 @@ reference for names and values.
   the author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)).
 - **Tape preamp, mechanics and wear sound:** nobody has listened to them. Their readings and ranges are the author's
   (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Phase 3a notes).
+- **Wow and flutter, stereo and analog drift sound:** nobody has listened to them. Their readings, ranges and defaults are the
+  author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Phase 3b notes).
 - **Windows 10/11 build:** not built. This environment is Linux only.
 - **macOS Intel and Apple Silicon builds:** not built.
 - **Steinberg VST3 validator and pluginval:** not run. `pluginval` is not installed here. Planned for Phase 6.
 - **Ableton Live 11 and 12 loading:** not tested. Requires those DAWs.
-- **Audio processing:** input gain, output gain, the noise generator, the tape preamp, mechanics and wear,
-  saturation, digital degradation and the codec. Wow and flutter, tape stop, stereo, space, magnetic loss and the
-  filter are not implemented yet.
-- **Parameters:** 58 of 107 registered (`inputGain`, `outputGain`, the 12 noise parameters, the 10
-  saturation parameters, the 16 digital and codec parameters and the 18 tape preamp, wear and mechanics
-  parameters). The rest are listed in [Docs/PARAMETERS.md](Docs/PARAMETERS.md) with proposed
-  IDs and ranges. The earlier IDs are not available.
+- **Audio processing:** input gain, output gain, the noise generator, the tape preamp, mechanics and wear, wow and flutter,
+  the stereo module and the global stereo width, analog drift, saturation, digital degradation and the codec. Tape stop,
+  space, magnetic loss and the filter are not implemented yet.
+- **Parameters:** 71 of 107 registered (`inputGain`, `outputGain`, the 12 noise parameters, the 10 saturation parameters,
+  the 16 digital and codec parameters, the 18 tape preamp, wear and mechanics parameters, and the 13 wow and flutter, stereo
+  and global parameters). The other 36 are listed in [Docs/PARAMETERS.md](Docs/PARAMETERS.md) with proposed IDs and ranges.
+  The earlier IDs are not available.
 
 ## Owner decisions still open
 
@@ -84,8 +91,9 @@ reference for names and values.
 4. **Noise levels and balance:** the continuous types are matched to 0.06 RMS at full amount, and the
    crackle types keep their own level. The owner should listen and say whether the balance is right.
 5. **Hum frequency:** the hum is 60 Hz (Brazilian mains). A 50 Hz setting is not added unless the owner asks for one.
-6. **Off-site copy:** the owner asked for a push on 2026-12-07, so the code is not lost again. It needs GitHub
-   connected to this session and an empty private repository. Not done yet (see NEXT_STEPS.md).
+6. **Off-site copy:** the owner asked for a push on 2026-12-07, so the code is not lost again. Not done. This session has no
+   access to `markybu/hordak-retrolab` (GitHub reports it as not found or not accessible to this session). The owner connects
+   GitHub in claude.ai Settings → Connectors and grants access to that repository. See NEXT_STEPS.md.
 7. **Saturation:** confirm the readings of Amount, Tone, Harmonics and Boost, and the Drive (0 to 24 dB)
    and Bias (bipolar, −100 to 100 %) ranges. Also decide whether 4× oversampling is enough, or whether an
    8× mode (more CPU) is worth it. Aliasing is reduced, not removed.
@@ -93,6 +101,17 @@ reference for names and values.
    whether the aliasing from the rate reduction stays. The digital module has no anti-alias filter yet, which keeps it.
 9. **Tape preamp, mechanics and wear:** confirm the readings, the ranges (Preamp Drive 0 to 24 dB, Output ±24 dB) and
    the defaults after listening. The preamp has no oversampling, so some aliasing remains: decide whether that stays.
+10. **Phase 3b readings and choices:** confirm after listening.
+   - The spec lists Wow Rate and Flutter Rate. This build has only Flutter Rate (9 Hz shown). With Sync off, the wow runs
+     at 0.8 Hz. Decide whether a Wow Rate control is wanted.
+   - The Length options (1/2, 1, 2, 4, 8 beats, 1 beat shown) and the Tempo fallback (120 BPM) are proposals: the spec names
+     neither, and gives no options for Length.
+   - Stereo Correlation: at 100 % both sides' wow and flutter move together; at 0 % they move apart. Confirm the meaning and
+     the 100 % default.
+   - Analog drift: at full amount the level moves up to ±1.5 dB, and the tone moves up to halfway towards a 6 kHz lowpass,
+     the same on both sides. Confirm the amounts.
+   - The spec's wow and flutter controls also include Modulation Shape, Stereo Phase and Flux. They are not built. Decide
+     whether they are wanted.
 
 ## Build on Linux (Ubuntu 24.04, x86_64)
 
@@ -127,3 +146,9 @@ After installing system packages, run the configure step again (see DEVELOPMENT_
 `Scripts/backup.sh [output_dir]` zips the whole repository, `.git` included, into a `backups` folder
 beside the repository. Build output and the JUCE checkout are left out. Every checkpoint is also
 sent to the owner as a file, so a copy exists outside the working container.
+
+## Working rules from the owner
+
+- Keep a backup zip with `.git` at every checkpoint, and send it to the owner.
+- Make a checkpoint when the context limit is reached: both builds, both test runs, a Standalone pass-through run, a commit and a backup.
+- "continue" means carry on without asking, and state the choices made.

@@ -4,10 +4,13 @@
 #include "NoiseEngine.h"
 #include "TapePreamp.h"
 #include "TapeMechanics.h"
+#include "WowFlutter.h"
+#include "StereoWidth.h"
 #include "TapeWear.h"
 #include "Saturation.h"
 #include "DigitalDegradation.h"
 #include "Codec.h"
+#include "AnalogDrift.h"
 
 namespace hordak::dsp
 {
@@ -22,18 +25,22 @@ struct SignalSettings
     PreampSettings preamp;
     NoiseSettings noise;
     MechanicsSettings mechanics;
+    WowFlutterSettings wowFlutter;
+    StereoSettings stereo;
     WearSettings wear;
     SaturationSettings saturation;
     DigitalSettings digital;
     CodecSettings codec;
+    float globalStereoWidth = 1.0f;     // a factor, 0 to 2
+    float analogDrift = 0.0f;           // a fraction, 0 to 1
+    double hostTempoBpm = 0.0;          // the host tempo, or 0 when the host gives none
 };
 
 //==============================================================================
-// The signal chain, in the order of the master specification as far as it is built:
-// input gain, tape preamp, noise (routing Pre), tape mechanics, tape wear, saturation, digital degradation and codec,
+// The signal chain, in the order of the master specification as far as it is built: input gain, tape preamp,
+// noise (routing Pre), tape mechanics, wow and flutter, stereo, tape wear, saturation, digital degradation and codec,
 // output gain, then the noise again (routing Post). Only one of the two noise positions is active at a time.
-// Wow and flutter join between the mechanics and the wear in phase 3b. The other modules join in the order of the
-// master specification.
+// Analog drift and the global stereo width come last. The other modules join in the order of the master specification.
 class SignalChain
 {
 public:
@@ -56,10 +63,14 @@ private:
     TapePreamp preamp;
     NoiseEngine noise;
     TapeMechanics mechanics;
+    WowFlutter wowFlutter;
+    StereoWidth stereo;
     TapeWear wear;
     Saturation saturation;
     DigitalDegradation digital;
     Codec codec;
+    StereoImage globalStereo;
+    AnalogDrift analogDrift;
     bool noiseAfterOutput = false;
 };
 

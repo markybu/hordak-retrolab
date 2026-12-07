@@ -34,8 +34,9 @@ The IDs below are new. The earlier IDs are not in the project folder or in the t
 | 2b | 12 | Noise (registered now) |
 | 2c | 10 | Saturation (registered now) |
 | 2d | 16 | Digital degradation (11) and Codec (5) |
-| 3a | 18 | Preamp (7), Wear (6), Mechanics (5). Registered now |
-| 3b, 3c | 15 | Wow & Flutter (8), Stereo (3), Stereo Width (global, 1), Analog Drift (1), Tape Stop (2) |
+| 3a | 18 | Preamp (7), Wear (6), Mechanics (5) |
+| 3b | 13 | Wow & Flutter (8), Stereo (3), Stereo Width (global, 1), Analog Drift (1). Registered now |
+| 3c | 2 | Tape Stop (2) |
 | 4 | 34 | Space, Magnetic/Loss, Tape Filter, Master, Magnitude, Dry/Wet, Bypass |
 | **Total** | **107** | |
 
@@ -48,8 +49,8 @@ The IDs below are new. The earlier IDs are not in the project folder or in the t
 | Dry/Wet | `dryWet` | float, % | 100 % | 4 | Spec: DRY/WET |
 | Input | `inputGain` | float, dB | 0.0 dB | 2a | Registered in increment 2a, range ±24 dB (proposed) |
 | Output | `outputGain` | float, dB | 0.0 dB | 2a | Registered in increment 2a, range ±24 dB (proposed) |
-| Stereo Width (bottom bar) | `globalStereoWidth` | float, % | 100 % | 3 | Spec: STEREO WIDTH (global). Not the same control as the STEREO module's Width |
-| Analog Drift | `analogDrift` | float, % | 0 % | 3 | Spec: ANALOG DRIFT (global control list) |
+| Stereo Width (bottom bar) | `globalStereoWidth` | float, % | 100 % | 3b | Spec: STEREO WIDTH (global). Not the same control as the STEREO module's Width |
+| Analog Drift | `analogDrift` | float, % | 0 % | 3b | Spec: ANALOG DRIFT (global control list) |
 
 ## Noise (phase 2b)
 
@@ -159,18 +160,18 @@ Spec: "Tape Preamp". Its controls are Drive, Boost, Tone, Saturation, Noise and 
 | Noise | `preampNoise` | float, % | 0 % | |
 | Output | `preampOutput` | float, dB | 0.0 dB | Spec: Output Gain |
 
-## Wow & Flutter (phase 3)
+## Wow & Flutter (phase 3b)
 
-Spec: "Module 02, Tape Wow & Flutter".
+Spec: "Module 02, Tape Wow & Flutter". Registered in 3b, with the notes below.
 
 | Control (as shown) | ID | Type | Shown | Notes |
 |---|---|---|---|---|
 | Module ON | `wowFlutterOn` | bool | not clear | |
 | Sync (button) | `wowFlutterSync` | bool | off (grey) | Spec: Tempo Sync |
-| Length | `wowFlutterLength` | choice | 1 beat | Not in the spec. Other options unknown |
+| Length | `wowFlutterLength` | choice | 1 beat | Not in the spec. Five options proposed, see [Choice options](#choice-options) |
 | Wow | `wowFlutterWow` | float, % | 50 % | Spec: Wow Amount |
 | Flutter | `wowFlutterFlutter` | float, % | 30 % | Spec: Flutter Amount |
-| Rate | `wowFlutterRate` | float, Hz | 9.0 Hz | The screenshot shows one rate. The spec has Wow Rate and Flutter Rate |
+| Rate | `wowFlutterRate` | float, Hz | 9.0 Hz | Flutter rate, used when Sync is off. Range 1 to 20 Hz (proposed). The spec has Wow Rate and Flutter Rate; here the wow rate is fixed at 0.8 Hz |
 | Random | `wowFlutterRandom` | float, % | 50 % | Spec: Randomness |
 | Tempo | `wowFlutterTempo` | float, BPM | 120 BPM | Not in the spec. Shown next to Sync |
 
@@ -217,9 +218,9 @@ Registered in `ParameterLayout`: 18 parameters. Module ON is off by default, as 
 - **Mechanics Intensity:** the click rate, up to about 3 clicks per second at 100 %. A click is a softened impulse that decays within a few milliseconds.
 - **Mechanics Random:** spreads the click levels, and sets the depth of a 0.35 Hz wobble in the rumble level.
 - The two channels have independent random sources.
-- None of the three modules reports latency. The plugin still reports 6 samples, from the saturation oversampler.
+- None of the three modules reports latency. At phase 3a the plugin reported 6 samples, from the saturation oversampler. Phase 3b adds the wow and flutter delay.
 
-## Wow & Flutter (phase 3b)
+## Tape Stop (phase 3c)
 
 Spec: "Tape Stop".
 
@@ -228,7 +229,7 @@ Spec: "Tape Stop".
 | Module ON | `tapeStopOn` | bool | not clear | |
 | Length | `tapeStopLength` | choice | 1 bar | 6 options in the spec, see [Choice options](#choice-options) |
 
-## Stereo (phase 3)
+## Stereo (phase 3b)
 
 Spec: "Stereo Width".
 
@@ -237,6 +238,20 @@ Spec: "Stereo Width".
 | Module ON | `stereoOn` | bool | not clear | |
 | Width | `stereoWidth` | float, % | 100 % | Spec: Stereo width |
 | Correl. | `stereoCorrelation` | float, % | 100 % | Spec: Adjustable correlation |
+
+## Phase 3b notes (wow and flutter, stereo, analog drift)
+
+Registered in `ParameterLayout`: 13 parameters. Module ON is off by default. The spec names the controls but does not define them, so the readings below are the author's and need confirming after listening. The ranges are proposed. The readings used are:
+
+- **Wow and flutter:** a delay line that swings around a centre of 5 ms. That centre is the latency the module reports, 240 samples at 48 kHz. The swing sets the pitch: at full Wow Amount the wow's peak pitch change is about ±0.6 % at rates from about 0.5 Hz up, and at full Flutter Amount the flutter's is about ±0.3 % from about 1 Hz up. Slower rates are capped (the swing is at most 2 ms for the wow and 0.5 ms for the flutter), so their pitch change is smaller, and very slow wows stay inside the delay.
+- **Rates:** with Sync off, the wow runs at 0.8 Hz and the flutter at Flutter Rate (1 to 20 Hz, 9 Hz shown). With Sync on, one wow cycle lasts Length beats at the tempo, and the flutter runs at eight times the wow. Flutter Rate is not used then.
+- **Tempo:** the host tempo, when the host gives one. Without it, Sync uses Tempo (20 to 300 BPM, 120 BPM shown). The Standalone app gives no host tempo.
+- **Randomness:** the depth of the wow and of the flutter wanders around its value, by up to half of it at 100 %. The wander changes at 0.3 Hz for the wow and 2.5 Hz for the flutter.
+- **Stereo Correlation:** how much the left and right sides move together. At 100 % both sides have the same wow and flutter; at 0 % they move apart. It counts only while the Stereo module is on. Otherwise the sides move together, so the image is unchanged.
+- **Stereo Width (module):** mid/side. The mid stays, and the side is scaled by the width. At 0 % the signal is mono, at 100 % it is unchanged (bit-exact), and at 200 % the side is doubled. The width is ramped over 20 ms.
+- **Global Stereo Width:** the same width, with no ON switch, at the end of the chain. At 100 % it is bit-exact.
+- **Analog Drift:** at full amount, the level wanders by up to ±1.5 dB (0.2 Hz), and up to half of the signal moves to a 6 kHz lowpass as the tone wanders (0.15 Hz). Both channels get the same change. At 0 % it is bit-exact and has no ON switch.
+- The plugin reports 246 samples at 48 kHz: 240 from wow and flutter and 6 from saturation.
 
 ## Space (phase 4)
 
@@ -306,7 +321,7 @@ Options from the spec are listed in full. Where the spec gives none, only the va
 - **satType** (8, spec): Tape Saturation (shown as "Tape"), Tube Saturation, Transistor, Analog Console, Soft Clipping, Hard Clipping, Fuzz, Warm Overdrive.
 - **digitalInterp** (2; Linear is proposed): Hold (shown), Linear. The spec does not list the options.
 - **spaceType** (7, spec): Small Room, Vintage Plate, Spring-inspired, Hall, Tape Echo-inspired Ambience, Lo-Fi Room, Dark Space.
-- **wowFlutterLength**: 1 beat (shown). The spec does not list the options.
+- **wowFlutterLength** (5, proposed): 1/2 beat, 1 beat (shown), 2 beats, 4 beats, 8 beats. The spec does not list the options.
 - **tapeStopLength** (6, spec): 8 bars, 4 bars, 2 bars, 1 bar, 1/2 bar, 1/4 bar.
 
 ## Spec and screenshots: differences

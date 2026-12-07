@@ -80,4 +80,23 @@ namespace hordak::params::id
     inline constexpr const char* mechanicsMotor     = "mechanicsMotor";
     inline constexpr const char* mechanicsIntensity = "mechanicsIntensity";
     inline constexpr const char* mechanicsRandom    = "mechanicsRandom";
+
+    // Wow and flutter (phase 3b). Module ON first, then the controls in the order of Docs/PARAMETERS.md.
+    inline constexpr const char* wowFlutterOn      = "wowFlutterOn";
+    inline constexpr const char* wowFlutterSync    = "wowFlutterSync";
+    inline constexpr const char* wowFlutterLength  = "wowFlutterLength";
+    inline constexpr const char* wowFlutterWow     = "wowFlutterWow";
+    inline constexpr const char* wowFlutterFlutter = "wowFlutterFlutter";
+    inline constexpr const char* wowFlutterRate    = "wowFlutterRate";
+    inline constexpr const char* wowFlutterRandom  = "wowFlutterRandom";
+    inline constexpr const char* wowFlutterTempo   = "wowFlutterTempo";
+
+    // Stereo (phase 3b). Module ON first, then Width and Correlation.
+    inline constexpr const char* stereoOn          = "stereoOn";
+    inline constexpr const char* stereoWidth       = "stereoWidth";
+    inline constexpr const char* stereoCorrelation = "stereoCorrelation";
+
+    // Global controls (phase 3b).
+    inline constexpr const char* globalStereoWidth = "globalStereoWidth";
+    inline constexpr const char* analogDrift       = "analogDrift";
 }

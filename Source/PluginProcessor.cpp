@@ -41,6 +41,12 @@ void HordakRetroLabProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
 
     hordak::dsp::SignalSettings settings;
     parameterCache.read (settings);
+
+    // The host tempo, when the host gives one. Sync uses it; without it, Sync uses its own Tempo value.
+    if (auto* hostPlayHead = getPlayHead())
+        if (const auto position = hostPlayHead->getPosition())
+            if (const auto bpm = position->getBpm())
+                settings.hostTempoBpm = *bpm;
     chain.setSettings (settings);
     chain.process (buffer);
 }

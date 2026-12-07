@@ -1,8 +1,8 @@
 # Next Steps
 
-Resume from the last verified checkpoint: **Phase 3a** (tape preamp, mechanics and wear), committed as
-"Phase 3a: tape preamp, mechanics and wear, 18 parameters, unit tests". The previous checkpoint is Phase 2d
-(`e542f64`).
+Resume from the last verified checkpoint: **Phase 3b** (wow and flutter, stereo, global stereo width and analog drift), committed as
+"Phase 3b: wow and flutter, stereo, global stereo width, analog drift, 13 parameters, unit tests". The previous checkpoint is
+Phase 3a (`1f9e45a`).
 
 ## Parameter list
 
@@ -50,12 +50,12 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
 - **3a (done): tape preamp (7), mechanics (5), wear (6), and the SmoothRandom source.** 18 parameters and unit tests.
   The noise is at its target position, between the preamp and the mechanics. Open: the owner listens to the three
   modules and confirms the readings and ranges (PROJECT_STATUS.md, decision 9).
-- **3b (next): wow and flutter (8), stereo (3), global stereo width (1), analog drift (1).** 13 parameters.
-  Wow and flutter use interpolated delay lines and report a small latency. The stereo correlation feeds the L/R
-  modulation of wow and flutter. Proposed readings, to confirm after the build: the Rate on the screenshot is the
-  Flutter Rate (9 Hz default), the Wow Rate is fixed at 0.8 Hz; in Sync mode the wow cycle is the Length in beats
-  and the flutter is eight times the wow; the Length options are proposed; analog drift is a slow level and tone drift.
-- **3c: tape stop (2).** Buffered and crossfaded. It starts with its ON switch, and its length comes from the host
+- **3b (done): wow and flutter (8), stereo (3), global stereo width (1), analog drift (1).** 13 parameters and unit tests
+  (`Tests/PlaybackTests.cpp`). Wow and flutter use interpolated delay lines and report a latency of 240 samples at 48 kHz.
+  The stereo correlation sets how much the two sides' wow and flutter move together. Open: the spec's Wow Rate is not built as
+  a control (the wow runs at 0.8 Hz without Sync), the Length options and the Tempo fallback are proposals, and the owner
+  listens and confirms the readings (PROJECT_STATUS.md, decision 10).
+- **3c (next): tape stop (2).** Buffered and crossfaded. It starts with its ON switch, and its length comes from the host
   tempo (120 BPM when the host gives none). The speed follows a cosine curve, and the output fades only below about
   10 % speed. It must report latency through `setLatencySamples` and must not fade the volume to fake the effect.
 
@@ -85,6 +85,9 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
 - **Noise balance:** the owner listens (see PROJECT_STATUS.md, decision 4).
 - **Saturation readings and ranges:** the owner listens and confirms (see PROJECT_STATUS.md, decision 7).
 - **Tape preamp, mechanics and wear:** the owner listens and confirms (see PROJECT_STATUS.md, decision 9).
-- **Off-site copy:** the owner asked for a push on 2026-12-07, so the code is not lost again. It needs GitHub
-  connected to this session (claude.ai Settings → Connectors) and an empty private repository. Then the remote is
-  added as `origin` and `main` is pushed. Not done yet.
+- **Wow and flutter, stereo and analog drift:** the owner listens and confirms (see PROJECT_STATUS.md, decision 10).
+- **Off-site copy (push):** blocked. The owner asked for a push on 2026-12-07, so the code is not lost again. This session has no
+  access to `markybu/hordak-retrolab`: `add_repo` reports it as not found or not accessible, and `list_repos` shows no repository
+  matching "hordak". To finish: the owner connects GitHub in claude.ai Settings → Connectors and grants access to that repository
+  (an empty private repository is fine). Then Claude retries with push access, adds the remote as `origin` and pushes `main`.
+  If the remote already has commits, Claude fetches and inspects them first, and never force-pushes.

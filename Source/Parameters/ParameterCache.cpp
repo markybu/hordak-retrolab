@@ -37,6 +37,12 @@ namespace
         return juce::jlimit (-1.0f, 1.0f, 0.01f * raw->load (std::memory_order_relaxed));
     }
 
+    // A stereo width from 0 % to 200 % as a factor (0 to 2).
+    float readWidth (const std::atomic<float>* raw) noexcept
+    {
+        return juce::jlimit (0.0f, 2.0f, 0.01f * raw->load (std::memory_order_relaxed));
+    }
+
     bool readToggle (const std::atomic<float>* raw) noexcept
     {
         return raw->load (std::memory_order_relaxed) > 0.5f;
@@ -110,6 +116,21 @@ void ParameterCache::bind (juce::AudioProcessorValueTreeState& apvts)
     mechanicsMotor = findRaw (apvts, id::mechanicsMotor);
     mechanicsIntensity = findRaw (apvts, id::mechanicsIntensity);
     mechanicsRandom = findRaw (apvts, id::mechanicsRandom);
+
+    wowFlutterOn = findRaw (apvts, id::wowFlutterOn);
+    wowFlutterSync = findRaw (apvts, id::wowFlutterSync);
+    wowFlutterLength = findRaw (apvts, id::wowFlutterLength);
+    wowFlutterWow = findRaw (apvts, id::wowFlutterWow);
+    wowFlutterFlutter = findRaw (apvts, id::wowFlutterFlutter);
+    wowFlutterRate = findRaw (apvts, id::wowFlutterRate);
+    wowFlutterRandom = findRaw (apvts, id::wowFlutterRandom);
+    wowFlutterTempo = findRaw (apvts, id::wowFlutterTempo);
+
+    stereoOn = findRaw (apvts, id::stereoOn);
+    stereoWidth = findRaw (apvts, id::stereoWidth);
+    stereoCorrelation = findRaw (apvts, id::stereoCorrelation);
+    globalStereoWidth = findRaw (apvts, id::globalStereoWidth);
+    analogDrift = findRaw (apvts, id::analogDrift);
 
     bound = true;
 }
@@ -191,6 +212,24 @@ void ParameterCache::read (dsp::SignalSettings& settings) const noexcept
     mech.motor = readPercent (mechanicsMotor);
     mech.intensity = readPercent (mechanicsIntensity);
     mech.randomness = readPercent (mechanicsRandom);
+
+    auto& wow = settings.wowFlutter;
+    wow.enabled = readToggle (wowFlutterOn);
+    wow.sync = readToggle (wowFlutterSync);
+    wow.lengthIndex = readChoice (wowFlutterLength, dsp::wowFlutterLengthCount);
+    wow.wowDepth = readPercent (wowFlutterWow);
+    wow.flutterDepth = readPercent (wowFlutterFlutter);
+    wow.flutterRateHz = wowFlutterRate->load (std::memory_order_relaxed);
+    wow.randomness = readPercent (wowFlutterRandom);
+    wow.tempoBpm = wowFlutterTempo->load (std::memory_order_relaxed);
+
+    auto& stereo = settings.stereo;
+    stereo.enabled = readToggle (stereoOn);
+    stereo.width = readWidth (stereoWidth);
+    stereo.correlation = readPercent (stereoCorrelation);
+
+    settings.globalStereoWidth = readWidth (globalStereoWidth);
+    settings.analogDrift = readPercent (analogDrift);
 }
 
 } // namespace hordak::params
