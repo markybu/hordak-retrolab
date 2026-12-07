@@ -103,7 +103,7 @@ Spec: "Module 04, Digital Degradation". The spec's Codec feature belongs here.
 | Control (as shown) | ID | Type | Shown | Notes |
 |---|---|---|---|---|
 | Module ON | `digitalOn` | bool | not clear | |
-| Interp | `digitalInterp` | choice | Hold | Spec: "adjustable interpolation". The other options are not in the spec |
+| Interp | `digitalInterp` | choice | Hold | Spec: "adjustable interpolation". Two options, Hold and Linear. Linear is proposed |
 | Amount | `digitalAmount` | float, % | 50 % | |
 | Bits | `digitalBits` | float, bit | 16 bit | Spec: 16, 12, 8, 6 bit and lower. Range 1 to 16 bit (proposed) |
 | Rate | `digitalRate` | float, kHz | 48.0 kHz | Spec: Sample Rate. Range 1 to 48 kHz (proposed) |
@@ -113,6 +113,17 @@ Spec: "Module 04, Digital Degradation". The spec's Codec feature belongs here.
 | Tone | `digitalTone` | float, % | 50 % | |
 | Artifacts | `digitalArtifacts` | float, % | 0 % | Listed in the spec as a feature, not as a control |
 | Mix | `digitalMix` | float, % | 100 % | |
+
+Phase 2d notes (registered in `ParameterLayout`, 11 digital parameters and 5 codec parameters). The ranges are proposed: Bits 1 to 16, Rate 1 to 48 kHz. Module ON is off by default. The spec names Digital Degradation and Digital Noise but does not define the controls. The readings used are:
+
+- **Rate and Interp:** one sample is captured per interval. Hold repeats the capture until the next one. Linear ramps from the previous capture to the new one, so the output lags by about one interval. The rate cannot go above the host rate, where the module does nothing. There is no anti-alias filter before the capture, so the aliasing is part of the sound.
+- **Bits and Crush:** whole bits from 1 to 16. The signal is rounded to steps of 1 / 2^(bits − 1). Crush blends the rounding in: 0 % is none, 100 % is full.
+- **Jitter:** each interval changes by up to ±50 % at 100 %, so the captures fall at irregular times.
+- **Artifacts:** short stutters. A stutter repeats one sample for 2 to 24 samples. At 100 %, about 24 start per second at 48 kHz, whatever the Rate.
+- **Noise:** hiss with a peak of 0.01 (−40 dBFS) at 100 %, added before Tone.
+- **Tone:** as in the saturation module. Below 50 %, a lowpass whose cutoff falls on a log scale from 20 kHz (at 50 %) to 1.2 kHz (at 0 %). Above 50 %, it adds high frequencies. 50 % is flat.
+- **Amount:** blends the clean and the degraded signal. At 0 the output is the clean input, bit-exact at Mix 100 %.
+- The module reports no latency. At the defaults it passes the signal unchanged.
 
 ## Codec (phase 2d, proposed)
 
@@ -125,6 +136,13 @@ The spec has no separate CODEC module. It lists "Lo-Fi Codec-inspired degradatio
 | Bandwidth | `codecBandwidth` | float, % | 100 % | |
 | Smear | `codecSmear` | float, % | 0 % | |
 | Mix | `codecMix` | float, % | 100 % | |
+
+Codec notes. The ranges are proposed. Module ON is off by default. The readings used are:
+
+- **Bandwidth:** a second-order lowpass, 12 dB per octave, with its cutoff on a log scale from 1.5 kHz (at 0 %) to 20 kHz (at 100 %). At 100 % it is bypassed.
+- **Smear:** four first-order allpass stages. They change the phase, not the level, so transients come out spread in time. At 0 % it is bypassed.
+- **Amount and Mix:** as in the digital module.
+- The codec reports no latency. At the defaults it passes the signal unchanged.
 
 ## Preamp (phase 3)
 
@@ -265,7 +283,7 @@ Options from the spec are listed in full. Where the spec gives none, only the va
 - **noiseType** (9, spec): Vinyl Crackle, Vinyl Surface Noise, Cassette Hiss, VHS Noise, Analog Tape Hiss, Electrical Hum, Studio Room Noise, Static Noise, Dust and Random Transient Crackles.
 - **noiseRouting** (2, from "Pre/Post Routing"): Pre, Post.
 - **satType** (8, spec): Tape Saturation (shown as "Tape"), Tube Saturation, Transistor, Analog Console, Soft Clipping, Hard Clipping, Fuzz, Warm Overdrive.
-- **digitalInterp**: Hold (shown). The spec does not list the options.
+- **digitalInterp** (2; Linear is proposed): Hold (shown), Linear. The spec does not list the options.
 - **spaceType** (7, spec): Small Room, Vintage Plate, Spring-inspired, Hall, Tape Echo-inspired Ambience, Lo-Fi Room, Dark Space.
 - **wowFlutterLength**: 1 beat (shown). The spec does not list the options.
 - **tapeStopLength** (6, spec): 8 bars, 4 bars, 2 bars, 1 bar, 1/2 bar, 1/4 bar.
@@ -283,7 +301,7 @@ These are not decided here. Each one is recorded so the owner can choose. The sc
 
 - The CODEC module (four controls). The spec mentions a codec-inspired degradation only as a Digital feature.
 - Wow & Flutter Tempo (BPM) and Length. The spec names neither, and gives no options for Length.
-- The Digital Interp options. The spec says "adjustable interpolation" but lists none.
+- The Digital Interp options. The spec says "adjustable interpolation" but lists none. Linear is a proposal.
 
 **Same control, different name:**
 

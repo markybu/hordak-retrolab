@@ -11,6 +11,8 @@
 #include "DSP/GainStage.h"
 #include "DSP/ModuleBase.h"
 #include "DSP/Saturation.h"
+#include "DSP/DigitalDegradation.h"
+#include "DSP/Codec.h"
 #include "DSP/SignalChain.h"
 #include "Parameters/ParameterCache.h"
 #include "Parameters/ParameterIDs.h"
@@ -687,6 +689,63 @@ public:
 
             expect (std::sqrt (sum / 48000.0) > 0.05, "saturation did not change the signal inside the chain");
         }
+
+        beginTest ("digital degradation and codec inside the chain change the signal only when on");
+        {
+            // The same 1 kHz sine as above, through a chain with the digital module and the codec on or off.
+            const auto runChain = [] (bool effectsOn)
+            {
+                dsp::SignalChain chain;
+                chain.prepare (testSampleRate, 512, 2);
+
+                dsp::SignalSettings settings;
+                settings.digital.enabled = effectsOn;
+                settings.digital.bits = 4.0f;
+                settings.digital.crush = 1.0f;
+                settings.digital.amount = 1.0f;
+                settings.digital.mix = 1.0f;
+                settings.codec.enabled = effectsOn;
+                settings.codec.bandwidth = 0.0f;
+                settings.codec.amount = 1.0f;
+                settings.codec.mix = 1.0f;
+                chain.setSettings (settings);
+
+                std::vector<float> output;
+                juce::AudioBuffer<float> buffer (2, 512);
+
+                for (int block = 0; block < 200; ++block)
+                {
+                    for (int n = 0; n < 512; ++n)
+                    {
+                        const auto sample = static_cast<double> (block * 512 + n);
+                        const auto phase = juce::MathConstants<double>::twoPi * 1000.0 * sample / testSampleRate;
+                        const auto value = 0.3f * static_cast<float> (std::sin (phase));
+
+                        buffer.setSample (0, n, value);
+                        buffer.setSample (1, n, value);
+                    }
+
+                    chain.process (buffer);
+
+                    for (int n = 0; n < 512; ++n)
+                        output.push_back (buffer.getSample (0, n));
+                }
+
+                return output;
+            };
+
+            const auto clean = runChain (false);
+            const auto degraded = runChain (true);
+            double sum = 0.0;
+
+            for (size_t i = clean.size() - 48000; i < clean.size(); ++i)   // the last second
+            {
+                const auto difference = static_cast<double> (degraded[i]) - static_cast<double> (clean[i]);
+                sum += difference * difference;
+            }
+
+            expect (std::sqrt (sum / 48000.0) > 0.01, "the digital module and the codec did not change the signal inside the chain");
+        }
     }
 };
 
@@ -851,6 +910,79 @@ public:
             expectWithinAbsoluteError (settings.saturation.driveDb, 18.0f, 0.01f);
             expectWithinAbsoluteError (settings.saturation.bias, -0.5f, 0.001f);
             expectWithinAbsoluteError (settings.saturation.outputDb, 6.0f, 0.01f);
+        }
+
+        beginTest ("the digital and codec parameters are registered, start off, and sit at their defaults");
+        {
+            HostProcessor host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
+
+            params::ParameterCache cache;
+            cache.bind (apvts);
+
+            dsp::SignalSettings settings;
+            cache.read (settings);
+
+            const auto& dig = settings.digital;
+            expect (! dig.enabled, "digital degradation should start off");
+            expectEquals (static_cast<int> (dig.interpolation), static_cast<int> (dsp::DigitalInterpolation::hold));
+            expectWithinAbsoluteError (dig.amount, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (dig.bits, 16.0f, 1.0e-6f);
+            expectWithinAbsoluteError (dig.rateHz, 48000.0f, 0.01f);
+            expectWithinAbsoluteError (dig.crush, 0.0f, 1.0e-6f);
+            expectWithinAbsoluteError (dig.jitter, 0.0f, 1.0e-6f);
+            expectWithinAbsoluteError (dig.noise, 0.0f, 1.0e-6f);
+            expectWithinAbsoluteError (dig.tone, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (dig.artifacts, 0.0f, 1.0e-6f);
+            expectWithinAbsoluteError (dig.mix, 1.0f, 1.0e-6f);
+
+            const auto& codecSettings = settings.codec;
+            expect (! codecSettings.enabled, "the codec should start off");
+            expectWithinAbsoluteError (codecSettings.amount, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (codecSettings.bandwidth, 1.0f, 1.0e-6f);
+            expectWithinAbsoluteError (codecSettings.smear, 0.0f, 1.0e-6f);
+            expectWithinAbsoluteError (codecSettings.mix, 1.0f, 1.0e-6f);
+        }
+
+        beginTest ("digital and codec values set on the host side reach the cache");
+        {
+            HostProcessor host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
+
+            auto* digitalSwitch = dynamic_cast<juce::AudioParameterBool*> (apvts.getParameter (params::id::digitalOn));
+            auto* interp = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter (params::id::digitalInterp));
+            auto* bits = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (params::id::digitalBits));
+            auto* rate = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (params::id::digitalRate));
+            auto* codecSwitch = dynamic_cast<juce::AudioParameterBool*> (apvts.getParameter (params::id::codecOn));
+            auto* bandwidth = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (params::id::codecBandwidth));
+
+            expect (digitalSwitch != nullptr && interp != nullptr && bits != nullptr && rate != nullptr
+                        && codecSwitch != nullptr && bandwidth != nullptr,
+                    "a digital or codec parameter has an unexpected type");
+
+            if (digitalSwitch != nullptr && interp != nullptr && bits != nullptr && rate != nullptr
+                && codecSwitch != nullptr && bandwidth != nullptr)
+            {
+                digitalSwitch->setValueNotifyingHost (1.0f);
+                interp->setValueNotifyingHost (1.0f);                                  // index 1: Linear
+                bits->setValueNotifyingHost (bits->convertTo0to1 (8.0f));
+                rate->setValueNotifyingHost (rate->convertTo0to1 (12.0f));             // kHz
+                codecSwitch->setValueNotifyingHost (1.0f);
+                bandwidth->setValueNotifyingHost (bandwidth->convertTo0to1 (25.0f));   // percent
+            }
+
+            params::ParameterCache cache;
+            cache.bind (apvts);
+
+            dsp::SignalSettings settings;
+            cache.read (settings);
+
+            expect (settings.digital.enabled, "digital degradation did not switch on");
+            expectEquals (static_cast<int> (settings.digital.interpolation), static_cast<int> (dsp::DigitalInterpolation::linear));
+            expectWithinAbsoluteError (settings.digital.bits, 8.0f, 0.01f);
+            expectWithinAbsoluteError (settings.digital.rateHz, 12000.0f, 5.0f);
+            expect (settings.codec.enabled, "the codec did not switch on");
+            expectWithinAbsoluteError (settings.codec.bandwidth, 0.25f, 0.001f);
         }
 
         beginTest ("an unbound cache leaves the settings alone");

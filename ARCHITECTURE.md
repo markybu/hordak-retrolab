@@ -15,13 +15,15 @@ processor.
 Modules are independent processors behind one interface. The chain order is stored as data,
 so reordering later does not require rewriting the DSP engine.
 
-This section is the target design. In code today (Phases 2a to 2c), input gain, the noise generator,
-saturation and output gain run in a fixed order. The noise sits before the saturation and the output
-gain (Routing Pre) or after them (Routing Post). The saturation is not yet after the tape mechanics and
+This section is the target design. In code today (Phases 2a to 2d), input gain, the noise generator,
+saturation, digital degradation, the codec and output gain run in a fixed order. The noise sits before the
+saturation and the output gain (Routing Pre) or after them (Routing Post). Digital degradation and the codec
+sit after the saturation, where the target design puts DIGITAL. The saturation is not yet after the tape
+mechanics and
 wow and flutter, as the target design places it. Those modules come with Phase 3, and they move the
 noise and the saturation to their target positions.
 
-## Current state (Phase 2c)
+## Current state (Phase 2d)
 
 ```
 Hordak-RetroLab/
@@ -35,7 +37,9 @@ Hordak-RetroLab/
 │   │   ├── GainStage.h             linear gain with a 20 ms ramp
 │   │   ├── NoiseEngine.h/.cpp      noise generator: nine types, generated internally (a ModuleBase)
 │   │   ├── Saturation.h/.cpp       saturation: eight curves at 4× oversampling (a ModuleBase)
-│   │   └── SignalChain.h/.cpp      input gain, noise (Pre), saturation, output gain, noise (Post)
+│   │   ├── DigitalDegradation.h/.cpp  sample-rate reduction, bit depth, jitter, hiss (a ModuleBase)
+│   │   ├── Codec.h/.cpp            bandwidth lowpass and allpass smear (a ModuleBase)
+│   │   └── SignalChain.h/.cpp      input gain, noise (Pre), saturation, digital, codec, output gain, noise (Post)
 │   └── Parameters/
 │       ├── ParameterIDs.h          parameter ID strings (hordak::params::id)
 │       ├── ParameterLayout.h/.cpp  createLayout(): the APVTS parameter list
@@ -43,7 +47,8 @@ Hordak-RetroLab/
 ├── Tests/
 │   ├── DSPTests.cpp                HordakTests: DSP infrastructure, the chain and the parameter wiring
 │   ├── NoiseTests.cpp              HordakTests: the noise engine
-│   └── SaturationTests.cpp         HordakTests: the saturation module
+│   ├── SaturationTests.cpp         HordakTests: the saturation module
+│   └── DigitalTests.cpp            HordakTests: the digital degradation module and the codec
 ├── Scripts/
 │   └── backup.sh                   zip backup of the repository, including .git
 ├── Docs/
@@ -70,9 +75,10 @@ Namespaces: the code is in `hordak::dsp` and `hordak::params`. The generated `Ju
 
 ## Parameters and state
 
-- Phase 2c: `createLayout()` registers `inputGain`, `outputGain`, the twelve noise parameters and the
-  ten saturation parameters (24 of 107, see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)). The other
-  parameters are registered as their modules are added.
+- Phase 2d: `createLayout()` registers `inputGain`, `outputGain`, the twelve noise parameters, the ten
+  saturation parameters, the eleven digital degradation parameters and the five codec parameters (40 of
+  107, see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)). The other parameters are registered as their modules
+  are added.
 - The earlier parameter IDs are not available, so the IDs are new. Sessions saved with the earlier
   version need a mapping from the earlier IDs before they restore (see [NEXT_STEPS.md](NEXT_STEPS.md)).
 - State is saved as XML from `apvts.copyState()` (`copyXmlToBinary`) and restored with
@@ -86,7 +92,7 @@ Namespaces: the code is in `hordak::dsp` and `hordak::params`. The generated `Ju
 | Noise generator | `Source/DSP/NoiseEngine.*` | 2b (done) |
 | Saturation (8 types, oversampled) | `Source/DSP/Saturation.*` | 2c (done) |
 | IN/OUT metering | `Source/UI/MeterComponent.*` (planned) | 5, not started |
-| Digital degradation and Codec | `Source/DSP/DigitalDegradation.*` | 2d |
+| Digital degradation and Codec | `Source/DSP/DigitalDegradation.*`, `Source/DSP/Codec.*` | 2d (done) |
 | Tape preamp, mechanics, wear | `Source/DSP/TapeEngine.*` | 3 |
 | Wow/flutter | `Source/DSP/WowFlutter.*` | 3 |
 | Tape stop (buffered) | `Source/DSP/TapeStop.*` | 3 |

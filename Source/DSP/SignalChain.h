@@ -3,6 +3,8 @@
 #include "GainStage.h"
 #include "NoiseEngine.h"
 #include "Saturation.h"
+#include "DigitalDegradation.h"
+#include "Codec.h"
 
 namespace hordak::dsp
 {
@@ -16,11 +18,13 @@ struct SignalSettings
     float outputGainDb = 0.0f;
     NoiseSettings noise;
     SaturationSettings saturation;
+    DigitalSettings digital;
+    CodecSettings codec;
 };
 
 //==============================================================================
 // The signal chain, in the order of the master specification as far as it is built:
-// input gain, then the noise (routing Pre), then saturation, then output gain, then the
+// input gain, then the noise (routing Pre), then saturation, digital degradation and codec, then output gain, then the
 // noise again (routing Post). Only one of the two noise positions is active at a time.
 // The other modules join in the order of the master specification.
 class SignalChain
@@ -44,6 +48,8 @@ private:
     GainStage outputStage;
     NoiseEngine noise;
     Saturation saturation;
+    DigitalDegradation digital;
+    Codec codec;
     bool noiseAfterOutput = false;
 };
 

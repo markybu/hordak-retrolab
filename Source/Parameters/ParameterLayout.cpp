@@ -3,6 +3,8 @@
 
 #include "../DSP/NoiseEngine.h"
 #include "../DSP/Saturation.h"
+#include "../DSP/DigitalDegradation.h"
+#include "../DSP/Codec.h"
 
 #include <cstddef>
 #include <iterator>
@@ -31,6 +33,12 @@ namespace
 
     static_assert (std::size (saturationTypeNames) == static_cast<std::size_t> (dsp::SaturationType::count),
                    "the choice list must match dsp::SaturationType");
+
+    // Digital interpolation. The spec asks for "adjustable interpolation" without naming the options (Docs/PARAMETERS.md).
+    constexpr const char* const digitalInterpNames[] { "Hold", "Linear" };
+
+    static_assert (std::size (digitalInterpNames) == static_cast<std::size_t> (dsp::DigitalInterpolation::count),
+                   "the choice list must match dsp::DigitalInterpolation");
 
     juce::ParameterID makeID (const char* identifier)
     {
@@ -98,6 +106,17 @@ namespace
                                                             juce::AudioParameterFloatAttributes().withLabel ("%"));
     }
 
+    // A number between two limits, in steps of the given size, with a unit label. Digital Bits and Sample Rate use it.
+    std::unique_ptr<juce::AudioParameterFloat> makeRangeParameter (const char* identifier, const char* name,
+                                                                   float minValue, float maxValue, float step,
+                                                                   float defaultValue, const char* unit)
+    {
+        return std::make_unique<juce::AudioParameterFloat> (makeID (identifier), name,
+                                                            juce::NormalisableRange<float> (minValue, maxValue, step),
+                                                            defaultValue,
+                                                            juce::AudioParameterFloatAttributes().withLabel (unit));
+    }
+
     // A cutoff from 20 Hz to 20 kHz. The skew puts 1 kHz in the middle of the knob's travel.
     std::unique_ptr<juce::AudioParameterFloat> makeFrequencyParameter (const char* identifier, const char* name,
                                                                        float defaultHz)
@@ -143,6 +162,26 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (makePercentParameter (id::satHarmonics, "Saturation Harmonics", 30.0f));
     layout.add (makePercentParameter (id::satMix, "Saturation Mix", 100.0f));
     layout.add (makeGainParameter (id::satOutput, "Saturation Output"));
+
+    // Digital degradation (phase 2d). The defaults and ranges are the proposals in Docs/PARAMETERS.md.
+    layout.add (makeToggleParameter (id::digitalOn, "Digital On", false));
+    layout.add (makeChoiceParameter (id::digitalInterp, "Digital Interp", toStringArray (digitalInterpNames), 0));
+    layout.add (makePercentParameter (id::digitalAmount, "Digital Amount", 50.0f));
+    layout.add (makeRangeParameter (id::digitalBits, "Digital Bits", 1.0f, 16.0f, 1.0f, 16.0f, "bit"));
+    layout.add (makeRangeParameter (id::digitalRate, "Digital Sample Rate", 1.0f, 48.0f, 0.1f, 48.0f, "kHz"));
+    layout.add (makePercentParameter (id::digitalCrush, "Digital Crush", 0.0f));
+    layout.add (makePercentParameter (id::digitalJitter, "Digital Jitter", 0.0f));
+    layout.add (makePercentParameter (id::digitalNoise, "Digital Noise", 0.0f));
+    layout.add (makePercentParameter (id::digitalTone, "Digital Tone", 50.0f));
+    layout.add (makePercentParameter (id::digitalArtifacts, "Digital Artifacts", 0.0f));
+    layout.add (makePercentParameter (id::digitalMix, "Digital Mix", 100.0f));
+
+    // Codec (phase 2d).
+    layout.add (makeToggleParameter (id::codecOn, "Codec On", false));
+    layout.add (makePercentParameter (id::codecAmount, "Codec Amount", 50.0f));
+    layout.add (makePercentParameter (id::codecBandwidth, "Codec Bandwidth", 100.0f));
+    layout.add (makePercentParameter (id::codecSmear, "Codec Smear", 0.0f));
+    layout.add (makePercentParameter (id::codecMix, "Codec Mix", 100.0f));
 
     return layout;
 }

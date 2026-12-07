@@ -1,5 +1,31 @@
 # Changelog
 
+## [Unreleased] — Phase 2d, 2026-12-07
+
+### Added
+- `hordak::dsp::DigitalDegradation`: sample-rate reduction with Hold or Linear interpolation, bit depth from
+  1 to 16 bits with a Crush blend, jitter on the capture interval, artifacts (short stutters), digital hiss and Tone.
+- `hordak::dsp::Codec`: a codec-inspired lowpass (Bandwidth, 1.5 to 20 kHz) and four allpass stages (Smear).
+  It is not an emulation of a real codec.
+- Sixteen parameters: eleven digital (module ON, Interp, Amount, Bits, Rate, Crush, Jitter, Noise, Tone,
+  Artifacts, Mix) and five codec (module ON, Amount, Bandwidth, Smear, Mix). Both modules are off by default.
+  Ranges are proposed.
+- Digital degradation and the codec in `SignalChain`, after the saturation and before the output gain.
+- Unit tests: 19 checks for the digital module and the codec in `Tests/DigitalTests.cpp`, and three checks in
+  `Tests/DSPTests.cpp` (the chain with both modules on and off, and the parameter defaults and host values).
+
+### Changed
+- `HordakTests`: 81 suites, all passing on GCC 13.3 and Clang 18.1.
+- The digital module and the codec report no latency, so the plugin still reports 6 samples.
+
+### Known limitations
+- The digital module and the codec have not been listened to. Their readings, ranges and the Linear option are
+  the author's (see Docs/PARAMETERS.md).
+- The rate reduction has no anti-alias filter in front of it, so aliasing is part of the sound. The owner should
+  say whether that is the intended sound.
+- The digital module and the codec sit after the saturation, as in the target design. The tape modules in front
+  of them come with Phase 3.
+
 ## [Unreleased] — Phase 2c, 2026-12-06
 
 ### Added

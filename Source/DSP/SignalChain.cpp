@@ -9,6 +9,8 @@ void SignalChain::prepare (double sampleRate, int maxBlockSize, int numChannels)
     outputStage.prepare (sampleRate);
     noise.prepare (sampleRate, maxBlockSize, numChannels);
     saturation.prepare (sampleRate, maxBlockSize, numChannels);
+    digital.prepare (sampleRate, maxBlockSize, numChannels);
+    codec.prepare (sampleRate, maxBlockSize, numChannels);
 }
 
 void SignalChain::reset()
@@ -17,6 +19,8 @@ void SignalChain::reset()
     outputStage.reset();
     noise.reset();
     saturation.reset();
+    digital.reset();
+    codec.reset();
 }
 
 void SignalChain::setSettings (const SignalSettings& newSettings) noexcept
@@ -25,6 +29,8 @@ void SignalChain::setSettings (const SignalSettings& newSettings) noexcept
     outputStage.setGainDb (newSettings.outputGainDb);
     noise.setSettings (newSettings.noise);
     saturation.setSettings (newSettings.saturation);
+    digital.setSettings (newSettings.digital);
+    codec.setSettings (newSettings.codec);
     noiseAfterOutput = newSettings.noise.afterOutputGain;
 }
 
@@ -37,6 +43,8 @@ void SignalChain::process (juce::AudioBuffer<float>& buffer) noexcept
         noise.process (buffer);
 
     saturation.process (buffer);
+    digital.process (buffer);
+    codec.process (buffer);
     outputStage.process (buffer);
 
     // Post: the noise is added after the output gain and is not scaled by it.
@@ -46,7 +54,8 @@ void SignalChain::process (juce::AudioBuffer<float>& buffer) noexcept
 
 int SignalChain::getLatencySamples() const noexcept
 {
-    return noise.getLatencySamples() + saturation.getLatencySamples();
+    return noise.getLatencySamples() + saturation.getLatencySamples()
+         + digital.getLatencySamples() + codec.getLatencySamples();
 }
 
 } // namespace hordak::dsp

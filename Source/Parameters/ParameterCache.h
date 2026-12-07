@@ -49,6 +49,26 @@ private:
     std::atomic<float>* satHarmonics = nullptr;
     std::atomic<float>* satMix = nullptr;
     std::atomic<float>* satOutput = nullptr;
+
+    // Digital degradation (phase 2d).
+    std::atomic<float>* digitalOn = nullptr;
+    std::atomic<float>* digitalInterp = nullptr;
+    std::atomic<float>* digitalAmount = nullptr;
+    std::atomic<float>* digitalBits = nullptr;
+    std::atomic<float>* digitalRate = nullptr;
+    std::atomic<float>* digitalCrush = nullptr;
+    std::atomic<float>* digitalJitter = nullptr;
+    std::atomic<float>* digitalNoise = nullptr;
+    std::atomic<float>* digitalTone = nullptr;
+    std::atomic<float>* digitalArtifacts = nullptr;
+    std::atomic<float>* digitalMix = nullptr;
+
+    // Codec (phase 2d).
+    std::atomic<float>* codecOn = nullptr;
+    std::atomic<float>* codecAmount = nullptr;
+    std::atomic<float>* codecBandwidth = nullptr;
+    std::atomic<float>* codecSmear = nullptr;
+    std::atomic<float>* codecMix = nullptr;
 };
 
 } // namespace hordak::params

@@ -36,4 +36,24 @@ namespace hordak::params::id
     inline constexpr const char* satHarmonics = "satHarmonics";
     inline constexpr const char* satMix       = "satMix";
     inline constexpr const char* satOutput    = "satOutput";
+
+    // Digital degradation (phase 2d). Module ON first, then the controls in the order of Docs/PARAMETERS.md.
+    inline constexpr const char* digitalOn        = "digitalOn";
+    inline constexpr const char* digitalInterp    = "digitalInterp";
+    inline constexpr const char* digitalAmount    = "digitalAmount";
+    inline constexpr const char* digitalBits      = "digitalBits";
+    inline constexpr const char* digitalRate      = "digitalRate";
+    inline constexpr const char* digitalCrush     = "digitalCrush";
+    inline constexpr const char* digitalJitter    = "digitalJitter";
+    inline constexpr const char* digitalNoise     = "digitalNoise";
+    inline constexpr const char* digitalTone      = "digitalTone";
+    inline constexpr const char* digitalArtifacts = "digitalArtifacts";
+    inline constexpr const char* digitalMix       = "digitalMix";
+
+    // Codec (phase 2d). Module ON first, then the controls.
+    inline constexpr const char* codecOn        = "codecOn";
+    inline constexpr const char* codecAmount    = "codecAmount";
+    inline constexpr const char* codecBandwidth = "codecBandwidth";
+    inline constexpr const char* codecSmear     = "codecSmear";
+    inline constexpr const char* codecMix       = "codecMix";
 }

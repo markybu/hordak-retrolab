@@ -3,6 +3,8 @@
 
 #include "../DSP/NoiseEngine.h"
 #include "../DSP/Saturation.h"
+#include "../DSP/DigitalDegradation.h"
+#include "../DSP/Codec.h"
 
 namespace hordak::params
 {
@@ -70,6 +72,24 @@ void ParameterCache::bind (juce::AudioProcessorValueTreeState& apvts)
     satMix = findRaw (apvts, id::satMix);
     satOutput = findRaw (apvts, id::satOutput);
 
+    digitalOn = findRaw (apvts, id::digitalOn);
+    digitalInterp = findRaw (apvts, id::digitalInterp);
+    digitalAmount = findRaw (apvts, id::digitalAmount);
+    digitalBits = findRaw (apvts, id::digitalBits);
+    digitalRate = findRaw (apvts, id::digitalRate);
+    digitalCrush = findRaw (apvts, id::digitalCrush);
+    digitalJitter = findRaw (apvts, id::digitalJitter);
+    digitalNoise = findRaw (apvts, id::digitalNoise);
+    digitalTone = findRaw (apvts, id::digitalTone);
+    digitalArtifacts = findRaw (apvts, id::digitalArtifacts);
+    digitalMix = findRaw (apvts, id::digitalMix);
+
+    codecOn = findRaw (apvts, id::codecOn);
+    codecAmount = findRaw (apvts, id::codecAmount);
+    codecBandwidth = findRaw (apvts, id::codecBandwidth);
+    codecSmear = findRaw (apvts, id::codecSmear);
+    codecMix = findRaw (apvts, id::codecMix);
+
     bound = true;
 }
 
@@ -106,6 +126,26 @@ void ParameterCache::read (dsp::SignalSettings& settings) const noexcept
     sat.harmonics = readPercent (satHarmonics);
     sat.mix = readPercent (satMix);
     sat.outputDb = satOutput->load (std::memory_order_relaxed);
+
+    auto& dig = settings.digital;
+    dig.enabled = readToggle (digitalOn);
+    dig.interpolation = static_cast<dsp::DigitalInterpolation> (readChoice (digitalInterp, static_cast<int> (dsp::DigitalInterpolation::count)));
+    dig.amount = readPercent (digitalAmount);
+    dig.bits = digitalBits->load (std::memory_order_relaxed);
+    dig.rateHz = 1000.0f * digitalRate->load (std::memory_order_relaxed);   // the parameter is in kHz
+    dig.crush = readPercent (digitalCrush);
+    dig.jitter = readPercent (digitalJitter);
+    dig.noise = readPercent (digitalNoise);
+    dig.tone = readPercent (digitalTone);
+    dig.artifacts = readPercent (digitalArtifacts);
+    dig.mix = readPercent (digitalMix);
+
+    auto& codec = settings.codec;
+    codec.enabled = readToggle (codecOn);
+    codec.amount = readPercent (codecAmount);
+    codec.bandwidth = readPercent (codecBandwidth);
+    codec.smear = readPercent (codecSmear);
+    codec.mix = readPercent (codecMix);
 }
 
 } // namespace hordak::params

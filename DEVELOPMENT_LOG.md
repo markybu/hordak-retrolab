@@ -1,5 +1,47 @@
 # Development Log
 
+## 2026-12-07 — Phase 2d: digital degradation and codec
+
+- Built `DigitalDegradation` (`Source/DSP/DigitalDegradation.*`) and `Codec` (`Source/DSP/Codec.*`), both as `ModuleBase`,
+  so each has the same ON/OFF crossfade and the same bit-exact off state. Neither reports latency.
+- Placement: `SignalChain` runs input gain, noise (Pre), saturation, digital degradation, codec, output gain, noise (Post).
+  The target design puts DIGITAL after DISTORT, and this keeps that order. The tape modules come with Phase 3.
+- Digital degradation. The spec names the features but not the controls, so these readings are the author's:
+  - Rate and Interp: one capture per interval. The rate runs from 1 to 48 kHz and is limited to the host rate.
+    Hold repeats the capture. Linear ramps from the previous capture to the new one, so it lags by about one interval.
+    Linear is a proposal; the spec lists no options.
+  - No anti-alias filter precedes the capture. The aliasing is kept as part of the sound. This is a decision for the owner.
+  - Bits and Crush: whole bits from 1 to 16, rounded to steps of 1 / 2^(bits − 1). Crush blends the rounding in.
+  - Jitter: the interval changes by up to ±50 % at 100 %, with a minimum of one sample.
+  - Artifacts: each sample starts a stutter with probability 0.0005 × Artifacts. A stutter lasts 2 to 24 samples.
+    At 100 % that is about 24 stutters per second at 48 kHz.
+  - Noise: uniform hiss with a peak of 0.01 at 100 %, added before Tone.
+  - Tone: as in the saturation module. Both filters run on every sample, so they are current when Tone changes.
+- Codec. The readings are the author's:
+  - Bandwidth: a 12 dB/octave lowpass (second order, Q 0.707), cutoff 1.5 kHz at 0 % to 20 kHz at 100 % on a log scale.
+    Bypassed at 100 %. The filter keeps running while it is bypassed.
+  - Smear: four first-order allpass stages with gains 0.7 × Smear × (1 − 0.15 × stage). They change phase, not level,
+    so transients spread out in time. Bypassed at 0 %, with the stages still running at zero gain.
+  - The name describes the sound only. There is no encoder.
+- Parameters: 16 (`digitalOn` to `digitalMix`, `codecOn` to `codecMix`), with the screenshot defaults. Digital: Amount 50 %,
+  Bits 16, Rate 48 kHz, Crush 0, Jitter 0, Noise 0, Tone 50 %, Artifacts 0, Mix 100 %. Codec: Amount 50 %, Bandwidth 100 %,
+  Smear 0 %, Mix 100 %. 40 of 107 are registered now.
+- Tests: `Tests/DigitalTests.cpp` (13 digital checks and 6 codec checks) and three in `Tests/DSPTests.cpp`.
+- One test failed on the first GCC run: "the second run differed from the first". The cause was the test, not the module.
+  The first run starts with the 20 ms fade-in from `prepare()`, because the module is switched on after it is prepared.
+  `reset()` sets the fade to its target at once, so the second run started fully on. The test now calls `reset()` before
+  the first run as well. The module was not changed.
+
+## 2026-12-07 — Verification: Phase 2d, GCC 13.3 and Clang 18.1, Release
+
+- GCC 13.3: 20 steps (incremental, the first build of the phase), 0 errors, 0 warnings. After the test additions, 3 steps.
+  After the reset-test fix, 3 steps. `HordakTests`: 81 suites, 0 failures. `ctest`: 1 of 1 passed.
+- Clang 18.1: 20 steps (incremental), 0 errors, 0 warnings. `HordakTests`: 81 suites, 0 failures. `ctest`: 1 of 1 passed.
+- Standalone under Xvfb (GCC): still running at 15 s (exit code 124), no crash. Digital degradation and the codec are off
+  by default, so this run covers the pass-through path only.
+- Push: the owner asked for a push so the code is not lost again. No remote is configured and GitHub is not connected to
+  this session, so the push is not done. The checkpoint zip is the copy until it is.
+
 ## 2026-12-06 — Phase 2c: saturation
 
 - Built `Saturation` (`Source/DSP/Saturation.*`) as a `ModuleBase`. Eight curves: Tape, Tube, Transistor,

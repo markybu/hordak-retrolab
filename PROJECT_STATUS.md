@@ -1,11 +1,11 @@
 # HORDAK RETROLAB — Project Status
 
-Last updated: 2026-12-06.
+Last updated: 2026-12-07.
 
 ## Current phase
 
-**Phase 2c — saturation: built and tested on Linux x86_64 with GCC 13.3 and Clang 18.1.**
-The previous checkpoint is the commit "Phase 2b: noise generator, Pre/Post routing, unit tests" (`4d477cc`).
+**Phase 2d — digital degradation and codec: built and tested on Linux x86_64 with GCC 13.3 and Clang 18.1.**
+The previous checkpoint is the commit "Phase 2c: saturation module, 10 parameters, unit tests" (`8c8cb70`).
 
 ## What this repository is
 
@@ -28,16 +28,21 @@ reference for names and values.
 | Unit tests, GCC 13.3, Phase 2b | `HordakTests`: 44 suites, 0 failures. `ctest`: 1 of 1 passed |
 | Release build, GCC 13.3, Phase 2c | Passes: 62 steps, then 3 after one test fix. 0 errors, 0 warnings |
 | Unit tests, GCC 13.3, Phase 2c | `HordakTests`: 59 suites, 0 failures. `ctest`: 1 of 1 passed |
+| Release build, GCC 13.3, Phase 2d | Passes: 20 steps (incremental), then 3 after the test additions and 3 after one test fix. 0 errors, 0 warnings |
+| Unit tests, GCC 13.3, Phase 2d | `HordakTests`: 81 suites, 0 failures. `ctest`: 1 of 1 passed |
 | Release build, Clang 18.1, Phase 2a | Passes: 51 of 51 steps, 0 errors, 0 warnings |
 | Release build, Clang 18.1, Phase 2b | Passes: 17 steps, 0 errors, 0 warnings. Incremental build |
 | Unit tests, Clang 18.1, Phase 2b | `HordakTests`: 44 suites, 0 failures. `ctest`: 1 of 1 passed |
 | Release build, Clang 18.1, Phase 2c | Passes: 62 steps, 0 errors, 0 warnings |
 | Unit tests, Clang 18.1, Phase 2c | `HordakTests`: 59 suites, 0 failures. `ctest`: 1 of 1 passed |
+| Release build, Clang 18.1, Phase 2d | Passes: 20 steps (incremental). 0 errors, 0 warnings |
+| Unit tests, Clang 18.1, Phase 2d | `HordakTests`: 81 suites, 0 failures. `ctest`: 1 of 1 passed |
 | Saturation measurements, Release | Third harmonic of a 1 kHz tape stage at amplitude 0.2: 0.0033 at 0 dB drive, 0.243 at 24 dB. Hard Clipping, 15 kHz input, 12 dB drive: the 3 kHz alias is 32 dB lower at 4× than at the base rate. Latency 6 samples |
 | VST3 entry points, GCC, Phase 2a | `GetPluginFactory`, `ModuleEntry`, `ModuleExit` exported |
 | Standalone libraries | `libasound.so.2`, fontconfig and freetype linked (Phase 1, both builds) |
 | Standalone run, GCC, Phase 2b | Under Xvfb: still running at 15 s, no crash. The ALSA message about `/dev/snd/seq` is expected: this machine has no MIDI device |
 | Standalone run, GCC, Phase 2c | Under Xvfb: still running at 15 s, no crash. Saturation is off by default, so this run covers the pass-through path |
+| Standalone run, GCC, Phase 2d | Under Xvfb: still running at 15 s (exit 124), no crash. Digital and codec are off by default, so this run covers the pass-through path |
 | Backups | `Scripts/backup.sh`: zip includes `.git`, `unzip -t` passes, SHA-256 written |
 
 ## Not yet verified
@@ -46,14 +51,16 @@ reference for names and values.
   owner needs to listen to the balance between the types.
 - **Saturation sound:** nobody has listened to it. The defaults, and the readings of Amount, Tone,
   Harmonics and Boost, are the author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)).
+- **Digital and codec sound:** nobody has listened to them. Their readings, ranges and the Linear option are
+  the author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)).
 - **Windows 10/11 build:** not built. This environment is Linux only.
 - **macOS Intel and Apple Silicon builds:** not built.
 - **Steinberg VST3 validator and pluginval:** not run. `pluginval` is not installed here. Planned for Phase 6.
 - **Ableton Live 11 and 12 loading:** not tested. Requires those DAWs.
-- **Audio processing:** input gain, output gain, the noise generator and saturation. The other modules
-  (digital degradation, tape, space, filter) are not implemented yet.
-- **Parameters:** 24 of 107 registered (`inputGain`, `outputGain`, the 12 noise parameters and the 10
-  saturation parameters). The rest are listed in [Docs/PARAMETERS.md](Docs/PARAMETERS.md) with proposed
+- **Audio processing:** input gain, output gain, the noise generator, saturation, digital degradation and
+  the codec. The other modules (tape, space, filter) are not implemented yet.
+- **Parameters:** 40 of 107 registered (`inputGain`, `outputGain`, the 12 noise parameters, the 10
+  saturation parameters and the 16 digital and codec parameters). The rest are listed in [Docs/PARAMETERS.md](Docs/PARAMETERS.md) with proposed
   IDs and ranges. The earlier IDs are not available.
 
 ## Owner decisions still open
@@ -67,10 +74,13 @@ reference for names and values.
 4. **Noise levels and balance:** the continuous types are matched to 0.06 RMS at full amount, and the
    crackle types keep their own level. The owner should listen and say whether the balance is right.
 5. **Hum frequency:** the hum is 60 Hz (Brazilian mains). A 50 Hz setting is not added unless the owner asks for one.
-6. **Off-site copy (optional):** a private, empty GitHub repository. Not set up.
+6. **Off-site copy:** the owner asked for a push on 2026-12-07, so the code is not lost again. It needs GitHub
+   connected to this session and an empty private repository. Not done yet (see NEXT_STEPS.md).
 7. **Saturation:** confirm the readings of Amount, Tone, Harmonics and Boost, and the Drive (0 to 24 dB)
    and Bias (bipolar, −100 to 100 %) ranges. Also decide whether 4× oversampling is enough, or whether an
    8× mode (more CPU) is worth it. Aliasing is reduced, not removed.
+8. **Digital and codec:** confirm the readings, the ranges and the Linear option after listening. Also decide
+   whether the aliasing from the rate reduction stays. The digital module has no anti-alias filter yet, which keeps it.
 
 ## Build on Linux (Ubuntu 24.04, x86_64)
 

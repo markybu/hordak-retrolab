@@ -1,8 +1,8 @@
 # Next Steps
 
-Resume from the last verified checkpoint: **Phase 2c** (saturation), committed as "Phase 2c: saturation
-module, 10 parameters, unit tests". The previous checkpoint is the commit "Phase 2b: noise generator,
-Pre/Post routing, unit tests" (`4d477cc`).
+Resume from the last verified checkpoint: **Phase 2d** (digital degradation and codec), committed as
+"Phase 2d: digital degradation and codec, 16 parameters, unit tests". The previous checkpoint is the commit
+"Phase 2c: saturation module, 10 parameters, unit tests" (`8c8cb70`).
 
 ## Parameter list
 
@@ -36,10 +36,13 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
      removed: decide whether an 8× mode is needed.
    - Interim placement: the target design puts DISTORT after the tape mechanics and wow and flutter. That
      position comes with Phase 3.
-4. **2d — Digital degradation and Codec (16 parameters):**
-   - Bit depth, sample-rate reduction with selectable interpolation, jitter, digital noise.
-   - Codec (5 controls) is a proposal. The spec has no Codec module, only "Lo-Fi Codec-inspired
+4. **2d (done):** `DigitalDegradation` and `Codec`, 16 parameters, unit tests.
+   - Digital: sample-rate reduction with Hold or Linear, bit depth with Crush, jitter, artifacts, digital noise
+     and Tone.
+   - Codec: Bandwidth and Smear. It is a proposal: the spec has no Codec module, only "Lo-Fi Codec-inspired
      degradation" as a feature of Digital.
+   - Open: the owner listens to both and confirms the readings, the ranges and the Linear option (PROJECT_STATUS.md,
+     decision 8). Aliasing from the rate reduction is kept, with no anti-alias filter; the owner decides whether that stays.
 5. After each step: build with GCC and Clang, run `HordakTests`, and run a Standalone pass-through
    test under Xvfb.
 
@@ -77,5 +80,6 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
 - **Ableton Live 11 and 12 testing:** needs those DAWs installed on Windows or macOS.
 - **Noise balance:** the owner listens (see PROJECT_STATUS.md, decision 4).
 - **Saturation readings and ranges:** the owner listens and confirms (see PROJECT_STATUS.md, decision 7).
-- **Off-site copy:** optional. A private, empty GitHub repository would let backups be pushed off
-  the working machine. Pushing needs the owner's instruction.
+- **Off-site copy:** the owner asked for a push on 2026-12-07, so the code is not lost again. It needs GitHub
+  connected to this session (claude.ai Settings → Connectors) and an empty private repository. Then the remote is
+  added as `origin` and `main` is pushed. Not done yet.
