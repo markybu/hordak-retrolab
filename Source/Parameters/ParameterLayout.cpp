@@ -183,6 +183,30 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (makePercentParameter (id::codecSmear, "Codec Smear", 0.0f));
     layout.add (makePercentParameter (id::codecMix, "Codec Mix", 100.0f));
 
+    // Tape preamp (phase 3a). Drive is 0 to 24 dB, as in the saturation module, and Output is +-24 dB (both proposed).
+    layout.add (makeToggleParameter (id::preampOn, "Preamp On", false));
+    layout.add (makeToggleParameter (id::preampInputBoost, "Preamp Input Boost", false));
+    layout.add (makeDecibelParameter (id::preampDrive, "Preamp Drive", 0.0f, 24.0f, 6.0f));
+    layout.add (makePercentParameter (id::preampTone, "Preamp Tone", 50.0f));
+    layout.add (makePercentParameter (id::preampSaturation, "Preamp Saturation", 50.0f));
+    layout.add (makePercentParameter (id::preampNoise, "Preamp Noise", 0.0f));
+    layout.add (makeGainParameter (id::preampOutput, "Preamp Output"));
+
+    // Tape wear (phase 3a).
+    layout.add (makeToggleParameter (id::wearOn, "Wear On", false));
+    layout.add (makePercentParameter (id::wearAmount, "Wear Amount", 50.0f));
+    layout.add (makePercentParameter (id::wearFreqLoss, "Wear Frequency Loss", 50.0f));
+    layout.add (makePercentParameter (id::wearDropouts, "Wear Dropouts", 30.0f));
+    layout.add (makePercentParameter (id::wearLevelVar, "Wear Level Variation", 30.0f));
+    layout.add (makePercentParameter (id::wearTapeAge, "Wear Tape Age", 30.0f));
+
+    // Tape mechanics (phase 3a).
+    layout.add (makeToggleParameter (id::mechanicsOn, "Mechanics On", false));
+    layout.add (makePercentParameter (id::mechanicsAmount, "Mechanics Amount", 30.0f));
+    layout.add (makePercentParameter (id::mechanicsMotor, "Mechanics Motor", 50.0f));
+    layout.add (makePercentParameter (id::mechanicsIntensity, "Mechanics Intensity", 50.0f));
+    layout.add (makePercentParameter (id::mechanicsRandom, "Mechanics Random", 50.0f));
+
     return layout;
 }
 

@@ -4,8 +4,8 @@ Last updated: 2026-12-07.
 
 ## Current phase
 
-**Phase 2d — digital degradation and codec: built and tested on Linux x86_64 with GCC 13.3 and Clang 18.1.**
-The previous checkpoint is the commit "Phase 2c: saturation module, 10 parameters, unit tests" (`8c8cb70`).
+**Phase 3a — tape preamp, mechanics and wear: built and tested on Linux x86_64 with GCC 13.3 and Clang 18.1.**
+The previous checkpoint is the commit "Phase 2d: digital degradation and codec, 16 parameters, unit tests" (`e542f64`).
 
 ## What this repository is
 
@@ -37,6 +37,12 @@ reference for names and values.
 | Unit tests, Clang 18.1, Phase 2c | `HordakTests`: 59 suites, 0 failures. `ctest`: 1 of 1 passed |
 | Release build, Clang 18.1, Phase 2d | Passes: 20 steps (incremental). 0 errors, 0 warnings |
 | Unit tests, Clang 18.1, Phase 2d | `HordakTests`: 81 suites, 0 failures. `ctest`: 1 of 1 passed |
+| Release build, GCC 13.3, Phase 3a | Passes: 24 steps (the first build after the new files). 0 errors, 0 warnings |
+| Unit tests, GCC 13.3, Phase 3a | `HordakTests`: 109 suites, 0 failures. `ctest`: 1 of 1 passed |
+| Release build, Clang 18.1, Phase 3a | Passes: 24 steps. 0 errors, 0 warnings |
+| Unit tests, Clang 18.1, Phase 3a | `HordakTests`: 109 suites, 0 failures. `ctest`: 1 of 1 passed |
+| Standalone run, GCC, Phase 3a | Under Xvfb: still running at 15 s (exit 124), no crash. The tape modules are off by default, so this run covers the pass-through path |
+| Tape measurements, Release, Phase 3a | Preamp third harmonic at amplitude 0.2: 0.0033 at 0 dB drive, 0.154 at 24 dB. Hiss 0.0017 RMS at 100 %. Motor rumble 0.0042 RMS at 100 %. Tape Age level at 1 kHz 0.836 |
 | Saturation measurements, Release | Third harmonic of a 1 kHz tape stage at amplitude 0.2: 0.0033 at 0 dB drive, 0.243 at 24 dB. Hard Clipping, 15 kHz input, 12 dB drive: the 3 kHz alias is 32 dB lower at 4× than at the base rate. Latency 6 samples |
 | VST3 entry points, GCC, Phase 2a | `GetPluginFactory`, `ModuleEntry`, `ModuleExit` exported |
 | Standalone libraries | `libasound.so.2`, fontconfig and freetype linked (Phase 1, both builds) |
@@ -53,14 +59,18 @@ reference for names and values.
   Harmonics and Boost, are the author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)).
 - **Digital and codec sound:** nobody has listened to them. Their readings, ranges and the Linear option are
   the author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)).
+- **Tape preamp, mechanics and wear sound:** nobody has listened to them. Their readings and ranges are the author's
+  (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Phase 3a notes).
 - **Windows 10/11 build:** not built. This environment is Linux only.
 - **macOS Intel and Apple Silicon builds:** not built.
 - **Steinberg VST3 validator and pluginval:** not run. `pluginval` is not installed here. Planned for Phase 6.
 - **Ableton Live 11 and 12 loading:** not tested. Requires those DAWs.
-- **Audio processing:** input gain, output gain, the noise generator, saturation, digital degradation and
-  the codec. The other modules (tape, space, filter) are not implemented yet.
-- **Parameters:** 40 of 107 registered (`inputGain`, `outputGain`, the 12 noise parameters, the 10
-  saturation parameters and the 16 digital and codec parameters). The rest are listed in [Docs/PARAMETERS.md](Docs/PARAMETERS.md) with proposed
+- **Audio processing:** input gain, output gain, the noise generator, the tape preamp, mechanics and wear,
+  saturation, digital degradation and the codec. Wow and flutter, tape stop, stereo, space, magnetic loss and the
+  filter are not implemented yet.
+- **Parameters:** 58 of 107 registered (`inputGain`, `outputGain`, the 12 noise parameters, the 10
+  saturation parameters, the 16 digital and codec parameters and the 18 tape preamp, wear and mechanics
+  parameters). The rest are listed in [Docs/PARAMETERS.md](Docs/PARAMETERS.md) with proposed
   IDs and ranges. The earlier IDs are not available.
 
 ## Owner decisions still open
@@ -81,6 +91,8 @@ reference for names and values.
    8× mode (more CPU) is worth it. Aliasing is reduced, not removed.
 8. **Digital and codec:** confirm the readings, the ranges and the Linear option after listening. Also decide
    whether the aliasing from the rate reduction stays. The digital module has no anti-alias filter yet, which keeps it.
+9. **Tape preamp, mechanics and wear:** confirm the readings, the ranges (Preamp Drive 0 to 24 dB, Output ±24 dB) and
+   the defaults after listening. The preamp has no oversampling, so some aliasing remains: decide whether that stays.
 
 ## Build on Linux (Ubuntu 24.04, x86_64)
 

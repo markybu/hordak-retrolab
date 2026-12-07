@@ -1,5 +1,32 @@
 # Changelog
 
+## [Unreleased] — Phase 3a, 2026-12-07
+
+### Added
+- `hordak::dsp::TapePreamp`: Drive (0 to 24 dB), Boost (+6 dB), Tone, Saturation, Noise and Output.
+- `hordak::dsp::TapeMechanics`: motor rumble (white noise low-passed at 80 Hz) and clicks, with Amount, Motor,
+  Intensity and Random.
+- `hordak::dsp::TapeWear`: a slow level wander, dropouts, a frequency-loss lowpass and a tape-age lowpass with a
+  level drop, with Amount, Freq Loss, Dropouts, Level Var and Tape Age.
+- `hordak::dsp::SmoothRandom` (`Source/DSP/ModulationEngine.*`): smooth random values for the slow movements of the
+  tape modules.
+- Eighteen parameters: preamp (7), wear (6) and mechanics (5), each with a module ON switch that is off by default.
+  Ranges are proposed.
+- The preamp, mechanics and wear in `SignalChain`: input gain, preamp, noise (Pre), mechanics, wear, saturation,
+  digital degradation, codec, output gain, noise (Post).
+- Unit tests in `Tests/TapeTests.cpp` (26 test sections: the random source, the preamp, mechanics and wear, and the
+  chain with the three modules off and on), and parameter tests for the three modules in `Tests/DSPTests.cpp`.
+
+### Changed
+- `HordakTests`: 109 suites, all passing on GCC 13.3 and Clang 18.1.
+- The noise now sits before the tape mechanics, as in the target design.
+- The plugin still reports 6 samples of latency. The three tape modules report none.
+
+### Known limitations
+- Nothing has been listened to. The readings of the three modules are the author's (see Docs/PARAMETERS.md).
+- The preamp has no oversampling, so some aliasing remains at high drive.
+- Wow and flutter, the stereo section, analog drift, the global stereo width and tape stop are not built yet (3b, 3c).
+
 ## [Unreleased] — Phase 2d, 2026-12-07
 
 ### Added

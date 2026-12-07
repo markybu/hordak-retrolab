@@ -26,7 +26,11 @@ endif()
 # Sources shared by the plugin and the unit tests, so both compile the same code.
 set(HORDAK_DSP_SOURCES
     Source/DSP/ModuleBase.cpp
+    Source/DSP/ModulationEngine.cpp
     Source/DSP/NoiseEngine.cpp
+    Source/DSP/TapePreamp.cpp
+    Source/DSP/TapeMechanics.cpp
+    Source/DSP/TapeWear.cpp
     Source/DSP/Saturation.cpp
     Source/DSP/DigitalDegradation.cpp
     Source/DSP/Codec.cpp
@@ -103,6 +107,7 @@ target_sources(HordakTests
         Tests/NoiseTests.cpp
         Tests/SaturationTests.cpp
         Tests/DigitalTests.cpp
+        Tests/TapeTests.cpp
         ${HORDAK_DSP_SOURCES}
         ${HORDAK_PARAMETER_SOURCES})
 

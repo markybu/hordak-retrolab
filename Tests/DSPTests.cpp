@@ -985,6 +985,80 @@ public:
             expectWithinAbsoluteError (settings.codec.bandwidth, 0.25f, 0.001f);
         }
 
+        beginTest ("the tape preamp, wear and mechanics are registered, start off, and sit at their defaults");
+        {
+            HostProcessor host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
+
+            params::ParameterCache cache;
+            cache.bind (apvts);
+
+            dsp::SignalSettings settings;
+            cache.read (settings);
+
+            const auto& pre = settings.preamp;
+            expect (! pre.enabled, "the preamp should start off");
+            expect (! pre.boost, "preamp input boost should start off");
+            expectWithinAbsoluteError (pre.driveDb, 6.0f, 1.0e-6f);
+            expectWithinAbsoluteError (pre.tone, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (pre.saturation, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (pre.noise, 0.0f, 1.0e-6f);
+            expectWithinAbsoluteError (pre.outputDb, 0.0f, 1.0e-6f);
+
+            const auto& wear = settings.wear;
+            expect (! wear.enabled, "wear should start off");
+            expectWithinAbsoluteError (wear.amount, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (wear.freqLoss, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (wear.dropouts, 0.3f, 1.0e-6f);
+            expectWithinAbsoluteError (wear.levelVariation, 0.3f, 1.0e-6f);
+            expectWithinAbsoluteError (wear.tapeAge, 0.3f, 1.0e-6f);
+
+            const auto& mech = settings.mechanics;
+            expect (! mech.enabled, "mechanics should start off");
+            expectWithinAbsoluteError (mech.amount, 0.3f, 1.0e-6f);
+            expectWithinAbsoluteError (mech.motor, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (mech.intensity, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (mech.randomness, 0.5f, 1.0e-6f);
+        }
+
+        beginTest ("tape values set on the host side reach the cache");
+        {
+            HostProcessor host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
+
+            auto* preampSwitch = dynamic_cast<juce::AudioParameterBool*> (apvts.getParameter (params::id::preampOn));
+            auto* preampDrive = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (params::id::preampDrive));
+            auto* wearSwitch = dynamic_cast<juce::AudioParameterBool*> (apvts.getParameter (params::id::wearOn));
+            auto* wearAmount = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (params::id::wearAmount));
+            auto* mechanicsAmount = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (params::id::mechanicsAmount));
+
+            expect (preampSwitch != nullptr && preampDrive != nullptr && wearSwitch != nullptr
+                        && wearAmount != nullptr && mechanicsAmount != nullptr,
+                    "a tape parameter has an unexpected type");
+
+            if (preampSwitch != nullptr && preampDrive != nullptr && wearSwitch != nullptr
+                && wearAmount != nullptr && mechanicsAmount != nullptr)
+            {
+                preampSwitch->setValueNotifyingHost (1.0f);
+                preampDrive->setValueNotifyingHost (preampDrive->convertTo0to1 (12.0f));
+                wearSwitch->setValueNotifyingHost (1.0f);
+                wearAmount->setValueNotifyingHost (wearAmount->convertTo0to1 (80.0f));
+                mechanicsAmount->setValueNotifyingHost (mechanicsAmount->convertTo0to1 (25.0f));
+            }
+
+            params::ParameterCache cache;
+            cache.bind (apvts);
+
+            dsp::SignalSettings settings;
+            cache.read (settings);
+
+            expect (settings.preamp.enabled, "the preamp did not switch on");
+            expectWithinAbsoluteError (settings.preamp.driveDb, 12.0f, 0.01f);
+            expect (settings.wear.enabled, "wear did not switch on");
+            expectWithinAbsoluteError (settings.wear.amount, 0.8f, 0.001f);
+            expectWithinAbsoluteError (settings.mechanics.amount, 0.25f, 0.001f);
+        }
+
         beginTest ("an unbound cache leaves the settings alone");
         {
             params::ParameterCache cache;

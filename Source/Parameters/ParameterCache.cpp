@@ -90,6 +90,27 @@ void ParameterCache::bind (juce::AudioProcessorValueTreeState& apvts)
     codecSmear = findRaw (apvts, id::codecSmear);
     codecMix = findRaw (apvts, id::codecMix);
 
+    preampOn = findRaw (apvts, id::preampOn);
+    preampInputBoost = findRaw (apvts, id::preampInputBoost);
+    preampDrive = findRaw (apvts, id::preampDrive);
+    preampTone = findRaw (apvts, id::preampTone);
+    preampSaturation = findRaw (apvts, id::preampSaturation);
+    preampNoise = findRaw (apvts, id::preampNoise);
+    preampOutput = findRaw (apvts, id::preampOutput);
+
+    wearOn = findRaw (apvts, id::wearOn);
+    wearAmount = findRaw (apvts, id::wearAmount);
+    wearFreqLoss = findRaw (apvts, id::wearFreqLoss);
+    wearDropouts = findRaw (apvts, id::wearDropouts);
+    wearLevelVar = findRaw (apvts, id::wearLevelVar);
+    wearTapeAge = findRaw (apvts, id::wearTapeAge);
+
+    mechanicsOn = findRaw (apvts, id::mechanicsOn);
+    mechanicsAmount = findRaw (apvts, id::mechanicsAmount);
+    mechanicsMotor = findRaw (apvts, id::mechanicsMotor);
+    mechanicsIntensity = findRaw (apvts, id::mechanicsIntensity);
+    mechanicsRandom = findRaw (apvts, id::mechanicsRandom);
+
     bound = true;
 }
 
@@ -146,6 +167,30 @@ void ParameterCache::read (dsp::SignalSettings& settings) const noexcept
     codec.bandwidth = readPercent (codecBandwidth);
     codec.smear = readPercent (codecSmear);
     codec.mix = readPercent (codecMix);
+
+    auto& pre = settings.preamp;
+    pre.enabled = readToggle (preampOn);
+    pre.boost = readToggle (preampInputBoost);
+    pre.driveDb = preampDrive->load (std::memory_order_relaxed);
+    pre.tone = readPercent (preampTone);
+    pre.saturation = readPercent (preampSaturation);
+    pre.noise = readPercent (preampNoise);
+    pre.outputDb = preampOutput->load (std::memory_order_relaxed);
+
+    auto& wear = settings.wear;
+    wear.enabled = readToggle (wearOn);
+    wear.amount = readPercent (wearAmount);
+    wear.freqLoss = readPercent (wearFreqLoss);
+    wear.dropouts = readPercent (wearDropouts);
+    wear.levelVariation = readPercent (wearLevelVar);
+    wear.tapeAge = readPercent (wearTapeAge);
+
+    auto& mech = settings.mechanics;
+    mech.enabled = readToggle (mechanicsOn);
+    mech.amount = readPercent (mechanicsAmount);
+    mech.motor = readPercent (mechanicsMotor);
+    mech.intensity = readPercent (mechanicsIntensity);
+    mech.randomness = readPercent (mechanicsRandom);
 }
 
 } // namespace hordak::params

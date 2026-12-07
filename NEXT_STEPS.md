@@ -1,8 +1,8 @@
 # Next Steps
 
-Resume from the last verified checkpoint: **Phase 2d** (digital degradation and codec), committed as
-"Phase 2d: digital degradation and codec, 16 parameters, unit tests". The previous checkpoint is the commit
-"Phase 2c: saturation module, 10 parameters, unit tests" (`8c8cb70`).
+Resume from the last verified checkpoint: **Phase 3a** (tape preamp, mechanics and wear), committed as
+"Phase 3a: tape preamp, mechanics and wear, 18 parameters, unit tests". The previous checkpoint is Phase 2d
+(`e542f64`).
 
 ## Parameter list
 
@@ -25,17 +25,16 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
    - Controls: type, Amount, Tone, High Cut, Low Cut, Stereo, Follow, Ducking, Texture, Random, Pre/Post
      routing, and module ON.
    - Open: the owner listens to the balance between the types, and confirms the IDs and ranges.
-   - Interim placement: the noise sits before the saturation and the output gain (Pre) or after them
-     (Post). The target design puts it between the preamp and the tape mechanics; that position comes with Phase 3.
+   - Placement: Pre noise sits before the tape mechanics and the output gain; Post noise sits after the output gain.
+     The Pre position follows the preamp since Phase 3a, as in the target design.
 3. **2c (done):** `Saturation`, 10 parameters, unit tests.
-   - Eight types at 4× oversampling (`juce::dsp::Oversampling`), placed after the Pre noise and before
+   - Eight types at 4× oversampling (`juce::dsp::Oversampling`), placed after the tape wear and before
      the output gain.
    - Controls: Drive, Amount, Tone, Bias, Harmonics, Mix, Output, the Boost button, type and module ON.
    - Open: the owner listens to the saturation, and confirms the readings of Amount, Tone, Harmonics and
      Boost, and the Drive and Bias ranges (PROJECT_STATUS.md, decision 7). Aliasing at 4× is reduced, not
      removed: decide whether an 8× mode is needed.
-   - Interim placement: the target design puts DISTORT after the tape mechanics and wow and flutter. That
-     position comes with Phase 3.
+   - Placement: after the tape wear. Wow and flutter (3b) goes before it, as in the target design.
 4. **2d (done):** `DigitalDegradation` and `Codec`, 16 parameters, unit tests.
    - Digital: sample-rate reduction with Hold or Linear, bit depth with Crush, jitter, artifacts, digital noise
      and Tone.
@@ -48,12 +47,17 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
 
 ## Phase 3 — Tape engine (33 parameters)
 
-- Preamp (7), wow and flutter with interpolated delay lines (8), wear (6), mechanics (5), tape stop
-  (2), stereo width (3), and the global stereo width and analog drift (2).
-- Tape stop: buffered and crossfaded. It must report latency through `setLatencySamples` and must
-  not fade the volume to fake the effect.
-- The noise module moves to its target position between the preamp and the tape mechanics.
-- The saturation moves to its target position, after the tape mechanics and wow and flutter.
+- **3a (done): tape preamp (7), mechanics (5), wear (6), and the SmoothRandom source.** 18 parameters and unit tests.
+  The noise is at its target position, between the preamp and the mechanics. Open: the owner listens to the three
+  modules and confirms the readings and ranges (PROJECT_STATUS.md, decision 9).
+- **3b (next): wow and flutter (8), stereo (3), global stereo width (1), analog drift (1).** 13 parameters.
+  Wow and flutter use interpolated delay lines and report a small latency. The stereo correlation feeds the L/R
+  modulation of wow and flutter. Proposed readings, to confirm after the build: the Rate on the screenshot is the
+  Flutter Rate (9 Hz default), the Wow Rate is fixed at 0.8 Hz; in Sync mode the wow cycle is the Length in beats
+  and the flutter is eight times the wow; the Length options are proposed; analog drift is a slow level and tone drift.
+- **3c: tape stop (2).** Buffered and crossfaded. It starts with its ON switch, and its length comes from the host
+  tempo (120 BPM when the host gives none). The speed follows a cosine curve, and the output fades only below about
+  10 % speed. It must report latency through `setLatencySamples` and must not fade the volume to fake the effect.
 
 ## Phase 4 — Space, magnetic loss, filter, master (34 parameters)
 
@@ -80,6 +84,7 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
 - **Ableton Live 11 and 12 testing:** needs those DAWs installed on Windows or macOS.
 - **Noise balance:** the owner listens (see PROJECT_STATUS.md, decision 4).
 - **Saturation readings and ranges:** the owner listens and confirms (see PROJECT_STATUS.md, decision 7).
+- **Tape preamp, mechanics and wear:** the owner listens and confirms (see PROJECT_STATUS.md, decision 9).
 - **Off-site copy:** the owner asked for a push on 2026-12-07, so the code is not lost again. It needs GitHub
   connected to this session (claude.ai Settings → Connectors) and an empty private repository. Then the remote is
   added as `origin` and `main` is pushed. Not done yet.

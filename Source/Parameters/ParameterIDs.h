@@ -56,4 +56,28 @@ namespace hordak::params::id
     inline constexpr const char* codecBandwidth = "codecBandwidth";
     inline constexpr const char* codecSmear     = "codecSmear";
     inline constexpr const char* codecMix       = "codecMix";
+
+    // Tape preamp (phase 3a). Module ON first, then the controls in the order of Docs/PARAMETERS.md.
+    inline constexpr const char* preampOn         = "preampOn";
+    inline constexpr const char* preampInputBoost = "preampInputBoost";
+    inline constexpr const char* preampDrive      = "preampDrive";
+    inline constexpr const char* preampTone       = "preampTone";
+    inline constexpr const char* preampSaturation = "preampSaturation";
+    inline constexpr const char* preampNoise      = "preampNoise";
+    inline constexpr const char* preampOutput     = "preampOutput";
+
+    // Tape wear (phase 3a).
+    inline constexpr const char* wearOn       = "wearOn";
+    inline constexpr const char* wearAmount   = "wearAmount";
+    inline constexpr const char* wearFreqLoss = "wearFreqLoss";
+    inline constexpr const char* wearDropouts = "wearDropouts";
+    inline constexpr const char* wearLevelVar = "wearLevelVar";
+    inline constexpr const char* wearTapeAge  = "wearTapeAge";
+
+    // Tape mechanics (phase 3a).
+    inline constexpr const char* mechanicsOn        = "mechanicsOn";
+    inline constexpr const char* mechanicsAmount    = "mechanicsAmount";
+    inline constexpr const char* mechanicsMotor     = "mechanicsMotor";
+    inline constexpr const char* mechanicsIntensity = "mechanicsIntensity";
+    inline constexpr const char* mechanicsRandom    = "mechanicsRandom";
 }

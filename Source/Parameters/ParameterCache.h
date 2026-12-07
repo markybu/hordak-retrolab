@@ -69,6 +69,30 @@ private:
     std::atomic<float>* codecBandwidth = nullptr;
     std::atomic<float>* codecSmear = nullptr;
     std::atomic<float>* codecMix = nullptr;
+
+    // Tape preamp (phase 3a).
+    std::atomic<float>* preampOn = nullptr;
+    std::atomic<float>* preampInputBoost = nullptr;
+    std::atomic<float>* preampDrive = nullptr;
+    std::atomic<float>* preampTone = nullptr;
+    std::atomic<float>* preampSaturation = nullptr;
+    std::atomic<float>* preampNoise = nullptr;
+    std::atomic<float>* preampOutput = nullptr;
+
+    // Tape wear (phase 3a).
+    std::atomic<float>* wearOn = nullptr;
+    std::atomic<float>* wearAmount = nullptr;
+    std::atomic<float>* wearFreqLoss = nullptr;
+    std::atomic<float>* wearDropouts = nullptr;
+    std::atomic<float>* wearLevelVar = nullptr;
+    std::atomic<float>* wearTapeAge = nullptr;
+
+    // Tape mechanics (phase 3a).
+    std::atomic<float>* mechanicsOn = nullptr;
+    std::atomic<float>* mechanicsAmount = nullptr;
+    std::atomic<float>* mechanicsMotor = nullptr;
+    std::atomic<float>* mechanicsIntensity = nullptr;
+    std::atomic<float>* mechanicsRandom = nullptr;
 };
 
 } // namespace hordak::params

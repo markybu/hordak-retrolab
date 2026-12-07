@@ -34,7 +34,8 @@ The IDs below are new. The earlier IDs are not in the project folder or in the t
 | 2b | 12 | Noise (registered now) |
 | 2c | 10 | Saturation (registered now) |
 | 2d | 16 | Digital degradation (11) and Codec (5) |
-| 3 | 33 | Preamp, Wow & Flutter, Wear, Mechanics, Tape Stop, Stereo, Analog Drift, Stereo Width (global) |
+| 3a | 18 | Preamp (7), Wear (6), Mechanics (5). Registered now |
+| 3b, 3c | 15 | Wow & Flutter (8), Stereo (3), Stereo Width (global, 1), Analog Drift (1), Tape Stop (2) |
 | 4 | 34 | Space, Magnetic/Loss, Tape Filter, Master, Magnitude, Dry/Wet, Bypass |
 | **Total** | **107** | |
 
@@ -144,7 +145,7 @@ Codec notes. The ranges are proposed. Module ON is off by default. The readings 
 - **Amount and Mix:** as in the digital module.
 - The codec reports no latency. At the defaults it passes the signal unchanged.
 
-## Preamp (phase 3)
+## Preamp (phase 3a)
 
 Spec: "Tape Preamp". Its controls are Drive, Boost, Tone, Saturation, Noise and Output Gain.
 
@@ -173,7 +174,7 @@ Spec: "Module 02, Tape Wow & Flutter".
 | Random | `wowFlutterRandom` | float, % | 50 % | Spec: Randomness |
 | Tempo | `wowFlutterTempo` | float, BPM | 120 BPM | Not in the spec. Shown next to Sync |
 
-## Wear (phase 3)
+## Wear (phase 3a)
 
 Spec: "Tape Wear".
 
@@ -186,7 +187,7 @@ Spec: "Tape Wear".
 | Level Var | `wearLevelVar` | float, % | 30 % | Spec: Random Level Variation |
 | Tape Age | `wearTapeAge` | float, % | 30 % | |
 
-## Mechanics (phase 3)
+## Mechanics (phase 3a)
 
 Spec: "Tape Mechanics".
 
@@ -198,7 +199,27 @@ Spec: "Tape Mechanics".
 | Intensity | `mechanicsIntensity` | float, % | 50 % | |
 | Random | `mechanicsRandom` | float, % | 50 % | Spec: Randomness |
 
-## Tape Stop (phase 3)
+## Phase 3a notes (preamp, wear, mechanics)
+
+Registered in `ParameterLayout`: 18 parameters. Module ON is off by default, as in the other modules. The spec names the controls but does not define them. The ranges are proposed: Drive 0 to 24 dB, Output ±24 dB. The readings used are:
+
+- **Preamp Drive and Boost:** the curve is a soft clipper (`tanh`) with a small fixed asymmetry, divided by √drive as in the saturation module. Boost adds 6 dB of drive.
+- **Preamp Saturation:** blends the clean input with the shaped signal. At 0 % the input passes unchanged (bit-exact at Tone 50 %, Noise 0 % and Output 0 dB). The preamp has no oversampling, so some aliasing remains at high drive. Heavy distortion belongs to the Saturation module.
+- **Preamp Tone:** as in the saturation module. Below 50 %, a lowpass. Above 50 %, adds a copy of the content above about 1 kHz, up to a full copy at 100 %. 50 % is flat.
+- **Preamp Noise:** hiss added before the curve, about −55 dBFS RMS at 100 %.
+- **Wear Amount:** scales the whole module. At 0 % the module passes the signal bit-exact.
+- **Wear Freq Loss:** a one-pole lowpass whose cutoff falls on a log scale from 20 kHz (at 0 %) to 3 kHz (at 100 %).
+- **Wear Dropouts:** up to about 1.5 dips per second at 100 %. Each dip lasts 5 to 40 ms. The level falls by 30 to 100 % at the centre of the dip, on a sine-squared curve, so the edges are smooth.
+- **Wear Level Var:** a slow level wander at 0.2 Hz, up to ±2 dB at 100 %.
+- **Wear Tape Age:** a second lowpass, from 20 kHz (at 0 %) to 8 kHz (at 100 %), and a level drop of up to 1.5 dB at 100 %.
+- **Mechanics Amount:** scales the rumble and the clicks. At 0 % the module passes the signal bit-exact.
+- **Mechanics Motor:** rumble, white noise low-passed at 80 Hz. At 100 % Amount and Motor it is about −48 dBFS RMS.
+- **Mechanics Intensity:** the click rate, up to about 3 clicks per second at 100 %. A click is a softened impulse that decays within a few milliseconds.
+- **Mechanics Random:** spreads the click levels, and sets the depth of a 0.35 Hz wobble in the rumble level.
+- The two channels have independent random sources.
+- None of the three modules reports latency. The plugin still reports 6 samples, from the saturation oversampler.
+
+## Wow & Flutter (phase 3b)
 
 Spec: "Tape Stop".
 

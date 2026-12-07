@@ -1,5 +1,44 @@
 # Development Log
 
+## 2026-12-07 — Verification: Phase 3a, GCC 13.3 and Clang 18.1, Release
+
+- GCC 13.3: 24 steps (the first build after the new files), 0 errors, 0 warnings. `HordakTests`: 109 suites, 0 failures.
+  `ctest`: 1 of 1 passed.
+- Clang 18.1: 24 steps, 0 errors, 0 warnings. `HordakTests`: 109 suites, 0 failures. `ctest`: 1 of 1 passed.
+- Standalone under Xvfb (GCC): still running at 15 s (exit code 124), no crash. The three modules are off by default,
+  so this run covers the pass-through path only.
+- Measurements, the same on both compilers (Release, 48 kHz):
+  - Preamp third harmonic of a 1 kHz sine at amplitude 0.2: 0.0033 at 0 dB drive, 0.154 at 24 dB.
+  - Preamp hiss RMS at 100 %: 0.00173 (about −55 dBFS).
+  - Motor rumble RMS at 100 % Amount and Motor: 0.0042 (about −48 dBFS).
+  - Tape Age level at 1 kHz: 0.836 (the 1.5 dB drop, and the lowpass barely touches 1 kHz).
+- Push: not done. GitHub is still not connected to this session. The checkpoint zip is the copy until it is.
+
+## 2026-12-07 — Phase 3a: tape preamp, mechanics and wear
+
+- Built `TapePreamp`, `TapeMechanics`, `TapeWear` and the `SmoothRandom` source (`Source/DSP/ModulationEngine.*`). Each is
+  a `ModuleBase`, so each has the same ON/OFF crossfade and the same bit-exact off state. None reports latency.
+- Phase 3 is split into three increments. 3a: preamp (7), mechanics (5) and wear (6), 18 parameters. 3b: wow and flutter (8),
+  stereo (3), global stereo width (1) and analog drift (1). 3c: tape stop (2). The split follows the chain of the master
+  specification: preamp and noise, then mechanics, then wow and flutter, then wear.
+- Placement: `SignalChain` runs input gain, preamp, noise (Pre), mechanics, wear, saturation, digital degradation, codec,
+  output gain, noise (Post). Wow and flutter (3b) goes between the mechanics and the wear. Tape stop (3c) goes before the saturation.
+- Preamp. The curve is `tanh(drive · (x + 0.06)) − tanh(drive · 0.06)`, so silence stays silent. It is divided by √drive, as
+  in the saturation module. Its DC is removed by a 5 Hz highpass. Boost adds 6 dB through the same decibel conversion as the
+  saturation module. The readings are the author's, as for the other modules.
+- A fault found in review before the first build: the preamp's DC blocker never received its cutoff. A one-pole highpass with
+  no cutoff passes nothing, so the shaped path would have been silent. The 5 Hz cutoff is now set in `updateDerived`.
+- Mechanics. The rumble is white noise low-passed at 80 Hz, so its RMS is about 0.042 before the gain. Clicks are impulses at up
+  to about 3 a second, softened by a 2.5 kHz lowpass and decaying within a few milliseconds. Each channel has its own random source.
+- Wear. The level wander is `1 + u + u²/2` with `u` up to ±0.23, which is ±2 dB. The second-order form is within 0.03 dB at 2 dB.
+  Dropouts are sine-squared dips of 5 to 40 ms. Frequency loss and tape age are one-pole lowpasses that run on every sample, so a
+  branch that is switched in does not click.
+- Parameters: 18 (`preampOn` to `preampOutput`, `wearOn` to `wearTapeAge`, `mechanicsOn` to `mechanicsRandom`), with the
+  screenshot defaults and proposed ranges. 58 of 107 are registered now.
+- Tests: `Tests/TapeTests.cpp` (26 test sections) and the three parameter tests in `Tests/DSPTests.cpp`. The chain test checks
+  that the idle chain returns the input delayed by its latency, bit-exact, and that the tape modules change the signal only
+  when they are on.
+
 ## 2026-12-07 — Phase 2d: digital degradation and codec
 
 - Built `DigitalDegradation` (`Source/DSP/DigitalDegradation.*`) and `Codec` (`Source/DSP/Codec.*`), both as `ModuleBase`,
