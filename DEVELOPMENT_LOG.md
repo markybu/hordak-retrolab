@@ -1,5 +1,39 @@
 # Development Log
 
+## 2026-12-08 — Phase 3c: tape stop
+
+- Built `TapeStop` (`Source/DSP/TapeStop.*`). It is not a `ModuleBase`: `ModuleBase` does not run a module while its switch
+  is off, and the restart has to keep running after the switch goes off. `SignalChain` calls it after the tape wear, in every
+  block, whether the switch is on or off.
+- Design: the input goes into a ring buffer, and the output is read from it at the tape speed. The speed is 1 at rest and
+  follows a cosine ramp to 0 over the stop. The stop's length is the chosen number of bars at the host tempo, taken when the
+  switch changes. The restart ramps back to 1 over 0.5 s (or over the stop's length, if shorter), and then the read point
+  catches up with the input in a 20 ms crossfade. The output is faded only below 10 % speed.
+- Latency: 96 samples (2 ms) at 48 kHz, at every rate. It is reported always, because the tape stop is always in the chain.
+- A review of the long-hold path, done before the first build, found a fault. While the tape is held stopped, the read point
+  falls behind the input until it reaches the limit of the ring, and then it is moved back with a crossfade. The move was made
+  at any speed. A restart that began with the lag near the limit crossed it while the tape was audible, so the output jumped
+  about one second of audio inside a 20 ms crossfade. By estimate, that happens for roughly a quarter of the possible phases
+  of a long hold. The fix: a second threshold, `quietRelocateAt`, one restart's length below the limit. The move is made there
+  only while the speed is below 10 %, where the output is silent. The limit still moves the read point at any speed, as a
+  backstop. A restart from `quietRelocateAt` adds at most half its length to the lag, so it cannot reach the limit.
+- Regression test: the last section of `Tests/TapeStopTests.cpp` runs at 8 kHz. It finds the lag of the first move, then
+  restarts from a range of lags just below it, and checks that the read point never falls while the speed is between 10 %
+  and 100 %. With the old rule, the test failed: "the read point was moved back while the restart was audible". With the fix
+  it passes. The old rule was put back only for that check, and the fix was restored afterwards.
+- Wiring: `SignalSettings::tapeStop` holds the switch and the length. `SignalChain::setSettings` sets the tempo from the host
+  (120 BPM when there is none). `ParameterCache::read` fills the switch and the length.
+- Parameters: `tapeStopOn` (off) and `tapeStopLength` (1 bar, the fourth of six choices). 73 of 107 are registered.
+- Docs: `Docs/PARAMETERS.md` (phase 3c notes), `ARCHITECTURE.md` (chain and components), `PROJECT_STATUS.md` (decision 11).
+
+## 2026-12-08 — Verification: Phase 3c, GCC 13.3 and Clang 18.1, Release
+
+- GCC 13.3: the first build took 19 steps, with 0 errors and 0 warnings. After the regression check, the rebuild with the fix
+  restored took 7 steps, with 0 errors and 0 warnings. `HordakTests`: 141 suites, 0 failures. `ctest`: 1 of 1 passed.
+- Clang 18.1: 19 steps, 0 errors, 0 warnings. `HordakTests`: 141 suites, 0 failures. `ctest`: 1 of 1 passed.
+- Standalone under Xvfb (GCC): still running when the timeout ended (exit code 124), no crash. The ALSA message about
+  `/dev/snd/seq` is expected. The tape stop is off by default, so this run covers the pass-through path only.
+
 ## 2026-12-07 — Verification: Phase 3b, GCC 13.3 and Clang 18.1, Release
 
 - GCC 13.3: the first build took 23 steps, with 0 errors and 1 warning: `-Wshadow` in `PluginProcessor.cpp` (line 46).

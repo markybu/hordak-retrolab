@@ -99,4 +99,8 @@ namespace hordak::params::id
     // Global controls (phase 3b).
     inline constexpr const char* globalStereoWidth = "globalStereoWidth";
     inline constexpr const char* analogDrift       = "analogDrift";
+
+    // Tape stop (phase 3c). Module ON first, then Length.
+    inline constexpr const char* tapeStopOn     = "tapeStopOn";
+    inline constexpr const char* tapeStopLength = "tapeStopLength";
 }

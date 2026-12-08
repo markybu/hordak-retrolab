@@ -1,11 +1,11 @@
 # HORDAK RETROLAB — Project Status
 
-Last updated: 2026-12-07.
+Last updated: 2026-12-08.
 
 ## Current phase
 
-**Phase 3b — wow and flutter, stereo, global stereo width and analog drift: built and tested on Linux x86_64 with GCC 13.3 and Clang 18.1.**
-The previous checkpoint is the commit "Phase 3a: tape preamp, mechanics and wear, 18 parameters, unit tests" (`1f9e45a`). This checkpoint is the newest commit on `main`.
+**Phase 3c — tape stop: built and tested on Linux x86_64 with GCC 13.3 and Clang 18.1.**
+The previous checkpoint is the commit "Phase 3b: wow and flutter, stereo, global stereo width, analog drift, 13 parameters, unit tests" (`0357722`). This checkpoint is the newest commit on `main`.
 
 ## What this repository is
 
@@ -54,6 +54,12 @@ reference for names and values.
 | Release build, Clang 18.1, Phase 3b | Passes: 23 steps. 0 errors, 0 warnings |
 | Unit tests, Clang 18.1, Phase 3b | `HordakTests`: 126 suites, 0 failures. `ctest`: 1 of 1 passed |
 | Standalone run, GCC, Phase 3b | Under Xvfb: still running when the timeout ended (exit 124), no crash. The ALSA message about `/dev/snd/seq` is expected (no MIDI device). The modules are off by default, so this run covers the pass-through path |
+| Release build, GCC 13.3, Phase 3c | First build: 19 steps, 0 errors, 0 warnings. After the regression check, the rebuild with the fix restored: 7 steps, 0 errors, 0 warnings |
+| Unit tests, GCC 13.3, Phase 3c | `HordakTests`: 141 suites, 0 failures. `ctest`: 1 of 1 passed |
+| Release build, Clang 18.1, Phase 3c | Passes: 19 steps. 0 errors, 0 warnings |
+| Unit tests, Clang 18.1, Phase 3c | `HordakTests`: 141 suites, 0 failures. `ctest`: 1 of 1 passed |
+| Regression check, Phase 3c | With the old relocation rule the restart test fails ("the read point was moved back while the restart was audible"). With the fix it passes |
+| Standalone run, GCC, Phase 3c | Under Xvfb: still running at 15 s (exit 124), no crash. The ALSA message about `/dev/snd/seq` is expected. The tape stop is off by default, so this run covers the pass-through path |
 | Backups | `Scripts/backup.sh`: zip includes `.git`, `unzip -t` passes, SHA-256 written |
 
 ## Not yet verified
@@ -68,16 +74,17 @@ reference for names and values.
   (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Phase 3a notes).
 - **Wow and flutter, stereo and analog drift sound:** nobody has listened to them. Their readings, ranges and defaults are the
   author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Phase 3b notes).
+- **Tape stop sound:** nobody has listened to it. Its readings are the author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Phase 3c notes).
 - **Windows 10/11 build:** not built. This environment is Linux only.
 - **macOS Intel and Apple Silicon builds:** not built.
 - **Steinberg VST3 validator and pluginval:** not run. `pluginval` is not installed here. Planned for Phase 6.
 - **Ableton Live 11 and 12 loading:** not tested. Requires those DAWs.
 - **Audio processing:** input gain, output gain, the noise generator, the tape preamp, mechanics and wear, wow and flutter,
-  the stereo module and the global stereo width, analog drift, saturation, digital degradation and the codec. Tape stop,
-  space, magnetic loss and the filter are not implemented yet.
-- **Parameters:** 71 of 107 registered (`inputGain`, `outputGain`, the 12 noise parameters, the 10 saturation parameters,
+  the stereo module and the global stereo width, analog drift, saturation, digital degradation, the codec and the tape stop. Space,
+  magnetic loss and the filter are not implemented yet.
+- **Parameters:** 73 of 107 registered (`inputGain`, `outputGain`, the 12 noise parameters, the 10 saturation parameters,
   the 16 digital and codec parameters, the 18 tape preamp, wear and mechanics parameters, and the 13 wow and flutter, stereo
-  and global parameters). The other 36 are listed in [Docs/PARAMETERS.md](Docs/PARAMETERS.md) with proposed IDs and ranges.
+  and global parameters, and the 2 tape stop parameters). The other 34 are listed in [Docs/PARAMETERS.md](Docs/PARAMETERS.md) with proposed IDs and ranges.
   The earlier IDs are not available.
 
 ## Owner decisions still open
@@ -112,6 +119,12 @@ reference for names and values.
      the same on both sides. Confirm the amounts.
    - The spec's wow and flutter controls also include Modulation Shape, Stereo Phase and Flux. They are not built. Decide
      whether they are wanted.
+11. **Phase 3c tape stop readings and choices:** confirm after listening.
+   - The Length choices (8, 4, 2, 1, 1/2 and 1/4 bars) are the spec's. The default, 1 bar, is a proposal.
+   - The restart (0.5 s, or the stop's length when shorter), the 10 % point where the output fades, and the 20 ms
+     crossfades are the author's readings.
+   - The tempo limits (60 to 300 BPM) and the fallback (120 BPM with no host tempo) are proposals.
+   - The switch's default, off, is a proposal: the screenshot shows its state as not clear.
 
 ## Build on Linux (Ubuntu 24.04, x86_64)
 

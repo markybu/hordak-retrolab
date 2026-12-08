@@ -13,6 +13,7 @@ void SignalChain::prepare (double sampleRate, int maxBlockSize, int numChannels)
     wowFlutter.prepare (sampleRate, maxBlockSize, numChannels);
     stereo.prepare (sampleRate, maxBlockSize, numChannels);
     wear.prepare (sampleRate, maxBlockSize, numChannels);
+    tapeStop.prepare (sampleRate, maxBlockSize, numChannels);
     saturation.prepare (sampleRate, maxBlockSize, numChannels);
     digital.prepare (sampleRate, maxBlockSize, numChannels);
     codec.prepare (sampleRate, maxBlockSize, numChannels);
@@ -30,6 +31,7 @@ void SignalChain::reset()
     wowFlutter.reset();
     stereo.reset();
     wear.reset();
+    tapeStop.reset();
     saturation.reset();
     digital.reset();
     codec.reset();
@@ -57,6 +59,11 @@ void SignalChain::setSettings (const SignalSettings& newSettings) noexcept
     stereo.setSettings (newSettings.stereo);
 
     wear.setSettings (newSettings.wear);
+
+    // The tape stop takes the host tempo when there is one, and 120 BPM when there is none.
+    auto tapeSettings = newSettings.tapeStop;
+    tapeSettings.tempoBpm = newSettings.hostTempoBpm > 0.0 ? newSettings.hostTempoBpm : 120.0;
+    tapeStop.setSettings (tapeSettings);
     saturation.setSettings (newSettings.saturation);
     digital.setSettings (newSettings.digital);
     codec.setSettings (newSettings.codec);
@@ -78,6 +85,7 @@ void SignalChain::process (juce::AudioBuffer<float>& buffer) noexcept
     wowFlutter.process (buffer);
     stereo.process (buffer);
     wear.process (buffer);
+    tapeStop.process (buffer);
     saturation.process (buffer);
     digital.process (buffer);
     codec.process (buffer);
@@ -95,7 +103,7 @@ int SignalChain::getLatencySamples() const noexcept
 {
     return preamp.getLatencySamples() + noise.getLatencySamples() + mechanics.getLatencySamples()
          + wowFlutter.getLatencySamples() + stereo.getLatencySamples() + wear.getLatencySamples()
-         + saturation.getLatencySamples() + digital.getLatencySamples() + codec.getLatencySamples();
+         + tapeStop.getLatencySamples() + saturation.getLatencySamples() + digital.getLatencySamples() + codec.getLatencySamples();
 }
 
 } // namespace hordak::dsp

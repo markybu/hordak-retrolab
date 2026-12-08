@@ -5,6 +5,7 @@
 #include "../DSP/Saturation.h"
 #include "../DSP/DigitalDegradation.h"
 #include "../DSP/Codec.h"
+#include "../DSP/TapeStop.h"
 
 namespace hordak::params
 {
@@ -132,6 +133,9 @@ void ParameterCache::bind (juce::AudioProcessorValueTreeState& apvts)
     globalStereoWidth = findRaw (apvts, id::globalStereoWidth);
     analogDrift = findRaw (apvts, id::analogDrift);
 
+    tapeStopOn = findRaw (apvts, id::tapeStopOn);
+    tapeStopLength = findRaw (apvts, id::tapeStopLength);
+
     bound = true;
 }
 
@@ -230,6 +234,10 @@ void ParameterCache::read (dsp::SignalSettings& settings) const noexcept
 
     settings.globalStereoWidth = readWidth (globalStereoWidth);
     settings.analogDrift = readPercent (analogDrift);
+
+    auto& tape = settings.tapeStop;
+    tape.engaged = readToggle (tapeStopOn);
+    tape.lengthIndex = readChoice (tapeStopLength, dsp::tapeStopLengthCount);
 }
 
 } // namespace hordak::params

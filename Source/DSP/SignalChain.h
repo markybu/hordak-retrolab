@@ -7,6 +7,7 @@
 #include "WowFlutter.h"
 #include "StereoWidth.h"
 #include "TapeWear.h"
+#include "TapeStop.h"
 #include "Saturation.h"
 #include "DigitalDegradation.h"
 #include "Codec.h"
@@ -28,6 +29,7 @@ struct SignalSettings
     WowFlutterSettings wowFlutter;
     StereoSettings stereo;
     WearSettings wear;
+    TapeStopSettings tapeStop;
     SaturationSettings saturation;
     DigitalSettings digital;
     CodecSettings codec;
@@ -38,7 +40,7 @@ struct SignalSettings
 
 //==============================================================================
 // The signal chain, in the order of the master specification as far as it is built: input gain, tape preamp,
-// noise (routing Pre), tape mechanics, wow and flutter, stereo, tape wear, saturation, digital degradation and codec,
+// noise (routing Pre), tape mechanics, wow and flutter, stereo, tape wear, tape stop, saturation, digital degradation and codec,
 // output gain, then the noise again (routing Post). Only one of the two noise positions is active at a time.
 // Analog drift and the global stereo width come last. The other modules join in the order of the master specification.
 class SignalChain
@@ -66,6 +68,7 @@ private:
     WowFlutter wowFlutter;
     StereoWidth stereo;
     TapeWear wear;
+    TapeStop tapeStop;
     Saturation saturation;
     DigitalDegradation digital;
     Codec codec;

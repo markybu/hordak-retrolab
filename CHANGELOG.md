@@ -1,5 +1,34 @@
 # Changelog
 
+## [Unreleased] — Phase 3c, 2026-12-08
+
+### Added
+- `hordak::dsp::TapeStop` (`Source/DSP/TapeStop.*`): the tape stop. The input is written into a ring buffer all the time,
+  and the output is read from it at the tape speed. Turning the module on slows the tape to a halt over the Length, on a
+  cosine curve, so the pitch falls with it. Turning it off restarts the tape over 0.5 s (or over the length of the stop,
+  when that is shorter), and the read point then catches up with the input in a 20 ms crossfade.
+- Length: 8, 4, 2, 1, 1/2 and 1/4 bars of the host tempo. The tempo is taken when the switch changes, and it is limited to
+  60 to 300 BPM. Without a host tempo, 120 BPM is used.
+- Long holds: while the tape is held stopped, the read point falls further behind the input. At the limit of the ring it is
+  moved back with a crossfade. The move is made while the output is silent, so it is inaudible.
+- Two parameters: Tape Stop On and Tape Stop Length. The switch is off by default, and the length is 1 bar (both proposed).
+- Unit tests in `Tests/TapeStopTests.cpp` (15 test sections): latency at 44.1, 48 and 96 kHz, bit-exact delay when off, the
+  cosine curve, the length and tempo choices, the tempo taken at the start, the pitch following the speed (sign changes) and
+  the level, silence when stopped, the restart timing, the exact return to the input after a restart, mono, reset, a 40 s
+  hold, and a regression test: a restart after a long hold must not move the read point while the tape is audible.
+
+### Changed
+- The plugin reports 342 samples of latency at 48 kHz: 240 from wow and flutter, 96 from the tape stop and 6 from saturation.
+  The tape stop always runs, so its 96 samples count whether the switch is on or off.
+- Chain order: the tape stop goes after the tape wear and before the saturation.
+- `HordakTests`: 141 suites, all passing on GCC 13.3 and Clang 18.1.
+
+### Known limitations
+- Nothing has been listened to. The stop's readings (the 0.5 s restart, the 10 % point where the output fades, the 20 ms
+  crossfades and the default length) are the author's (see Docs/PARAMETERS.md, Phase 3c notes).
+- The tape stop is not a ModuleBase. Its switch does not bypass it: switching off starts the restart.
+- The Standalone app gives no host tempo, so the stop always uses 120 BPM there.
+
 ## [Unreleased] — Phase 3b, 2026-12-07
 
 ### Added
@@ -31,8 +60,6 @@
   Docs/PARAMETERS.md, Phase 3b notes).
 - The Length choices and the Rate, Tempo and Width ranges are proposals.
 - The Standalone app gives no host tempo, so Sync uses the Tempo parameter there.
-- Tape stop (3c) is not built yet.
-
 ## [Unreleased] — Phase 3a, 2026-12-07
 
 ### Added

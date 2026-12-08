@@ -11,17 +11,17 @@ Global sections wrap the chain: MAGNITUDE, DRY/WET, input and output gain, stere
 
 Modules are independent processors behind one interface. The chain order is stored as data, so reordering later does not require rewriting the DSP engine.
 
-This section is the target design. In code today (Phase 3b), these run in one fixed order:
+This section is the target design. In code today (Phase 3c), these run in one fixed order:
 
 ```
-INPUT GAIN → PREAMP → NOISE (Pre) → MECHANICS → WOW/FLUTTER → STEREO → WEAR → SATURATION → DIGITAL → CODEC
+INPUT GAIN → PREAMP → NOISE (Pre) → MECHANICS → WOW/FLUTTER → STEREO → WEAR → TAPE STOP → SATURATION → DIGITAL → CODEC
            → OUTPUT GAIN → NOISE (Post) → ANALOG DRIFT → GLOBAL STEREO WIDTH
 ```
 
 The noise sits before the mechanics and the output gain (routing Pre), or after the output gain (routing Post).
-Tape stop (phase 3c) goes before the saturation. The other modules join in the order of the target design.
+The tape stop (phase 3c) sits after the tape wear and before the saturation. The other modules join in the order of the target design.
 
-## Current state (Phase 3b)
+## Current state (Phase 3c)
 
 ```
 Hordak-RetroLab/
@@ -40,6 +40,7 @@ Hordak-RetroLab/
 │   │   ├── WowFlutter.h/.cpp       wow and flutter: a swinging delay line, synced to the tempo (a ModuleBase)
 │   │   ├── StereoWidth.h/.cpp      mid/side width (a ModuleBase), and StereoImage, the same without an ON switch
 │   │   ├── TapeWear.h/.cpp         level wander, dropouts, frequency loss, tape age (a ModuleBase)
+│   │   ├── TapeStop.h/.cpp         the tape stop: a ring buffer read at the tape speed (not a ModuleBase)
 │   │   ├── Saturation.h/.cpp       saturation: eight curves at 4× oversampling (a ModuleBase)
 │   │   ├── DigitalDegradation.h/.cpp  sample-rate reduction, bit depth, jitter, hiss (a ModuleBase)
 │   │   ├── Codec.h/.cpp            bandwidth lowpass and allpass smear (a ModuleBase)
@@ -87,7 +88,7 @@ Namespaces: the code is in `hordak::dsp` and `hordak::params`. The generated `Ju
 - Phase 3b: `createLayout()` registers `inputGain`, `outputGain`, the twelve noise parameters, the ten
   saturation parameters, the eleven digital degradation parameters, the five codec parameters, the eighteen
   tape preamp, wear and mechanics parameters, and the thirteen wow and flutter, stereo and global parameters
-  (71 of 107, see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)). The tape stop parameters are registered in phase 3c.
+  (73 of 107, see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)). Phase 3c adds the two tape stop parameters.
 - The earlier parameter IDs are not available, so the IDs are new. Sessions saved with the earlier
   version need a mapping from the earlier IDs before they restore (see [NEXT_STEPS.md](NEXT_STEPS.md)).
 - State is saved as XML from `apvts.copyState()` (`copyXmlToBinary`) and restored with
@@ -109,11 +110,13 @@ Namespaces: the code is in `hordak::dsp` and `hordak::params`. The generated `Ju
 | Wow/flutter | `Source/DSP/WowFlutter.*` | 3b (done) |
 | Stereo width (module and global) | `Source/DSP/StereoWidth.*` | 3b (done) |
 | Analog drift | `Source/DSP/AnalogDrift.*` | 3b (done) |
-| Tape stop (buffered) | `Source/DSP/TapeStop.*` | 3c |
+| Tape stop (buffered) | `Source/DSP/TapeStop.*` | 3c (done) |
 | Space / reverb | `Source/DSP/SpaceEngine.*` | 4 |
 | Magnetic / loss | `Source/DSP/MagneticLoss.*` | 4 |
 | Tape filter | `Source/DSP/FilterEngine.*` | 4 |
 | UI | `Source/UI/*` | 5 |
+
+The tape stop is not a `ModuleBase`. Its switch restarts the tape instead of bypassing it, so the module runs whether the switch is on or off.
 | Presets | `Source/Presets/*` | not yet scheduled |
 
 The file layout follows the master specification. It is adjusted when a reason is recorded in

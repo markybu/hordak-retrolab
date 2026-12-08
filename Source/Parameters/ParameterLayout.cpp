@@ -6,6 +6,7 @@
 #include "../DSP/DigitalDegradation.h"
 #include "../DSP/Codec.h"
 #include "../DSP/WowFlutter.h"
+#include "../DSP/TapeStop.h"
 
 #include <cstddef>
 #include <iterator>
@@ -46,6 +47,12 @@ namespace
 
     static_assert (std::size (wowFlutterLengthNames) == static_cast<std::size_t> (dsp::wowFlutterLengthCount),
                    "the choice list must match dsp::wowFlutterLengthCount");
+
+    // Tape stop length, in bars of the host tempo. The default, 1 bar, is the proposal in Docs/PARAMETERS.md.
+    constexpr const char* const tapeStopLengthNames[] { "8 bars", "4 bars", "2 bars", "1 bar", "1/2 bar", "1/4 bar" };
+
+    static_assert (std::size (tapeStopLengthNames) == static_cast<std::size_t> (dsp::tapeStopLengthCount),
+                   "the choice list must match dsp::tapeStopLengthCount");
 
     juce::ParameterID makeID (const char* identifier)
     {
@@ -242,6 +249,10 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     // Global controls (phase 3b).
     layout.add (makeWidthParameter (id::globalStereoWidth, "Global Stereo Width", 100.0f));
     layout.add (makePercentParameter (id::analogDrift, "Analog Drift", 0.0f));
+
+    // Tape stop (phase 3c).
+    layout.add (makeToggleParameter (id::tapeStopOn, "Tape Stop On", false));
+    layout.add (makeChoiceParameter (id::tapeStopLength, "Tape Stop Length", toStringArray (tapeStopLengthNames), 3));
 
     return layout;
 }

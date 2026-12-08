@@ -36,7 +36,7 @@ The IDs below are new. The earlier IDs are not in the project folder or in the t
 | 2d | 16 | Digital degradation (11) and Codec (5) |
 | 3a | 18 | Preamp (7), Wear (6), Mechanics (5) |
 | 3b | 13 | Wow & Flutter (8), Stereo (3), Stereo Width (global, 1), Analog Drift (1). Registered now |
-| 3c | 2 | Tape Stop (2) |
+| 3c | 2 | Tape Stop (2). Registered now |
 | 4 | 34 | Space, Magnetic/Loss, Tape Filter, Master, Magnitude, Dry/Wet, Bypass |
 | **Total** | **107** | |
 
@@ -226,7 +226,7 @@ Spec: "Tape Stop".
 
 | Control (as shown) | ID | Type | Shown | Notes |
 |---|---|---|---|---|
-| Module ON | `tapeStopOn` | bool | not clear | |
+| Module ON | `tapeStopOn` | bool | not clear | Off by default (proposed). Switching it off starts the restart; the module always runs |
 | Length | `tapeStopLength` | choice | 1 bar | 6 options in the spec, see [Choice options](#choice-options) |
 
 ## Stereo (phase 3b)
@@ -252,6 +252,23 @@ Registered in `ParameterLayout`: 13 parameters. Module ON is off by default. The
 - **Global Stereo Width:** the same width, with no ON switch, at the end of the chain. At 100 % it is bit-exact.
 - **Analog Drift:** at full amount, the level wanders by up to ±1.5 dB (0.2 Hz), and up to half of the signal moves to a 6 kHz lowpass as the tone wanders (0.15 Hz). Both channels get the same change. At 0 % it is bit-exact and has no ON switch.
 - The plugin reports 246 samples at 48 kHz: 240 from wow and flutter and 6 from saturation.
+
+## Phase 3c notes (tape stop)
+
+- **Tape Stop On:** switching it on starts the stop, and switching it off starts the restart. The module is not bypassed,
+  so the restart can finish after the switch goes off. It reports 2 ms of latency whether the switch is on or off.
+- **Tape Stop Length:** the stop lasts that many bars of the host tempo, from 8 bars (16 s at 120 BPM) to 1/4 bar
+  (0.5 s at 120 BPM). The choices are the spec's. The default, 1 bar, is proposed.
+- The tempo is the host tempo at the moment the switch changes, limited to 60 to 300 BPM. Without a host tempo, 120 BPM is
+  used. The Standalone app gives no host tempo, so it always uses 120 BPM.
+- The speed follows a cosine curve over the stop, so the pitch falls smoothly. The output is faded only below 10 % speed,
+  where the tape has effectively stopped. Above that, the change is in speed and pitch only.
+- The restart takes 0.5 s, or the length of the stop when that is shorter. The read point then catches up with the input in a
+  20 ms crossfade. The 0.5 s, the 10 % and the 20 ms are the author's readings, not from the spec.
+- Long holds: the read point falls behind the input while the tape is stopped. When it is about 16.5 s behind (the ring holds
+  17.5 s), it is moved back with a crossfade, while the output is silent. Only at the ring's limit, about 17 s, is it moved at
+  any speed. A restart from the 16.5 s point stays below that limit.
+- Not listened to. The readings above are the author's.
 
 ## Space (phase 4)
 

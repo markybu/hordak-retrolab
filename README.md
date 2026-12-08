@@ -2,7 +2,7 @@
 
 Lo-fi and tape-coloration multi-effect VST3 plugin, built with JUCE 9.0.5 and CMake.
 
-**Status: Phase 3b (wow and flutter, stereo, global stereo width, analog drift).** The plugin builds as a VST3 and as a Standalone app. Input gain, the tape preamp, mechanics and wear, the noise generator, the saturation module, the digital degradation module, the codec, wow and flutter, the stereo module, analog drift and output gain run through the signal chain, with the global stereo width at its end. Tape stop, space, magnetic loss and the filter are not implemented yet. See [PROJECT_STATUS.md](PROJECT_STATUS.md). The parameter reference, rebuilt from the earlier plugin's screenshots, is in [Docs/PARAMETERS.md](Docs/PARAMETERS.md).
+**Status: Phase 3c (tape stop).** The plugin builds as a VST3 and as a Standalone app. Input gain, the tape preamp, mechanics and wear, the noise generator, the saturation module, the digital degradation module, the codec, wow and flutter, the stereo module, analog drift, the tape stop and output gain run through the signal chain, with the global stereo width at its end. Space, magnetic loss and the filter are not implemented yet. See [PROJECT_STATUS.md](PROJECT_STATUS.md). The parameter reference, rebuilt from the earlier plugin's screenshots, is in [Docs/PARAMETERS.md](Docs/PARAMETERS.md).
 
 This tree was rebuilt from the master specification and the screenshots after the earlier repository was lost (see [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)). It does not reproduce that earlier code, so its sound and parameters will differ from the earlier plugin. The MODULES and TAPE screenshots are the reference for names and values.
 
@@ -61,7 +61,7 @@ Outputs (GCC build):
 
 ## Tests
 
-The unit tests are a console app, `HordakTests`. It covers the DSP infrastructure, the noise engine, the saturation module, the digital degradation module, the codec, the tape preamp, mechanics and wear, wow and flutter, the stereo module, the global stereo width, analog drift, and the parameter wiring. It builds with the plugin and runs without a window:
+The unit tests are a console app, `HordakTests`. It covers the DSP infrastructure, the noise engine, the saturation module, the digital degradation module, the codec, the tape preamp, mechanics and wear, wow and flutter, the stereo module, the global stereo width, analog drift, the tape stop, and the parameter wiring. It builds with the plugin and runs without a window:
 
 ```bash
 build/gcc/HordakTests_artefacts/Release/HordakTests

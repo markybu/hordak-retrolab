@@ -110,6 +110,10 @@ private:
     std::atomic<float>* stereoCorrelation = nullptr;
     std::atomic<float>* globalStereoWidth = nullptr;
     std::atomic<float>* analogDrift = nullptr;
+
+    // Tape stop (phase 3c).
+    std::atomic<float>* tapeStopOn = nullptr;
+    std::atomic<float>* tapeStopLength = nullptr;
 };
 
 } // namespace hordak::params

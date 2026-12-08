@@ -32,6 +32,7 @@ set(HORDAK_DSP_SOURCES
     Source/DSP/TapeMechanics.cpp
     Source/DSP/TapeWear.cpp
     Source/DSP/WowFlutter.cpp
+    Source/DSP/TapeStop.cpp
     Source/DSP/StereoWidth.cpp
     Source/DSP/AnalogDrift.cpp
     Source/DSP/Saturation.cpp
@@ -112,6 +113,7 @@ target_sources(HordakTests
         Tests/DigitalTests.cpp
         Tests/TapeTests.cpp
         Tests/PlaybackTests.cpp
+        Tests/TapeStopTests.cpp
         ${HORDAK_DSP_SOURCES}
         ${HORDAK_PARAMETER_SOURCES})
 

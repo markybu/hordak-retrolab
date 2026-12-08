@@ -624,7 +624,7 @@ public:
             expectWithinAbsoluteError (buffer.getSample (1, 511), 0.5f, 1.0e-4f);
         }
 
-        beginTest ("the chain reports the latency of its saturation stage and its wow and flutter delay");
+        beginTest ("the chain reports the latency of its saturation stage, its wow and flutter delay and its tape stop");
         {
             dsp::Saturation saturation;
             saturation.prepare (testSampleRate, 512, 2);
@@ -637,7 +637,12 @@ public:
             wowFlutter.prepare (testSampleRate, 512, 2);
 
             expect (wowFlutter.getLatencySamples() > 0, "the wow and flutter delay should add some latency");
-            expectEquals (chain.getLatencySamples(), saturation.getLatencySamples() + wowFlutter.getLatencySamples());
+            dsp::TapeStop tapeStop;
+            tapeStop.prepare (testSampleRate, 512, 2);
+
+            expect (tapeStop.getLatencySamples() > 0, "the tape stop should add some latency");
+            expectEquals (chain.getLatencySamples(),
+                          saturation.getLatencySamples() + wowFlutter.getLatencySamples() + tapeStop.getLatencySamples());
         }
 
         beginTest ("saturation inside the chain changes the signal only when it is on");

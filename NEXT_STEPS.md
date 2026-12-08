@@ -1,8 +1,8 @@
 # Next Steps
 
-Resume from the last verified checkpoint: **Phase 3b** (wow and flutter, stereo, global stereo width and analog drift), committed as
-"Phase 3b: wow and flutter, stereo, global stereo width, analog drift, 13 parameters, unit tests". The previous checkpoint is
-Phase 3a (`1f9e45a`).
+Resume from the last verified checkpoint: **Phase 3c** (tape stop), committed as
+"Phase 3c: tape stop, 2 parameters, unit tests". The previous checkpoint is
+Phase 3b (`0357722`).
 
 ## Parameter list
 
@@ -55,9 +55,11 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
   The stereo correlation sets how much the two sides' wow and flutter move together. Open: the spec's Wow Rate is not built as
   a control (the wow runs at 0.8 Hz without Sync), the Length options and the Tempo fallback are proposals, and the owner
   listens and confirms the readings (PROJECT_STATUS.md, decision 10).
-- **3c (next): tape stop (2).** Buffered and crossfaded. It starts with its ON switch, and its length comes from the host
-  tempo (120 BPM when the host gives none). The speed follows a cosine curve, and the output fades only below about
-  10 % speed. It must report latency through `setLatencySamples` and must not fade the volume to fake the effect.
+- **3c (done): tape stop (2).** A ring buffer read at the tape speed. The switch starts a cosine stop over the length (8 to 1/4
+  bars of the host tempo, 120 BPM when the host gives none). Switching it off restarts the tape over 0.5 s, with a 20 ms
+  catch-up. The output is faded only below 10 % speed, where the tape has effectively stopped; above that the effect is speed
+  and pitch alone. The latency is 96 samples (2 ms). The readings are open: the owner listens and confirms them
+  (PROJECT_STATUS.md, decision 11).
 
 ## Phase 4 — Space, magnetic loss, filter, master (34 parameters)
 
