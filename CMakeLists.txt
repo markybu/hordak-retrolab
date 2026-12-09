@@ -38,6 +38,8 @@ set(HORDAK_DSP_SOURCES
     Source/DSP/Saturation.cpp
     Source/DSP/DigitalDegradation.cpp
     Source/DSP/Codec.cpp
+    Source/DSP/MagneticLoss.cpp
+    Source/DSP/TapeFilter.cpp
     Source/DSP/SignalChain.cpp)
 
 set(HORDAK_PARAMETER_SOURCES
@@ -114,6 +116,8 @@ target_sources(HordakTests
         Tests/TapeTests.cpp
         Tests/PlaybackTests.cpp
         Tests/TapeStopTests.cpp
+        Tests/MagneticLossTests.cpp
+        Tests/TapeFilterTests.cpp
         ${HORDAK_DSP_SOURCES}
         ${HORDAK_PARAMETER_SOURCES})
 

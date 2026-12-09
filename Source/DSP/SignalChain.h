@@ -11,6 +11,8 @@
 #include "Saturation.h"
 #include "DigitalDegradation.h"
 #include "Codec.h"
+#include "MagneticLoss.h"
+#include "TapeFilter.h"
 #include "AnalogDrift.h"
 
 namespace hordak::dsp
@@ -33,6 +35,8 @@ struct SignalSettings
     SaturationSettings saturation;
     DigitalSettings digital;
     CodecSettings codec;
+    MagneticLossSettings magneticLoss;
+    TapeFilterSettings tapeFilter;
     float globalStereoWidth = 1.0f;     // a factor, 0 to 2
     float analogDrift = 0.0f;           // a fraction, 0 to 1
     double hostTempoBpm = 0.0;          // the host tempo, or 0 when the host gives none
@@ -40,9 +44,10 @@ struct SignalSettings
 
 //==============================================================================
 // The signal chain, in the order of the master specification as far as it is built: input gain, tape preamp,
-// noise (routing Pre), tape mechanics, wow and flutter, stereo, tape wear, tape stop, saturation, digital degradation and codec,
-// output gain, then the noise again (routing Post). Only one of the two noise positions is active at a time.
-// Analog drift and the global stereo width come last. The other modules join in the order of the master specification.
+// noise (routing Pre), tape mechanics, wow and flutter, stereo, tape wear, tape stop, saturation, digital degradation,
+// codec, magnetic loss and tape filter, output gain, then the noise again (routing Post). Only one of the two noise
+// positions is active at a time. Analog drift and the global stereo width come last. Space joins between the magnetic
+// loss and the tape filter (phase 4b).
 class SignalChain
 {
 public:
@@ -72,6 +77,8 @@ private:
     Saturation saturation;
     DigitalDegradation digital;
     Codec codec;
+    MagneticLoss magneticLoss;
+    TapeFilter tapeFilter;
     StereoImage globalStereo;
     AnalogDrift analogDrift;
     bool noiseAfterOutput = false;

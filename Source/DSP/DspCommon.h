@@ -135,6 +135,51 @@ public:
                          -2.0 * cosW / a0, (1.0 - alpha) / a0);
     }
 
+    // Peaking band: a bell of gainDb around centreHz, as in the RBJ cookbook. Zero gain is a flat response.
+    void setPeak (double sampleRate, double centreHz, double q, double gainDb) noexcept
+    {
+        const auto w0 = juce::MathConstants<double>::twoPi * clampCutoff (sampleRate, centreHz) / sampleRate;
+        const auto cosW = std::cos (w0);
+        const auto alpha = std::sin (w0) / (2.0 * q);
+        const auto a = std::pow (10.0, gainDb / 40.0);
+        const auto a0 = 1.0 + alpha / a;
+
+        setCoefficients ((1.0 + alpha * a) / a0, -2.0 * cosW / a0, (1.0 - alpha * a) / a0,
+                         -2.0 * cosW / a0, (1.0 - alpha / a) / a0);
+    }
+
+    // Shelves with a slope of 1, as in the RBJ cookbook. A low shelf has gainDb at DC and half of it at cornerHz.
+    // The high shelf is its mirror image, so a low and a high shelf at the same corner make a tilt that is flat there.
+    void setLowShelf (double sampleRate, double cornerHz, double gainDb) noexcept
+    {
+        const auto w0 = juce::MathConstants<double>::twoPi * clampCutoff (sampleRate, cornerHz) / sampleRate;
+        const auto cosW = std::cos (w0);
+        const auto a = std::pow (10.0, gainDb / 40.0);
+        const auto twoSqrtAAlpha = std::sqrt (2.0 * a) * std::sin (w0);     // 2 sqrt(A) alpha, with alpha = sin(w0) / sqrt(2)
+        const auto a0 = (a + 1.0) + (a - 1.0) * cosW + twoSqrtAAlpha;
+
+        setCoefficients (a * ((a + 1.0) - (a - 1.0) * cosW + twoSqrtAAlpha) / a0,
+                         2.0 * a * ((a - 1.0) - (a + 1.0) * cosW) / a0,
+                         a * ((a + 1.0) - (a - 1.0) * cosW - twoSqrtAAlpha) / a0,
+                         -2.0 * ((a - 1.0) + (a + 1.0) * cosW) / a0,
+                         ((a + 1.0) + (a - 1.0) * cosW - twoSqrtAAlpha) / a0);
+    }
+
+    void setHighShelf (double sampleRate, double cornerHz, double gainDb) noexcept
+    {
+        const auto w0 = juce::MathConstants<double>::twoPi * clampCutoff (sampleRate, cornerHz) / sampleRate;
+        const auto cosW = std::cos (w0);
+        const auto a = std::pow (10.0, gainDb / 40.0);
+        const auto twoSqrtAAlpha = std::sqrt (2.0 * a) * std::sin (w0);
+        const auto a0 = (a + 1.0) - (a - 1.0) * cosW + twoSqrtAAlpha;
+
+        setCoefficients (a * ((a + 1.0) + (a - 1.0) * cosW + twoSqrtAAlpha) / a0,
+                         -2.0 * a * ((a - 1.0) + (a + 1.0) * cosW) / a0,
+                         a * ((a + 1.0) + (a - 1.0) * cosW - twoSqrtAAlpha) / a0,
+                         2.0 * ((a - 1.0) - (a + 1.0) * cosW) / a0,
+                         ((a + 1.0) - (a - 1.0) * cosW - twoSqrtAAlpha) / a0);
+    }
+
     float process (float x) noexcept
     {
         const auto y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;

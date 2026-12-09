@@ -37,7 +37,9 @@ The IDs below are new. The earlier IDs are not in the project folder or in the t
 | 3a | 18 | Preamp (7), Wear (6), Mechanics (5) |
 | 3b | 13 | Wow & Flutter (8), Stereo (3), Stereo Width (global, 1), Analog Drift (1). Registered now |
 | 3c | 2 | Tape Stop (2). Registered now |
-| 4 | 34 | Space, Magnetic/Loss, Tape Filter, Master, Magnitude, Dry/Wet, Bypass |
+| 4a | 14 | Magnetic/Loss (9), Tape Filter (5). Registered now |
+| 4b | 12 | Space (12) |
+| 4c | 8 | Master (5), Magnitude, Dry/Wet, Bypass (3) |
 | **Total** | **107** | |
 
 ## Global
@@ -270,7 +272,33 @@ Registered in `ParameterLayout`: 13 parameters. Module ON is off by default. The
   any speed. A restart from the 16.5 s point stays below that limit.
 - Not listened to. The readings above are the author's.
 
-## Space (phase 4)
+## Phase 4a notes (magnetic loss, tape filter)
+
+The spec gives the names, the shown values and the proposed ranges, not the behaviour. The behaviour below is the author's
+reading, to be confirmed by listening.
+
+- **Dropout and Intensity:** Dropout is how often a dropout happens: up to three a second at 100 %. Intensity is how deep it
+  is: at 100 % the centre of a dropout falls to silence. The global Magnitude (phase 4c) is the overall scale, so Intensity
+  is not one. In the tape mechanics, Intensity is an event rate; here the rate is Dropout.
+- **Randomness:** spreads the dropouts. At 0 % each lasts 10 ms and has the depth of Intensity. At 100 % the length runs from
+  1 to 19 ms, and the depth from half of Intensity up to Intensity.
+- **Wear:** a dip of up to 4 dB around 2.5 kHz (a bell with Q 0.8), where a worn head loses the middle band.
+- **Loss:** a fixed level loss, up to 6 dB at 100 %.
+- **Degrade:** print-through. A copy of the input, 0.6 s later, dulled by a one-pole lowpass at 3 kHz, is added at up to
+  -34 dB. The module adds no latency, and its delay line is cleared when the module switches on.
+- **HF Loss:** a 12 dB per octave lowpass. At 0 % it is off. At 100 % its cutoff is 3 kHz; in between, the cutoff moves on a
+  log scale from 20 kHz.
+- **Volume:** the level wanders at about 3 Hz, up to ±1.5 dB at 100 %.
+- **Low Pass and High Pass:** each is 12 dB per octave. Each is off at its limit (20 kHz and 20 Hz), so the defaults are
+  transparent.
+- **Resonance:** the Q of both filters, from 0.71 (flat) at 0 % to 4 at 100 % (a peak of about 12 dB at the cutoff).
+- **Tilt:** a low shelf and a high shelf around 1 kHz, each with a slope of 1, up to ±6 dB at the ends. Positive is brighter.
+  The response is flat at 1 kHz. The tilt runs before the cutoffs, so the cutoffs keep their exact values.
+- **Switches:** both are off by default (proposed). Switching on starts the module from clean memory.
+- **Ranges:** the cutoffs run from 20 Hz to 20 kHz, and the Tilt from -100 to +100 (both proposed).
+- Not listened to. The readings above are the author's.
+
+## Space (phase 4b)
 
 Spec: "Module 05, Space / Reverb".
 
@@ -289,7 +317,7 @@ Spec: "Module 05, Space / Reverb".
 | Dry | `spaceDry` | float, % | 100 % | |
 | Ducking | `spaceDucking` | float, % | 0 % | |
 
-## Magnetic / Loss (phase 4)
+## Magnetic / Loss (phase 4a)
 
 Spec: "Module 06, Magnetic / Loss".
 
@@ -305,7 +333,7 @@ Spec: "Module 06, Magnetic / Loss".
 | HF Loss | `magneticLossHfLoss` | float, % | 20 % | Spec: High Frequency Loss |
 | Intensity | `magneticLossIntensity` | float, % | 50 % | |
 
-## Tape Filter (phase 4)
+## Tape Filter (phase 4a)
 
 Spec: "Tape Filter". A 12 dB/octave low pass and high pass, with a single TILT-style macro.
 
@@ -317,7 +345,7 @@ Spec: "Tape Filter". A 12 dB/octave low pass and high pass, with a single TILT-s
 | Resonance | `tapeFilterResonance` | float, % | 0 % | |
 | Tilt | `tapeFilterTilt` | float, bipolar | Flat | Centre position is shown as "Flat". Range -100 to +100 (proposed) |
 
-## Master (phase 4)
+## Master (phase 4c)
 
 Spec: "5. GLOBAL CONTROLS" lists GLOBAL DRIVE, GLOBAL TONE, MASTER LOW CUT and MASTER HIGH CUT. Output protection is in another part of the spec. This section has no ON switch.
 

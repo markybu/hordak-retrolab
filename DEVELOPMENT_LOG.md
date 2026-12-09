@@ -1,5 +1,44 @@
 # Development Log
 
+## 2026-12-09 — Verification: Phase 4a, GCC 13.3 and Clang 18.1, Release
+
+- First build, GCC 13.3: 52 steps, 0 errors, 0 warnings. First build, Clang 18.1: 52 steps, 0 warnings.
+- Unit tests: `HordakTests` 168 suites, 0 failures, on both compilers (141 before phase 4a, plus 27). `ctest`: 1 of 1 passed on both.
+- Mutation check on the switch-on reset: with the two resets removed, the two switch-on tests fail ("audio from before the
+  switch-off came back as print-through" and "the filter rang with audio from before the switch-off"). With them restored,
+  both pass. The check is how the regression tests were confirmed to test something.
+- Standalone under Xvfb, GCC build: still running at 15 s (exit 124), no crash. The ALSA message about `/dev/snd/seq` is
+  expected.
+- Latency: 342 samples at 48 kHz, unchanged. The chain latency test passes: the new modules add none.
+
+## 2026-12-09 — Phase 4a: magnetic loss and tape filter
+
+- Phase 4 holds 34 parameters. It is built in three steps: 4a magnetic loss (9) and tape filter (5), this step; 4b space
+  (12); 4c master (5) and the global magnitude, dry/wet and bypass (3).
+- The specification in Docs/PARAMETERS.md gives the names, the shown values and the proposed ranges, but not the behaviour.
+  The behaviour is the author's reading, written up in the phase 4a notes of Docs/PARAMETERS.md, as in the earlier phases.
+- Dropout and Intensity: Dropout is the rate of the dropouts and Intensity their depth. Intensity could not be an overall
+  scale as in the tape mechanics, because the global Magnitude (phase 4c) is that scale. In the tape mechanics Intensity
+  is an event rate, so here the rate is Dropout, which matches the Dropouts control of the tape wear.
+- The print-through is a feedforward copy of the input 0.6 s later, so it adds no latency. It is dulled by a one-pole
+  lowpass at 3 kHz and added at up to -34 dB.
+- The tilt is two RBJ shelves at 1 kHz with a slope of 1, up to 6 dB each way. Their gains are opposite and their corners
+  are the same, so the sum is flat at 1 kHz. The tilt runs before the two cutoffs, so the cutoffs keep their values.
+- Defaults: both switches are off, so the module does nothing. With the switch on and the tape filter at its defaults, the
+  output is bit-for-bit the input: a cutoff at its limit and a zero tilt are not run.
+- Placement: after the codec and before the output gain, as in the target design. Space goes between the magnetic loss and
+  the filter in 4b.
+- Found by reading the code, after the first passing run (not by a test): switching a module on kept the old memory. The
+  print-through delay line still held audio from before a switch-off, and the filter kept the state of its last block. The
+  fix clears the state when a module switches on. Two regression tests cover it.
+- A test mistake, found when the mutation check did not fail: the first switch-on test processed 48000 samples before the
+  switch-off. That was longer than the 0.6 s delay line, so the impulse had already left the line and the test passed
+  without the fix. It now processes 1000 samples. The check then failed as it should.
+- A stale count in ARCHITECTURE.md was corrected. After phase 3b, the registered count was 71, not 73. 73 is the count after
+  phase 3c. The layout has 87 `layout.add` calls and 87 IDs, which match after phase 4a.
+- Possible follow-up, not done: the dropout code in `TapeWear` and `MagneticLoss` is nearly the same. It can become one
+  shared helper when a third module needs it.
+
 ## 2026-12-08 — Phase 3c: tape stop
 
 - Built `TapeStop` (`Source/DSP/TapeStop.*`). It is not a `ModuleBase`: `ModuleBase` does not run a module while its switch

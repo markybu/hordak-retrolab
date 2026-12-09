@@ -1,5 +1,30 @@
 # Changelog
 
+## [Unreleased] — Phase 4a, 2026-12-09
+
+### Added
+- `hordak::dsp::MagneticLoss` (`Source/DSP/MagneticLoss.*`): the losses of magnetic recording, with no latency. Head-gap
+  wear (a dip of up to 4 dB at 2.5 kHz), level loss (up to 6 dB), print-through (a faint copy of the signal 0.6 s later,
+  dulled by a 3 kHz lowpass, up to -34 dB), high-frequency loss (a 12 dB per octave lowpass from 20 kHz towards 3 kHz),
+  volume instability (a random level wander of up to 1.5 dB at about 3 Hz), and dropouts. Dropout sets how often (up to
+  three a second), Intensity how deep, and Randomness spreads their lengths and depths.
+- `hordak::dsp::TapeFilter` (`Source/DSP/TapeFilter.*`): a 12 dB per octave high pass and low pass, with Resonance on both
+  (Q from 0.71 to 4), and a tilt of up to 6 dB around 1 kHz, made of a low shelf and a high shelf. The tilt runs first, so
+  the cutoffs keep their values at the end. A cutoff at its limit (20 Hz, 20 kHz) or a tilt at zero is not run.
+- `hordak::dsp::Biquad`: peaking, low shelf and high shelf coefficients (RBJ cookbook).
+- Fourteen parameters: Magnetic Loss On, Wear, Dropout, Loss, Degrade, Randomness, Volume, HF Loss and Intensity, and Tape
+  Filter On, Low Pass, High Pass, Resonance and Tilt. The switches are off by default (proposed).
+- Unit tests in `Tests/MagneticLossTests.cpp` (12 sections) and `Tests/TapeFilterTests.cpp` (12 sections), and three
+  parameter sections in `Tests/DSPTests.cpp`. They cover the latency, the bit-exact off and transparent states, the
+  measured responses (loss, high-frequency loss, wear, the 12 dB per octave slopes, resonance, tilt), the print-through
+  timing, the dropout rate and depth, the volume range, reset, and switching on again.
+
+### Changed
+- The chain runs the magnetic loss and the tape filter after the codec and before the output gain, as in the target design.
+  Space goes between them in phase 4b. The latency is unchanged: 342 samples at 48 kHz.
+- Switching a module on starts it from clean memory: the print-through delay line and the filter state are cleared, so
+  audio from before a switch-off does not come back.
+
 ## [Unreleased] — Phase 3c, 2026-12-08
 
 ### Added

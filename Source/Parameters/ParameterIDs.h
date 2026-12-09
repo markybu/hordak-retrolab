@@ -103,4 +103,22 @@ namespace hordak::params::id
     // Tape stop (phase 3c). Module ON first, then Length.
     inline constexpr const char* tapeStopOn     = "tapeStopOn";
     inline constexpr const char* tapeStopLength = "tapeStopLength";
+
+    // Magnetic / loss (phase 4a). Module ON first, then the controls in the order of Docs/PARAMETERS.md.
+    inline constexpr const char* magneticLossOn        = "magneticLossOn";
+    inline constexpr const char* magneticLossWear      = "magneticLossWear";
+    inline constexpr const char* magneticLossDropout   = "magneticLossDropout";
+    inline constexpr const char* magneticLossLoss      = "magneticLossLoss";
+    inline constexpr const char* magneticLossDegrade   = "magneticLossDegrade";
+    inline constexpr const char* magneticLossRandom    = "magneticLossRandom";
+    inline constexpr const char* magneticLossVolume    = "magneticLossVolume";
+    inline constexpr const char* magneticLossHfLoss    = "magneticLossHfLoss";
+    inline constexpr const char* magneticLossIntensity = "magneticLossIntensity";
+
+    // Tape filter (phase 4a). Module ON first, then Low Pass, High Pass, Resonance and Tilt.
+    inline constexpr const char* tapeFilterOn        = "tapeFilterOn";
+    inline constexpr const char* tapeFilterLowPass   = "tapeFilterLowPass";
+    inline constexpr const char* tapeFilterHighPass  = "tapeFilterHighPass";
+    inline constexpr const char* tapeFilterResonance = "tapeFilterResonance";
+    inline constexpr const char* tapeFilterTilt      = "tapeFilterTilt";
 }

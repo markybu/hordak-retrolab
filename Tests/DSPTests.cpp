@@ -1078,6 +1078,70 @@ public:
 
             expectWithinAbsoluteError (settings.inputGainDb, 3.0f, 1.0e-6f);
         }
+
+        beginTest ("the magnetic loss and tape filter parameters are registered, start off, and have the proposed defaults");
+        {
+            HostProcessor host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
+
+            params::ParameterCache cache;
+            cache.bind (apvts);
+
+            dsp::SignalSettings settings;
+            cache.read (settings);
+
+            const auto& magnetic = settings.magneticLoss;
+            expect (! magnetic.enabled, "magnetic loss should start off");
+            expectWithinAbsoluteError (magnetic.wear, 0.3f, 1.0e-6f);
+            expectWithinAbsoluteError (magnetic.dropout, 0.3f, 1.0e-6f);
+            expectWithinAbsoluteError (magnetic.loss, 0.3f, 1.0e-6f);
+            expectWithinAbsoluteError (magnetic.degrade, 0.3f, 1.0e-6f);
+            expectWithinAbsoluteError (magnetic.randomness, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (magnetic.volume, 0.3f, 1.0e-6f);
+            expectWithinAbsoluteError (magnetic.hfLoss, 0.2f, 1.0e-6f);
+            expectWithinAbsoluteError (magnetic.intensity, 0.5f, 1.0e-6f);
+
+            const auto& filter = settings.tapeFilter;
+            expect (! filter.enabled, "the tape filter should start off");
+            expectWithinAbsoluteError (filter.lowPassHz, 20000.0f, 0.01f);
+            expectWithinAbsoluteError (filter.highPassHz, 20.0f, 0.01f);
+            expectWithinAbsoluteError (filter.resonance, 0.0f, 1.0e-6f);
+            expectWithinAbsoluteError (filter.tilt, 0.0f, 1.0e-6f);
+        }
+
+        beginTest ("the tape filter cutoff and tilt set on the host side reach the cache");
+        {
+            HostProcessor host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
+
+            auto* lowPass = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (params::id::tapeFilterLowPass));
+            auto* tilt = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (params::id::tapeFilterTilt));
+
+            expect (lowPass != nullptr && tilt != nullptr, "a tape filter parameter has an unexpected type");
+
+            if (lowPass != nullptr && tilt != nullptr)
+            {
+                lowPass->setValueNotifyingHost (lowPass->convertTo0to1 (2000.0f));
+                tilt->setValueNotifyingHost (tilt->convertTo0to1 (-50.0f));
+            }
+
+            params::ParameterCache cache;
+            cache.bind (apvts);
+
+            dsp::SignalSettings settings;
+            cache.read (settings);
+
+            expectWithinAbsoluteError (settings.tapeFilter.lowPassHz, 2000.0f, 0.5f);
+            expectWithinAbsoluteError (settings.tapeFilter.tilt, -0.5f, 0.001f);
+        }
+
+        beginTest ("the layout registers 87 parameters after phase 4a");
+        {
+            HostProcessor host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
+
+            expectEquals (host.getParameters().size(), 87);
+        }
     }
 };
 

@@ -17,6 +17,8 @@ void SignalChain::prepare (double sampleRate, int maxBlockSize, int numChannels)
     saturation.prepare (sampleRate, maxBlockSize, numChannels);
     digital.prepare (sampleRate, maxBlockSize, numChannels);
     codec.prepare (sampleRate, maxBlockSize, numChannels);
+    magneticLoss.prepare (sampleRate, maxBlockSize, numChannels);
+    tapeFilter.prepare (sampleRate, maxBlockSize, numChannels);
     globalStereo.prepare (sampleRate);
     analogDrift.prepare (sampleRate);
 }
@@ -35,6 +37,8 @@ void SignalChain::reset()
     saturation.reset();
     digital.reset();
     codec.reset();
+    magneticLoss.reset();
+    tapeFilter.reset();
     globalStereo.reset();
     analogDrift.reset();
 }
@@ -67,6 +71,8 @@ void SignalChain::setSettings (const SignalSettings& newSettings) noexcept
     saturation.setSettings (newSettings.saturation);
     digital.setSettings (newSettings.digital);
     codec.setSettings (newSettings.codec);
+    magneticLoss.setSettings (newSettings.magneticLoss);
+    tapeFilter.setSettings (newSettings.tapeFilter);
     globalStereo.setWidth (newSettings.globalStereoWidth);
     analogDrift.setAmount (newSettings.analogDrift);
     noiseAfterOutput = newSettings.noise.afterOutputGain;
@@ -89,6 +95,8 @@ void SignalChain::process (juce::AudioBuffer<float>& buffer) noexcept
     saturation.process (buffer);
     digital.process (buffer);
     codec.process (buffer);
+    magneticLoss.process (buffer);
+    tapeFilter.process (buffer);
     outputStage.process (buffer);
 
     // Post: the noise is added after the output gain and is not scaled by it.
@@ -103,7 +111,8 @@ int SignalChain::getLatencySamples() const noexcept
 {
     return preamp.getLatencySamples() + noise.getLatencySamples() + mechanics.getLatencySamples()
          + wowFlutter.getLatencySamples() + stereo.getLatencySamples() + wear.getLatencySamples()
-         + tapeStop.getLatencySamples() + saturation.getLatencySamples() + digital.getLatencySamples() + codec.getLatencySamples();
+         + tapeStop.getLatencySamples() + saturation.getLatencySamples() + digital.getLatencySamples() + codec.getLatencySamples()
+         + magneticLoss.getLatencySamples() + tapeFilter.getLatencySamples();
 }
 
 } // namespace hordak::dsp

@@ -114,6 +114,24 @@ private:
     // Tape stop (phase 3c).
     std::atomic<float>* tapeStopOn = nullptr;
     std::atomic<float>* tapeStopLength = nullptr;
+
+    // Magnetic / loss (phase 4a).
+    std::atomic<float>* magneticLossOn = nullptr;
+    std::atomic<float>* magneticLossWear = nullptr;
+    std::atomic<float>* magneticLossDropout = nullptr;
+    std::atomic<float>* magneticLossLoss = nullptr;
+    std::atomic<float>* magneticLossDegrade = nullptr;
+    std::atomic<float>* magneticLossRandom = nullptr;
+    std::atomic<float>* magneticLossVolume = nullptr;
+    std::atomic<float>* magneticLossHfLoss = nullptr;
+    std::atomic<float>* magneticLossIntensity = nullptr;
+
+    // Tape filter (phase 4a).
+    std::atomic<float>* tapeFilterOn = nullptr;
+    std::atomic<float>* tapeFilterLowPass = nullptr;
+    std::atomic<float>* tapeFilterHighPass = nullptr;
+    std::atomic<float>* tapeFilterResonance = nullptr;
+    std::atomic<float>* tapeFilterTilt = nullptr;
 };
 
 } // namespace hordak::params

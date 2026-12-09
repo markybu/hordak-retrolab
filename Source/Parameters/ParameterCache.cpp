@@ -6,6 +6,8 @@
 #include "../DSP/DigitalDegradation.h"
 #include "../DSP/Codec.h"
 #include "../DSP/TapeStop.h"
+#include "../DSP/MagneticLoss.h"
+#include "../DSP/TapeFilter.h"
 
 namespace hordak::params
 {
@@ -136,6 +138,22 @@ void ParameterCache::bind (juce::AudioProcessorValueTreeState& apvts)
     tapeStopOn = findRaw (apvts, id::tapeStopOn);
     tapeStopLength = findRaw (apvts, id::tapeStopLength);
 
+    magneticLossOn = findRaw (apvts, id::magneticLossOn);
+    magneticLossWear = findRaw (apvts, id::magneticLossWear);
+    magneticLossDropout = findRaw (apvts, id::magneticLossDropout);
+    magneticLossLoss = findRaw (apvts, id::magneticLossLoss);
+    magneticLossDegrade = findRaw (apvts, id::magneticLossDegrade);
+    magneticLossRandom = findRaw (apvts, id::magneticLossRandom);
+    magneticLossVolume = findRaw (apvts, id::magneticLossVolume);
+    magneticLossHfLoss = findRaw (apvts, id::magneticLossHfLoss);
+    magneticLossIntensity = findRaw (apvts, id::magneticLossIntensity);
+
+    tapeFilterOn = findRaw (apvts, id::tapeFilterOn);
+    tapeFilterLowPass = findRaw (apvts, id::tapeFilterLowPass);
+    tapeFilterHighPass = findRaw (apvts, id::tapeFilterHighPass);
+    tapeFilterResonance = findRaw (apvts, id::tapeFilterResonance);
+    tapeFilterTilt = findRaw (apvts, id::tapeFilterTilt);
+
     bound = true;
 }
 
@@ -238,6 +256,24 @@ void ParameterCache::read (dsp::SignalSettings& settings) const noexcept
     auto& tape = settings.tapeStop;
     tape.engaged = readToggle (tapeStopOn);
     tape.lengthIndex = readChoice (tapeStopLength, dsp::tapeStopLengthCount);
+
+    auto& magnetic = settings.magneticLoss;
+    magnetic.enabled = readToggle (magneticLossOn);
+    magnetic.wear = readPercent (magneticLossWear);
+    magnetic.dropout = readPercent (magneticLossDropout);
+    magnetic.loss = readPercent (magneticLossLoss);
+    magnetic.degrade = readPercent (magneticLossDegrade);
+    magnetic.randomness = readPercent (magneticLossRandom);
+    magnetic.volume = readPercent (magneticLossVolume);
+    magnetic.hfLoss = readPercent (magneticLossHfLoss);
+    magnetic.intensity = readPercent (magneticLossIntensity);
+
+    auto& filter = settings.tapeFilter;
+    filter.enabled = readToggle (tapeFilterOn);
+    filter.lowPassHz = tapeFilterLowPass->load (std::memory_order_relaxed);
+    filter.highPassHz = tapeFilterHighPass->load (std::memory_order_relaxed);
+    filter.resonance = readPercent (tapeFilterResonance);
+    filter.tilt = readBipolar (tapeFilterTilt);
 }
 
 } // namespace hordak::params

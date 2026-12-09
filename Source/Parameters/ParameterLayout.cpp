@@ -254,6 +254,24 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (makeToggleParameter (id::tapeStopOn, "Tape Stop On", false));
     layout.add (makeChoiceParameter (id::tapeStopLength, "Tape Stop Length", toStringArray (tapeStopLengthNames), 3));
 
+    // Magnetic / loss (phase 4a). The defaults are the shown values in Docs/PARAMETERS.md. The ranges are the percentages.
+    layout.add (makeToggleParameter (id::magneticLossOn, "Magnetic Loss On", false));
+    layout.add (makePercentParameter (id::magneticLossWear, "Magnetic Loss Wear", 30.0f));
+    layout.add (makePercentParameter (id::magneticLossDropout, "Magnetic Loss Dropout", 30.0f));
+    layout.add (makePercentParameter (id::magneticLossLoss, "Magnetic Loss Loss", 30.0f));
+    layout.add (makePercentParameter (id::magneticLossDegrade, "Magnetic Loss Degrade", 30.0f));
+    layout.add (makePercentParameter (id::magneticLossRandom, "Magnetic Loss Randomness", 50.0f));
+    layout.add (makePercentParameter (id::magneticLossVolume, "Magnetic Loss Volume", 30.0f));
+    layout.add (makePercentParameter (id::magneticLossHfLoss, "Magnetic Loss HF Loss", 20.0f));
+    layout.add (makePercentParameter (id::magneticLossIntensity, "Magnetic Loss Intensity", 50.0f));
+
+    // Tape filter (phase 4a). The cutoffs are the proposed ranges (20 Hz to 20 kHz), and Tilt is -100 to +100 (proposed).
+    layout.add (makeToggleParameter (id::tapeFilterOn, "Tape Filter On", false));
+    layout.add (makeFrequencyParameter (id::tapeFilterLowPass, "Tape Filter Low Pass", 20000.0f));
+    layout.add (makeFrequencyParameter (id::tapeFilterHighPass, "Tape Filter High Pass", 20.0f));
+    layout.add (makePercentParameter (id::tapeFilterResonance, "Tape Filter Resonance", 0.0f));
+    layout.add (makeBipolarPercentParameter (id::tapeFilterTilt, "Tape Filter Tilt", 0.0f));
+
     return layout;
 }
 
