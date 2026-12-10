@@ -1,8 +1,8 @@
 # Next Steps
 
-Resume from the last verified checkpoint: **Phase 4b** (space), committed as
-"Phase 4b: space (reverb), 12 parameters, unit tests". The previous checkpoint is
-Phase 4a (`1850f83`).
+Resume from the last verified checkpoint: **Phase 4c** (master, output protection, dry/wet, bypass and magnitude), committed as
+"Phase 4c: master section, output protection, dry/wet, bypass, magnitude". The previous checkpoint is
+Phase 4b (`ddd9336`).
 
 ## Parameter list
 
@@ -68,9 +68,11 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
 - **4b (done): space (12).** A `SpaceReverb` between the magnetic loss and the tape filter: a Freeverb-style reverberator
   with seven types, pre-delay, tone, width, ducking, and dry and wet. The readings are the author's and open: the owner listens
   and confirms them (PROJECT_STATUS.md, decision 13).
-- **4c: master (5), and the global magnitude, dry/wet and bypass (3).** The master controls (protection, drive, tone, low and
-  high cut) and the global controls wrap the chain. Magnitude scales every module, which is why 4a's Intensity is not the
-  overall scale.
+- **4c (done): master (5), and the global magnitude, dry/wet and bypass (3).** The master section (drive, tone, low and high
+  cut) sits after the tape filter, before the output gain. Output protection (a stereo-linked limiter at 0 dBFS with 1 ms of
+  lookahead) comes after the Dry/Wet mix, and Bypass is the last stage. Magnitude scales the intensities listed in
+  Docs/PARAMETERS.md, not the gains, the widths or the global controls. The readings are open: the owner listens and confirms
+  them (PROJECT_STATUS.md, decision 14).
 
 ## Phase 5 — Interface
 
@@ -97,6 +99,7 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
 - **Tape stop:** the owner listens and confirms (see PROJECT_STATUS.md, decision 11).
 - **Magnetic loss and tape filter:** the owner listens and confirms (see PROJECT_STATUS.md, decision 12).
 - **Space:** the owner listens and confirms (see PROJECT_STATUS.md, decision 13).
+- **Master, protection, Dry/Wet, Bypass and Magnitude:** the owner listens and confirms (see PROJECT_STATUS.md, decision 14).
 - **Off-site copy (push):** blocked. The owner asked for a push on 2026-12-07, so the code is not lost again. This session has no
   access to `markybu/hordak-retrolab`: `add_repo` reports it as not found or not accessible, and `list_repos` shows no repository
   matching "hordak". To finish: the owner connects GitHub in claude.ai Settings → Connectors and grants access to that repository

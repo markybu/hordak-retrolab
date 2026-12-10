@@ -168,6 +168,16 @@ void ParameterCache::bind (juce::AudioProcessorValueTreeState& apvts)
     spaceDry = findRaw (apvts, id::spaceDry);
     spaceDucking = findRaw (apvts, id::spaceDucking);
 
+    masterProtection = findRaw (apvts, id::masterProtection);
+    masterDrive = findRaw (apvts, id::masterDrive);
+    masterTone = findRaw (apvts, id::masterTone);
+    masterLowCut = findRaw (apvts, id::masterLowCut);
+    masterHighCut = findRaw (apvts, id::masterHighCut);
+
+    magnitude = findRaw (apvts, id::magnitude);
+    dryWet = findRaw (apvts, id::dryWet);
+    bypass = findRaw (apvts, id::bypass);
+
     bound = true;
 }
 
@@ -302,6 +312,16 @@ void ParameterCache::read (dsp::SignalSettings& settings) const noexcept
     space.wet = readPercent (spaceWet);
     space.dry = readPercent (spaceDry);
     space.ducking = readPercent (spaceDucking);
+
+    settings.outputProtection = readToggle (masterProtection);
+    settings.master.drive = readPercent (masterDrive);
+    settings.master.tone = readPercent (masterTone);
+    settings.master.lowCutHz = masterLowCut->load (std::memory_order_relaxed);
+    settings.master.highCutHz = masterHighCut->load (std::memory_order_relaxed);
+
+    settings.magnitude = readPercent (magnitude);
+    settings.dryWet = readPercent (dryWet);
+    settings.bypass = readToggle (bypass);
 }
 
 } // namespace hordak::params

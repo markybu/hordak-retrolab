@@ -136,4 +136,16 @@ namespace hordak::params::id
     inline constexpr const char* spaceWet       = "spaceWet";
     inline constexpr const char* spaceDry       = "spaceDry";
     inline constexpr const char* spaceDucking   = "spaceDucking";
+
+    // Master section (phase 4c): Output Protection, then Global Drive, Global Tone, Master Low Cut and Master High Cut.
+    inline constexpr const char* masterProtection = "masterProtection";
+    inline constexpr const char* masterDrive      = "masterDrive";
+    inline constexpr const char* masterTone       = "masterTone";
+    inline constexpr const char* masterLowCut     = "masterLowCut";
+    inline constexpr const char* masterHighCut    = "masterHighCut";
+
+    // Global controls (phase 4c): Magnitude, Dry/Wet and Bypass, in the order of Docs/PARAMETERS.md.
+    inline constexpr const char* magnitude = "magnitude";
+    inline constexpr const char* dryWet    = "dryWet";
+    inline constexpr const char* bypass    = "bypass";
 }

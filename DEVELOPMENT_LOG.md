@@ -1,5 +1,47 @@
 # Development Log
 
+## 2026-12-10 — Verification: Phase 4c, GCC 13.3 and Clang 18.1, Release
+
+- GCC 13.3: full build of all targets: 22 steps, 0 errors, 0 warnings. `HordakTests`: 207 suites, 0 failures. `ctest`:
+  1 of 1 passed (2.9 s).
+- Clang 18.1: full build of all targets: 22 steps, 0 errors, 0 warnings. `HordakTests`: 207 suites, 0 failures. `ctest`:
+  1 of 1 passed (3.1 s).
+- Sanitizers: AddressSanitizer and UBSan (`-fsanitize=address,undefined`, no recovery) built into all 33 DSP, parameter and
+  test translation units, and linked into the test binary. The compile commands were regenerated from the current build
+  first, so the four new files are in the run. The run gave 207 suites, 0 failures, no sanitizer report, exit 0.
+- Standalone under Xvfb, GCC build: still running at 15 s (exit 124), no crash. The ALSA message about `/dev/snd/seq` is
+  expected. Output protection is on by default, so this run covers it.
+- Parameters: 107 of 107 registered. The layout test checks the count.
+- Push: still blocked (PROJECT_STATUS.md, decision 6). The checkpoint zip is the copy until it is.
+
+## 2026-12-10 — Phase 4c: master section, output protection, dry/wet, bypass, magnitude
+
+- Phase 4 is complete: 4a magnetic loss (9) and tape filter (5), 4b space (12), and 4c master (5) with the global magnitude,
+  dry/wet and bypass (3). The layout registers all 107 parameters.
+- Built `MasterSection` (`Source/DSP/MasterSection.*`). Drive: the clean input, delayed by the oversampler's latency, is
+  blended with the shaped signal (tanh, up to 12 dB of pre-gain, 4× oversampling). The level is divided by the square root
+  of the pre-gain, as in the saturation curves. Tone: two RBJ shelves at 1 kHz with equal and opposite gains, bypassed at
+  50 %. Cuts: a high pass and a low pass, each switched by a weight that moves over 20 ms, so an off cut is bit-exact.
+- Built `OutputProtection` (`Source/DSP/OutputProtection.*`). It is a stereo-linked lookahead limiter with 1 ms of
+  lookahead. Each input sample sets the gain needed when that sample comes out. The gain falls to a line that reaches the
+  needed value exactly when the peak comes out, and recovers towards unity with a time constant of 0.1 s. It reports its
+  lookahead as latency whether it is on or off.
+- Dry/Wet and Bypass in `SignalChain`. The dry copy is taken after the input gain, delayed by the latency of everything
+  before the mix (348 samples at 48 kHz), and given the output gain, so changing the output gain moves both parts equally.
+  Bypass is a 20 ms crossfade, after the output protection, to the raw input delayed by the whole latency (396 samples).
+- Magnitude: the settings are copied and scaled before the modules see them, so the stored parameters are unchanged. The
+  scaled controls are listed in Docs/PARAMETERS.md (Phase 4c notes).
+- Latency: 396 samples at 48 kHz (240 wow and flutter, 96 tape stop, 6 saturation, 6 master drive, 48 output protection).
+  The chain latency test in `Tests/DSPTests.cpp` expects the sum of the module latencies.
+- Tests: `Tests/MasterTests.cpp` (14 sections) and `Tests/GlobalControlsTests.cpp` (7 sections). `Tests/DSPTests.cpp` has
+  two more parameter sections (the defaults, and the host values set on the host side), and the layout count is now 107.
+  The protection test checks that the limiter is stereo-linked: a peak on the left lowers the right channel too.
+- The first build and test run after writing the code passed.
+- Open for the owner: the Bypass gain choice; Tone and the cut frequencies change without smoothing (listen for clicks on
+  fast sweeps); the cut ranges are proposals.
+- Docs: `Docs/PARAMETERS.md` (phase 4c notes), `ARCHITECTURE.md`, `PROJECT_STATUS.md` (decision 14), `NEXT_STEPS.md`,
+  `CHANGELOG.md` and `README.md`.
+
 ## 2026-12-10 — Verification: Phase 4b, GCC 13.3 and Clang 18.1, Release
 
 - GCC 13.3: the first build of the phase took 19 steps and gave one warning: `-Wfloat-equal` in the test helper

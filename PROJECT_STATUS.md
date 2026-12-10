@@ -4,8 +4,8 @@ Last updated: 2026-12-10.
 
 ## Current phase
 
-**Phase 4b — space (reverb): built and tested on Linux x86_64 with GCC 13.3 and Clang 18.1.**
-The previous checkpoint is the commit "Phase 4a: magnetic loss and tape filter, 14 parameters, unit tests" (`1850f83`). This checkpoint is the newest commit on `main`.
+**Phase 4c — master section, output protection, dry/wet, bypass and magnitude: built and tested on Linux x86_64 with GCC 13.3 and Clang 18.1.** All 107 parameters are registered, and every control is in the signal chain.
+The previous checkpoint is the commit "Phase 4b: space (reverb), 12 parameters, unit tests" (`ddd9336`). This checkpoint is the newest commit on `main`.
 
 ## What this repository is
 
@@ -73,6 +73,12 @@ reference for names and values.
 | Sanitizers, GCC 13.3, Phase 4b | AddressSanitizer and UBSan on all 29 DSP, parameter and test translation units: 184 suites, 0 failures, no sanitizer report. A narrower run had found a read one sample past the end of a delay line (fixed) |
 | Mutation check, Phase 4b | With the switch-on reset removed, "the reverb rang with audio from before the switch-off" fails. With it restored, all pass |
 | Standalone run, GCC, Phase 4b | Under Xvfb: still running at 15 s (exit 124), no crash. The ALSA message about `/dev/snd/seq` is expected. The space is off by default, so this run covers the pass-through path; the reverb is covered by the unit tests and the sanitizer run |
+| Release build, GCC 13.3, Phase 4c | Full build of all targets: 22 steps, 0 errors, 0 warnings |
+| Unit tests, GCC 13.3, Phase 4c | `HordakTests`: 207 suites, 0 failures. `ctest`: 1 of 1 passed |
+| Release build, Clang 18.1, Phase 4c | Full build of all targets: 22 steps, 0 errors, 0 warnings |
+| Unit tests, Clang 18.1, Phase 4c | `HordakTests`: 207 suites, 0 failures. `ctest`: 1 of 1 passed |
+| Sanitizers, GCC 13.3, Phase 4c | AddressSanitizer and UBSan on all 33 DSP, parameter and test translation units, linked into the test binary: 207 suites, 0 failures, no sanitizer report, exit 0 |
+| Standalone run, GCC, Phase 4c | Under Xvfb: still running at 15 s (exit 124), no crash. The ALSA message about `/dev/snd/seq` is expected. Output protection is on by default, so this run covers it. The other master controls are at their neutral values |
 | Backups | `Scripts/backup.sh`: zip includes `.git`, `unzip -t` passes, SHA-256 written |
 
 ## Not yet verified
@@ -95,12 +101,10 @@ reference for names and values.
 - **Steinberg VST3 validator and pluginval:** not run. `pluginval` is not installed here. Planned for Phase 6.
 - **Ableton Live 11 and 12 loading:** not tested. Requires those DAWs.
 - **Audio processing:** input gain, output gain, the noise generator, the tape preamp, mechanics and wear, wow and flutter,
-  the stereo module and the global stereo width, analog drift, saturation, digital degradation, the codec, the tape stop, the magnetic loss, the space and the tape filter. The master
-  controls (phase 4c) are not implemented yet.
-- **Parameters:** 99 of 107 registered (`inputGain`, `outputGain`, the 12 noise parameters, the 10 saturation parameters,
-  the 16 digital and codec parameters, the 18 tape preamp, wear and mechanics parameters, and the 13 wow and flutter, stereo
-  and global parameters, the 2 tape stop parameters, the 9 magnetic loss and 5 tape filter parameters, and the 12 space parameters). The other 8 are the master controls and the global magnitude, dry/wet and bypass (phase 4c), listed in [Docs/PARAMETERS.md](Docs/PARAMETERS.md) with proposed IDs and ranges.
-  The earlier IDs are not available.
+  the stereo module and the global stereo width, analog drift, saturation, digital degradation, the codec, the tape stop, the magnetic loss, the space, the tape filter, the master section, output protection, Dry/Wet, Bypass and Magnitude (phase 4c).
+- **Master, protection, Dry/Wet, Bypass and Magnitude sound:** nobody has listened to them. Their readings and ranges are the author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Phase 4c notes). Tone and the cut frequencies change at once, without smoothing, so a fast sweep may click.
+- **Parameters:** 107 of 107 registered. Phase 4c added the 5 master controls and the global magnitude, dry/wet and bypass
+  (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)). The IDs and the ranges are proposed. The earlier IDs are not available.
 
 ## Owner decisions still open
 
@@ -156,6 +160,18 @@ reference for names and values.
      whether the default should be brighter.
    - The Pre-Delay range (0 to 250 ms), the Width range (0 to 200 %), the ducking depth (18 dB at 100 %) and the switch's
      default, off, are proposals. The switch's state is not clear on the screenshot.
+
+14. **Phase 4c master, protection, dry/wet, bypass and magnitude readings and choices:** confirm after listening.
+   - The Drive curve (tanh, up to 12 dB of pre-gain, the level divided by the square root of the pre-gain, blended by the
+     Drive amount) and the Tone shelves (up to ±6 dB at 1 kHz).
+   - The cut ranges: Low Cut 20 Hz to 2 kHz and High Cut 1 kHz to 20 kHz, on a log scale. Both are proposals, taken from the
+     earlier architecture, as recovered from the earlier conversation. Both are off at their defaults.
+   - Output protection: on by default (proposed). A stereo-linked limiter with a 0 dBFS ceiling, 1 ms of lookahead and about
+     100 ms of release. It reports the same 1 ms of latency whether it is on or off.
+   - Magnitude: the list of intensities it scales (see Docs/PARAMETERS.md, Phase 4c notes) is the author's choice.
+   - Bypass and the dry signal of Dry/Wet: the dry signal takes the input and output gains, but Bypass plays the raw input
+     with neither. Decide whether Bypass should match.
+   - Tone and the cut frequencies change at once, without smoothing. Listen for clicks on fast sweeps.
 
 ## Build on Linux (Ubuntu 24.04, x86_64)
 

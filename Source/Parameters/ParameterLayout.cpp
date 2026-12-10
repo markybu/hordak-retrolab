@@ -9,6 +9,7 @@
 #include "../DSP/TapeStop.h"
 #include "../DSP/SpaceReverb.h"
 
+#include <cmath>
 #include <cstddef>
 #include <iterator>
 
@@ -160,6 +161,17 @@ namespace
         return std::make_unique<juce::AudioParameterFloat> (makeID (identifier), name, range, defaultHz,
                                                             juce::AudioParameterFloatAttributes().withLabel ("Hz"));
     }
+
+    // A cut frequency between two limits in Hz. The skew puts the geometric middle of the range at the knob's centre.
+    std::unique_ptr<juce::AudioParameterFloat> makeCutParameter (const char* identifier, const char* name,
+                                                                 float minHz, float maxHz, float defaultHz)
+    {
+        juce::NormalisableRange<float> range (minHz, maxHz);
+        range.setSkewForCentre (std::sqrt (minHz * maxHz));
+
+        return std::make_unique<juce::AudioParameterFloat> (makeID (identifier), name, range, defaultHz,
+                                                            juce::AudioParameterFloatAttributes().withLabel ("Hz"));
+    }
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
@@ -294,6 +306,18 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (makePercentParameter (id::spaceWet, "Space Wet", 30.0f));
     layout.add (makePercentParameter (id::spaceDry, "Space Dry", 100.0f));
     layout.add (makePercentParameter (id::spaceDucking, "Space Ducking", 0.0f));
+
+    // Master section (phase 4c). Output Protection is on by default. The cut ranges are proposed (Docs/PARAMETERS.md).
+    layout.add (makeToggleParameter (id::masterProtection, "Output Protection", true));
+    layout.add (makePercentParameter (id::masterDrive, "Global Drive", 0.0f));
+    layout.add (makePercentParameter (id::masterTone, "Global Tone", 50.0f));
+    layout.add (makeCutParameter (id::masterLowCut, "Master Low Cut", 20.0f, 2000.0f, 20.0f));
+    layout.add (makeCutParameter (id::masterHighCut, "Master High Cut", 1000.0f, 20000.0f, 20000.0f));
+
+    // Global controls (phase 4c). Magnitude and Dry/Wet are percentages; Bypass is last.
+    layout.add (makePercentParameter (id::magnitude, "Magnitude", 100.0f));
+    layout.add (makePercentParameter (id::dryWet, "Dry/Wet", 100.0f));
+    layout.add (makeToggleParameter (id::bypass, "Bypass", false));
 
     return layout;
 }

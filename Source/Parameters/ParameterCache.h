@@ -146,6 +146,18 @@ private:
     std::atomic<float>* spaceWet = nullptr;
     std::atomic<float>* spaceDry = nullptr;
     std::atomic<float>* spaceDucking = nullptr;
+
+    // Master section (phase 4c).
+    std::atomic<float>* masterProtection = nullptr;
+    std::atomic<float>* masterDrive = nullptr;
+    std::atomic<float>* masterTone = nullptr;
+    std::atomic<float>* masterLowCut = nullptr;
+    std::atomic<float>* masterHighCut = nullptr;
+
+    // Global controls (phase 4c).
+    std::atomic<float>* magnitude = nullptr;
+    std::atomic<float>* dryWet = nullptr;
+    std::atomic<float>* bypass = nullptr;
 };
 
 } // namespace hordak::params

@@ -46,9 +46,9 @@ The IDs below are new. The earlier IDs are not in the project folder or in the t
 
 | Control (as shown) | ID | Type | Shown | Phase | Notes |
 |---|---|---|---|---|---|
-| Bypass (top bar) | `bypass` | bool | off (proposed) | 4 | Spec: global bypass |
-| Magnitude | `magnitude` | float, % | 100 % | 4 | Spec: MAGNITUDE, the global intensity; all enabled modules scale with it |
-| Dry/Wet | `dryWet` | float, % | 100 % | 4 | Spec: DRY/WET |
+| Bypass (top bar) | `bypass` | bool | off (proposed) | 4c | Spec: global bypass. Last stage of the chain, 20 ms crossfade. See Phase 4c notes |
+| Magnitude | `magnitude` | float, % | 100 % | 4c | Spec: MAGNITUDE, the global intensity. Scales the intensities listed in the Phase 4c notes |
+| Dry/Wet | `dryWet` | float, % | 100 % | 4c | Spec: DRY/WET. See Phase 4c notes |
 | Input | `inputGain` | float, dB | 0.0 dB | 2a | Registered in increment 2a, range ±24 dB (proposed) |
 | Output | `outputGain` | float, dB | 0.0 dB | 2a | Registered in increment 2a, range ±24 dB (proposed) |
 | Stereo Width (bottom bar) | `globalStereoWidth` | float, % | 100 % | 3b | Spec: STEREO WIDTH (global). Not the same control as the STEREO module's Width |
@@ -393,8 +393,23 @@ Spec: "5. GLOBAL CONTROLS" lists GLOBAL DRIVE, GLOBAL TONE, MASTER LOW CUT and M
 | Protection (button) | `masterProtection` | bool | lit (orange outline) | Spec: output protection against clipping. Proposed default: on |
 | Drive | `masterDrive` | float, % | 0 % | Spec: GLOBAL DRIVE |
 | Tone | `masterTone` | float, % | 50 % | Spec: GLOBAL TONE |
-| Low Cut | `masterLowCut` | float, Hz | 20 Hz | Spec: MASTER LOW CUT |
-| High Cut | `masterHighCut` | float, Hz | 20.0 kHz | Spec: MASTER HIGH CUT |
+| Low Cut | `masterLowCut` | float, Hz | 20 Hz | Spec: MASTER LOW CUT. Range 20 Hz to 2 kHz, log scale (proposed) |
+| High Cut | `masterHighCut` | float, Hz | 20.0 kHz | Spec: MASTER HIGH CUT. Range 1 kHz to 20 kHz, log scale (proposed) |
+
+## Phase 4c notes (master, output protection, dry/wet, bypass, magnitude)
+
+The spec gives the names and the shown values of the master controls. Output protection is named in another part of the spec. Neither gives the behaviour, so the readings below are the author's, to be confirmed by listening. Registered in `ParameterLayout`: 8 parameters. The cut ranges are proposed, taken from the earlier architecture notes. Output protection is on by default (proposed). The readings used are:
+
+- **Drive:** a tanh curve with up to 12 dB of pre-gain at full Drive. The output is divided by the square root of the pre-gain, so more Drive adds colour more than level. The curve runs at 4× oversampling. The shaped signal is blended with the clean one by the Drive amount, over 20 ms. At 0 % the clean input passes, delayed by the latency, bit for bit.
+- **Tone:** two shelves at 1 kHz, with equal and opposite gains of up to ±6 dB at the ends. Below 50 % the low end rises and the high end falls (darker). Above 50 % it is the reverse (brighter). 50 % is flat, and the shelves are bypassed there.
+- **Low Cut and High Cut:** 12 dB per octave filters with a Butterworth Q (0.71). Low Cut is a high pass, and High Cut a low pass. Each is off at its limit (20 Hz and 20 kHz), so the defaults are transparent. A cut switches in and out over 20 ms, so switching does not click. Moving a cutoff, or Tone, while the filter is on changes it at once, so a fast sweep may click. This is to listen for.
+- **Output protection:** a stereo-linked limiter with a ceiling of 0 dBFS, 1 ms of lookahead and a release of about 100 ms. The gain falls to the level needed before the peak comes out, and then recovers gradually. When nothing rises above the ceiling, the output is the input delayed by the lookahead, bit for bit. The lookahead is reported as latency whether the protection is on or off, so switching it does not move the delay. The switch fades over 20 ms.
+- **Dry/Wet:** the output is the dry signal plus Wet times the difference between the processed signal and the dry signal. The dry signal is the input after the input gain. It is delayed by the latency of the modules before the mix (348 samples at 48 kHz), and it takes the output gain, so changing the output gain changes both parts equally. The mix moves over 20 ms. At 0 % the output is the dry signal, after output protection.
+- **Bypass:** a crossfade over 20 ms, after output protection, to the raw input. That is the input before the input gain, delayed by the whole latency (396 samples at 48 kHz). So Bypass plays the input without the input and output gains. The dry signal of Dry/Wet does take them. The two differ by choice, and the owner should confirm it.
+- **Magnitude:** at 100 % nothing changes. Below 100 %, it moves the intensities of the modules towards their neutral values. It scales the preamp saturation and noise, the noise amount, the mechanics amount, the wow and flutter depths, the wear amount, the saturation amount, the digital and codec amounts, the magnetic loss intensity, the space wet, the master drive and the analog drift. The space dry moves towards 100 %. The tape filter's cutoffs move towards open (20 kHz for the low pass, 20 Hz for the high pass) on a log scale, and its tilt and resonance move towards flat. Input and output gains, the stereo widths, the tape stop, the master tone and cuts, output protection, Dry/Wet, Bypass and the module switches are not scaled. The list is the author's choice, to confirm.
+- **Latency:** at 48 kHz the plugin reports 396 samples: 240 from wow and flutter, 96 from tape stop, 6 from saturation, 6 from master drive, and 48 from output protection.
+
+## Choice options
 
 ## Choice options
 

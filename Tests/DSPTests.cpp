@@ -641,8 +641,16 @@ public:
             tapeStop.prepare (testSampleRate, 512, 2);
 
             expect (tapeStop.getLatencySamples() > 0, "the tape stop should add some latency");
+            // The master drive and the output protection add their latency to the chain, whatever their switches are.
+            dsp::MasterSection master;
+            master.prepare (testSampleRate, 512, 2);
+
+            dsp::OutputProtection protection;
+            protection.prepare (testSampleRate, 512, 2);
+
             expectEquals (chain.getLatencySamples(),
-                          saturation.getLatencySamples() + wowFlutter.getLatencySamples() + tapeStop.getLatencySamples());
+                          saturation.getLatencySamples() + wowFlutter.getLatencySamples() + tapeStop.getLatencySamples()
+                              + master.getLatencySamples() + protection.getLatencySamples());
         }
 
         beginTest ("saturation inside the chain changes the signal only when it is on");
@@ -1187,12 +1195,66 @@ public:
             expectWithinAbsoluteError (settings.space.preDelayMs, 100.0f, 0.05f);
         }
 
-        beginTest ("the layout registers 99 parameters after phase 4b");
+        beginTest ("the layout registers 107 parameters after phase 4c");
         {
             HostProcessor host;
             juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
 
-            expectEquals (host.getParameters().size(), 99);
+            expectEquals (host.getParameters().size(), 107);
+        }
+
+        beginTest ("the master and global parameters are registered and start at the proposed defaults");
+        {
+            HostProcessor host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
+
+            params::ParameterCache cache;
+            cache.bind (apvts);
+
+            dsp::SignalSettings settings;
+            cache.read (settings);
+
+            expect (settings.outputProtection, "output protection should start on");
+            expectWithinAbsoluteError (settings.master.drive, 0.0f, 1.0e-6f);
+            expectWithinAbsoluteError (settings.master.tone, 0.5f, 1.0e-4f);
+            expectWithinAbsoluteError (settings.master.lowCutHz, 20.0f, 1.0e-3f);
+            expectWithinAbsoluteError (settings.master.highCutHz, 20000.0f, 1.0e-2f);
+            expectWithinAbsoluteError (settings.magnitude, 1.0f, 1.0e-6f);
+            expectWithinAbsoluteError (settings.dryWet, 1.0f, 1.0e-6f);
+            expect (! settings.bypass, "bypass should start off");
+        }
+
+        beginTest ("the master and global values set on the host side reach the cache");
+        {
+            HostProcessor host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
+
+            auto* drive = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (params::id::masterDrive));
+            auto* lowCut = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (params::id::masterLowCut));
+            auto* dryWetParameter = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (params::id::dryWet));
+            auto* bypassParameter = dynamic_cast<juce::AudioParameterBool*> (apvts.getParameter (params::id::bypass));
+
+            expect (drive != nullptr && lowCut != nullptr && dryWetParameter != nullptr && bypassParameter != nullptr,
+                    "a master or global parameter has an unexpected type");
+
+            if (drive != nullptr && lowCut != nullptr && dryWetParameter != nullptr && bypassParameter != nullptr)
+            {
+                drive->setValueNotifyingHost (drive->convertTo0to1 (40.0f));
+                lowCut->setValueNotifyingHost (lowCut->convertTo0to1 (200.0f));
+                dryWetParameter->setValueNotifyingHost (dryWetParameter->convertTo0to1 (25.0f));
+                bypassParameter->setValueNotifyingHost (1.0f);
+            }
+
+            params::ParameterCache cache;
+            cache.bind (apvts);
+
+            dsp::SignalSettings settings;
+            cache.read (settings);
+
+            expectWithinAbsoluteError (settings.master.drive, 0.4f, 1.0e-4f);
+            expectWithinAbsoluteError (settings.master.lowCutHz, 200.0f, 0.5f);
+            expectWithinAbsoluteError (settings.dryWet, 0.25f, 1.0e-4f);
+            expect (settings.bypass, "bypass should be on after the host turns it on");
         }
     }
 };

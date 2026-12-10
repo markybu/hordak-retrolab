@@ -1,5 +1,38 @@
 # Changelog
 
+## [Unreleased] — Phase 4c, 2026-12-10
+
+### Added
+- `hordak::dsp::MasterSection` (`Source/DSP/MasterSection.*`): the master drive (a tanh curve at 4× oversampling, up to
+  12 dB of pre-gain, blended by the amount), a tone tilt made of two shelves at 1 kHz (up to ±6 dB), and a low cut and a
+  high cut (12 dB per octave). The drive adds 6 samples of latency.
+- `hordak::dsp::OutputProtection` (`Source/DSP/OutputProtection.*`): a stereo-linked lookahead limiter with a 0 dBFS
+  ceiling, 1 ms of lookahead and about 100 ms of release. It is on by default. Its 48 samples of latency at 48 kHz are
+  reported whether it is on or off.
+- Eight parameters: Output Protection, Global Drive, Global Tone, Master Low Cut, Master High Cut, Magnitude, Dry/Wet and
+  Bypass. With them the layout registers all 107 parameters.
+- Dry/Wet in `SignalChain`: the dry signal (after the input gain, delayed to line up, and given the output gain) is mixed
+  with the processed signal over 20 ms.
+- Bypass in `SignalChain`: a 20 ms crossfade, after output protection, to the raw input delayed by the whole latency.
+- Magnitude: scales the module intensities listed in Docs/PARAMETERS.md (Phase 4c notes). At 100 % nothing changes.
+- Unit tests in `Tests/MasterTests.cpp` (14 sections) and `Tests/GlobalControlsTests.cpp` (7 sections), and parameter
+  sections in `Tests/DSPTests.cpp`.
+
+### Changed
+- The chain runs the master section after the tape filter and before the output gain. Output protection, Dry/Wet and
+  Bypass come last.
+- The plugin reports 396 samples of latency at 48 kHz: 240 from wow and flutter, 96 from tape stop, 6 from saturation,
+  6 from master drive and 48 from output protection.
+- `HordakTests`: 207 suites, all passing on GCC 13.3 and Clang 18.1. The sanitizer run is clean.
+
+### Known limitations
+- Nothing has been listened to. The readings of the master controls, the protection, Dry/Wet, Bypass and Magnitude are
+  the author's (see Docs/PARAMETERS.md, Phase 4c notes).
+- Bypass plays the raw input without the input and output gains, while the dry signal of Dry/Wet has them. This is a
+  choice for the owner to confirm.
+- Tone and the cut frequencies change at once, without smoothing, so a fast sweep may click.
+- The cut ranges (20 Hz to 2 kHz for Low Cut, 1 kHz to 20 kHz for High Cut) are proposals.
+
 ## [Unreleased] — Phase 4b, 2026-12-10
 
 ### Added
