@@ -1,5 +1,61 @@
 # Development Log
 
+## 2026-12-10 — Verification: Phase 4b, GCC 13.3 and Clang 18.1, Release
+
+- GCC 13.3: the first build of the phase took 19 steps and gave one warning: `-Wfloat-equal` in the test helper
+  `countChannelDifferences`. It is fixed by comparing with `<` and `>`. The full build of all targets at the checkpoint:
+  0 errors, 0 warnings.
+- Clang 18.1: full build of all targets: 10 steps, 0 errors, 0 warnings.
+- Unit tests: `HordakTests` 184 suites, 0 failures, on both compilers (168 before phase 4b, plus 16). `ctest`: 1 of 1 passed
+  on both.
+- Sanitizers: AddressSanitizer and UndefinedBehaviorSanitizer (`-fsanitize=address,undefined`, no recovery) built into all 29
+  DSP, parameter and test translation units, and linked into the test binary. The run gave 184 suites, 0 failures, no
+  sanitizer report, exit 0. A narrower run of the two reverb translation units had found the out-of-bounds read described
+  below; this full run is clean.
+- Mutation check: with the reset on switch-on removed, "the reverb rang with audio from before the switch-off" fails
+  (184 suites, 1 failure). With the reset restored, all pass.
+- Standalone under Xvfb, GCC build: still running at 15 s (exit 124), no crash. The ALSA message about `/dev/snd/seq` is
+  expected. The space is off by default, so this run covers the pass-through path; the reverb itself is covered by the unit
+  tests and the sanitizer run.
+- Push: still blocked (PROJECT_STATUS.md, decision 6). The checkpoint zip is the copy until it is.
+
+## 2026-12-10 — Phase 4b: space (reverb)
+
+- Phase 4 holds 34 parameters, built in three steps: 4a magnetic loss (9) and tape filter (5), done; 4b space (12), this
+  step; 4c master (5) and the global magnitude, dry/wet and bypass (3). The work started on 2026-12-09.
+- Built `SpaceReverb` (`Source/DSP/SpaceReverb.*`), a `ModuleBase`. The mono sum of the input goes through the pre-delay, then
+  into eight damped comb lines in parallel and four allpass stages in series for each channel, with Freeverb's line lengths.
+  The echo layer (Tape Echo type only), the tone lowpass, the width, and the dry and wet gains follow. The right channel's
+  lines are 23 samples longer at 44.1 kHz, scaled to the rate, so the two sides differ.
+- Size and Pre-Delay change their delay lines over 0.1 s, so a change does not click.
+- Decay: each comb's feedback is set so that its sound falls by 60 dB in the reverberation time. A delay of d seconds is
+  multiplied by 10^(−3d / RT60) on each pass. RT60 runs from 0.4 s to 10 s, on a log scale, times the type's factor.
+- Level, a fix made in this phase: the damping lowpass in each loop takes away power, on average the fraction (1 − d) / (1 + d)
+  per recirculation. The first version set the level from the feedback alone, so at the default damping the tail was about
+  2.8 times too quiet in power (4.5 dB). The tail test at 0.5 s caught it. The level now includes the damping. The test
+  threshold was not changed. A regression test holds the power within 3 dB from no damping to full damping.
+- Defect, found with AddressSanitizer: the first run of the new tests had five failures in five sections. The output began at
+  480 samples, before the 50 ms pre-delay; the tail check at 2.5 s failed; the long and short decay checks failed (the long
+  decay came out quieter than the short one); the reverb rang after a reset; and it rang after a switch-off. The cause was one
+  defect: `GlidingDelay::readAt` could read one sample past the end of its storage. A position a hair below zero (about
+  −2e−13) comes from a length a hair above a whole number, which is the rate scale 48000 / 44100 times an integer line length.
+  Adding the storage size to such a position rounds it to exactly that size, so the index equals the size. Only whole-number
+  lengths were hit: the left channel's eighth comb (1760 samples) and second allpass (480 samples) at 48 kHz. That explains
+  the early output and the ringing after the resets. A second wrap test fixed it. After the fix the timing, reset and
+  switch-off checks passed. One tail check remained, which led to the level fix above.
+- Diagnostic test sections and trace code were added while finding these defects. All were removed before the checkpoint. The
+  final test file has 14 sections.
+- The first Standalone run used a binary left from an older build. It was discarded, and the run was repeated on the binary
+  built at the checkpoint. The Standalone executable comes from the `HordakRetroLab_Standalone` target.
+- Tests: 14 sections in `Tests/SpaceReverbTests.cpp`: latency at 44.1, 48 and 96 kHz; bit-exact when off, and when the dry is 1
+  and the wet 0; silence until the pre-delay; a fading tail; a longer decay giving a longer tail; width at 0 and 1; tone;
+  ducking; every type finite and bounded at the largest settings; a mono reverb; reset; switching on from silent memory; and
+  the level at any damping. Two parameter sections in `Tests/DSPTests.cpp`, and the layout count, now 99 instead of 87.
+- Parameters: `spaceOn` to `spaceDucking`, with the screenshot defaults: Vintage Plate, Size 50 %, Decay 50 %, Pre-Delay 10 ms,
+  Damping 40 %, Diffusion 70 %, Tone 50 %, Width 100 %, Wet 30 %, Dry 100 %, Ducking 0 %.
+- Docs: `Docs/PARAMETERS.md` (phase 4b notes), `ARCHITECTURE.md` (chain and components), `PROJECT_STATUS.md` (decision 13),
+  `NEXT_STEPS.md`, `CHANGELOG.md` and `README.md`.
+
 ## 2026-12-09 — Verification: Phase 4a, GCC 13.3 and Clang 18.1, Release
 
 - First build, GCC 13.3: 52 steps, 0 errors, 0 warnings. First build, Clang 18.1: 52 steps, 0 warnings.

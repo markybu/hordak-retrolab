@@ -7,6 +7,7 @@
 #include "../DSP/Codec.h"
 #include "../DSP/WowFlutter.h"
 #include "../DSP/TapeStop.h"
+#include "../DSP/SpaceReverb.h"
 
 #include <cstddef>
 #include <iterator>
@@ -53,6 +54,14 @@ namespace
 
     static_assert (std::size (tapeStopLengthNames) == static_cast<std::size_t> (dsp::tapeStopLengthCount),
                    "the choice list must match dsp::tapeStopLengthCount");
+
+    // Space types, in the order of Docs/PARAMETERS.md. The default is Vintage Plate. The list must match dsp::SpaceType.
+    constexpr const char* const spaceTypeNames[] {
+        "Small Room", "Vintage Plate", "Spring-inspired", "Hall", "Tape Echo-inspired Ambience", "Lo-Fi Room", "Dark Space"
+    };
+
+    static_assert (std::size (spaceTypeNames) == static_cast<std::size_t> (dsp::SpaceType::count),
+                   "the choice list must match dsp::SpaceType");
 
     juce::ParameterID makeID (const char* identifier)
     {
@@ -271,6 +280,20 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (makeFrequencyParameter (id::tapeFilterHighPass, "Tape Filter High Pass", 20.0f));
     layout.add (makePercentParameter (id::tapeFilterResonance, "Tape Filter Resonance", 0.0f));
     layout.add (makeBipolarPercentParameter (id::tapeFilterTilt, "Tape Filter Tilt", 0.0f));
+
+    // Space (phase 4b). The defaults are the shown values in Docs/PARAMETERS.md. The pre-delay range and the width are proposed.
+    layout.add (makeToggleParameter (id::spaceOn, "Space On", false));
+    layout.add (makeChoiceParameter (id::spaceType, "Space Type", toStringArray (spaceTypeNames), 1));
+    layout.add (makePercentParameter (id::spaceSize, "Space Size", 50.0f));
+    layout.add (makePercentParameter (id::spaceDecay, "Space Decay", 50.0f));
+    layout.add (makeRangeParameter (id::spacePreDelay, "Space Pre-Delay", 0.0f, 250.0f, 0.1f, 10.0f, "ms"));
+    layout.add (makePercentParameter (id::spaceDamping, "Space Damping", 40.0f));
+    layout.add (makePercentParameter (id::spaceDiffusion, "Space Diffusion", 70.0f));
+    layout.add (makePercentParameter (id::spaceTone, "Space Tone", 50.0f));
+    layout.add (makeWidthParameter (id::spaceWidth, "Space Width", 100.0f));
+    layout.add (makePercentParameter (id::spaceWet, "Space Wet", 30.0f));
+    layout.add (makePercentParameter (id::spaceDry, "Space Dry", 100.0f));
+    layout.add (makePercentParameter (id::spaceDucking, "Space Ducking", 0.0f));
 
     return layout;
 }

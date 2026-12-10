@@ -12,6 +12,7 @@
 #include "DigitalDegradation.h"
 #include "Codec.h"
 #include "MagneticLoss.h"
+#include "SpaceReverb.h"
 #include "TapeFilter.h"
 #include "AnalogDrift.h"
 
@@ -36,6 +37,7 @@ struct SignalSettings
     DigitalSettings digital;
     CodecSettings codec;
     MagneticLossSettings magneticLoss;
+    SpaceSettings space;
     TapeFilterSettings tapeFilter;
     float globalStereoWidth = 1.0f;     // a factor, 0 to 2
     float analogDrift = 0.0f;           // a fraction, 0 to 1
@@ -45,9 +47,8 @@ struct SignalSettings
 //==============================================================================
 // The signal chain, in the order of the master specification as far as it is built: input gain, tape preamp,
 // noise (routing Pre), tape mechanics, wow and flutter, stereo, tape wear, tape stop, saturation, digital degradation,
-// codec, magnetic loss and tape filter, output gain, then the noise again (routing Post). Only one of the two noise
-// positions is active at a time. Analog drift and the global stereo width come last. Space joins between the magnetic
-// loss and the tape filter (phase 4b).
+// codec, magnetic loss, space and tape filter, output gain, then the noise again (routing Post). Only one of the two
+// noise positions is active at a time. Analog drift and the global stereo width come last.
 class SignalChain
 {
 public:
@@ -78,6 +79,7 @@ private:
     DigitalDegradation digital;
     Codec codec;
     MagneticLoss magneticLoss;
+    SpaceReverb spaceReverb;
     TapeFilter tapeFilter;
     StereoImage globalStereo;
     AnalogDrift analogDrift;

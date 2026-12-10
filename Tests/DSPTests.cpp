@@ -1135,12 +1135,64 @@ public:
             expectWithinAbsoluteError (settings.tapeFilter.tilt, -0.5f, 0.001f);
         }
 
-        beginTest ("the layout registers 87 parameters after phase 4a");
+        beginTest ("the space parameters are registered, start off, and have the proposed defaults");
         {
             HostProcessor host;
             juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
 
-            expectEquals (host.getParameters().size(), 87);
+            params::ParameterCache cache;
+            cache.bind (apvts);
+
+            dsp::SignalSettings settings;
+            cache.read (settings);
+
+            const auto& space = settings.space;
+            expect (! space.enabled, "space should start off");
+            expect (space.type == dsp::SpaceType::vintagePlate, "space should start on Vintage Plate");
+            expectWithinAbsoluteError (space.size, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (space.decay, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (space.preDelayMs, 10.0f, 1.0e-6f);
+            expectWithinAbsoluteError (space.damping, 0.4f, 1.0e-6f);
+            expectWithinAbsoluteError (space.diffusion, 0.7f, 1.0e-6f);
+            expectWithinAbsoluteError (space.tone, 0.5f, 1.0e-6f);
+            expectWithinAbsoluteError (space.width, 1.0f, 1.0e-6f);
+            expectWithinAbsoluteError (space.wet, 0.3f, 1.0e-6f);
+            expectWithinAbsoluteError (space.dry, 1.0f, 1.0e-6f);
+            expectWithinAbsoluteError (space.ducking, 0.0f, 1.0e-6f);
+        }
+
+        beginTest ("the space type and pre-delay set on the host side reach the cache");
+        {
+            HostProcessor host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
+
+            auto* type = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter (params::id::spaceType));
+            auto* preDelay = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (params::id::spacePreDelay));
+
+            expect (type != nullptr && preDelay != nullptr, "a space parameter has an unexpected type");
+
+            if (type != nullptr && preDelay != nullptr)
+            {
+                type->setValueNotifyingHost (type->convertTo0to1 (3.0f));   // index 3 is Hall
+                preDelay->setValueNotifyingHost (preDelay->convertTo0to1 (100.0f));
+            }
+
+            params::ParameterCache cache;
+            cache.bind (apvts);
+
+            dsp::SignalSettings settings;
+            cache.read (settings);
+
+            expect (settings.space.type == dsp::SpaceType::hall, "the space type should be Hall");
+            expectWithinAbsoluteError (settings.space.preDelayMs, 100.0f, 0.05f);
+        }
+
+        beginTest ("the layout registers 99 parameters after phase 4b");
+        {
+            HostProcessor host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
+
+            expectEquals (host.getParameters().size(), 99);
         }
     }
 };

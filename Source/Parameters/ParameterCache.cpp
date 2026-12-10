@@ -8,6 +8,7 @@
 #include "../DSP/TapeStop.h"
 #include "../DSP/MagneticLoss.h"
 #include "../DSP/TapeFilter.h"
+#include "../DSP/SpaceReverb.h"
 
 namespace hordak::params
 {
@@ -154,6 +155,19 @@ void ParameterCache::bind (juce::AudioProcessorValueTreeState& apvts)
     tapeFilterResonance = findRaw (apvts, id::tapeFilterResonance);
     tapeFilterTilt = findRaw (apvts, id::tapeFilterTilt);
 
+    spaceOn = findRaw (apvts, id::spaceOn);
+    spaceType = findRaw (apvts, id::spaceType);
+    spaceSize = findRaw (apvts, id::spaceSize);
+    spaceDecay = findRaw (apvts, id::spaceDecay);
+    spacePreDelay = findRaw (apvts, id::spacePreDelay);
+    spaceDamping = findRaw (apvts, id::spaceDamping);
+    spaceDiffusion = findRaw (apvts, id::spaceDiffusion);
+    spaceTone = findRaw (apvts, id::spaceTone);
+    spaceWidth = findRaw (apvts, id::spaceWidth);
+    spaceWet = findRaw (apvts, id::spaceWet);
+    spaceDry = findRaw (apvts, id::spaceDry);
+    spaceDucking = findRaw (apvts, id::spaceDucking);
+
     bound = true;
 }
 
@@ -274,6 +288,20 @@ void ParameterCache::read (dsp::SignalSettings& settings) const noexcept
     filter.highPassHz = tapeFilterHighPass->load (std::memory_order_relaxed);
     filter.resonance = readPercent (tapeFilterResonance);
     filter.tilt = readBipolar (tapeFilterTilt);
+
+    auto& space = settings.space;
+    space.enabled = readToggle (spaceOn);
+    space.type = static_cast<dsp::SpaceType> (readChoice (spaceType, static_cast<int> (dsp::SpaceType::count)));
+    space.size = readPercent (spaceSize);
+    space.decay = readPercent (spaceDecay);
+    space.preDelayMs = spacePreDelay->load (std::memory_order_relaxed);
+    space.damping = readPercent (spaceDamping);
+    space.diffusion = readPercent (spaceDiffusion);
+    space.tone = readPercent (spaceTone);
+    space.width = readWidth (spaceWidth);
+    space.wet = readPercent (spaceWet);
+    space.dry = readPercent (spaceDry);
+    space.ducking = readPercent (spaceDucking);
 }
 
 } // namespace hordak::params

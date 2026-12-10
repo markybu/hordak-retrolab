@@ -312,10 +312,49 @@ Spec: "Module 05, Space / Reverb".
 | Damping | `spaceDamping` | float, % | 40 % | |
 | Diffusion | `spaceDiffusion` | float, % | 70 % | |
 | Tone | `spaceTone` | float, % | 50 % | |
-| Width | `spaceWidth` | float, % | 100 % | |
+| Width | `spaceWidth` | float, % | 100 % | Range 0 to 200 % (proposed) |
 | Wet | `spaceWet` | float, % | 30 % | |
 | Dry | `spaceDry` | float, % | 100 % | |
 | Ducking | `spaceDucking` | float, % | 0 % | |
+
+## Phase 4b notes (space)
+
+The spec gives the names, the shown values and the proposed ranges, not the behaviour. The behaviour below is the author's
+reading, to be confirmed by listening. Registered in `ParameterLayout`: 12 parameters. The Pre-Delay range (0 to 250 ms) and
+the Width range (0 to 200 %) are proposed. The switch is off by default (proposed). The readings used are:
+
+- **Type:** the type sets three factors (size, damping and decay) for one reverberator. The reverberator is Freeverb-style:
+  eight damped comb lines and four allpass stages per channel. The factors are:
+  - Small Room: size 0.45, damping 1.3, decay 0.6.
+  - Vintage Plate (shown): size 1.0, damping 0.7, decay 1.0.
+  - Spring-inspired: size 0.8, damping 1.0, decay 0.8. Its allpass feedback is higher, so the reflections are smeared further.
+  - Hall: size 1.6, damping 0.8, decay 1.0.
+  - Tape Echo-inspired Ambience: size 1.2, damping 1.4, decay 0.9. Three fixed echoes of the input at 110, 230 and 370 ms
+    (gains 0.5, 0.35 and 0.2), lowpassed at 3 kHz.
+  - Lo-Fi Room: size 0.6, damping 1.2, decay 0.7. A lowpass at 4 kHz on the wet; the tone's cutoff applies if it is lower.
+  - Dark Space: size 1.3, damping 2.0, decay 1.0. A lowpass at 2.5 kHz on the wet.
+  The spring and tape echo types are approximations of those ideas, not models of hardware.
+- **Size:** scales the line lengths from 0.5 to 1.5 times, before the type's factor. The right channel's lines are longer by
+  23 samples at 44.1 kHz (scaled to the rate), so the two sides differ. A change glides over 0.1 s.
+- **Decay:** the reverberation time runs from 0.4 s at 0 % to 10 s at 100 % (on a log scale), times the type's factor. At 50 %
+  with Vintage Plate it is 2 s. Each comb's feedback is set from that time.
+- **Pre-Delay:** the reverberation starts after 0 to 250 ms. A change glides over 0.1 s.
+- **Damping:** each comb's feedback passes a one-pole lowpass, so the reflections lose their highs. The coefficient is Damping
+  times the type's factor, kept below 0.92. The level is set so that the power of the reverberation stays within 3 dB from no
+  damping to full damping.
+- **Diffusion:** the allpass stages have feedback Diffusion times 0.5 (times 0.6 for Spring-inspired). At 0 % they are skipped.
+- **Tone:** a 12 dB per octave lowpass on the wet, with its cutoff on a log scale from 800 Hz at 0 % to 20 kHz at 100 % (off
+  there). At the shown 50 % the cutoff is 4 kHz, so the default reverberation is darker than the dry signal. Whether that is
+  wanted is the owner's decision.
+- **Width:** mid and side of the reverberation. 0 % folds it to mono, 100 % leaves it unchanged, and 200 % doubles the side.
+  The dry signal is not affected.
+- **Dry and Wet:** the output is Dry times the input plus Wet times the reverberation. The shown values (Dry 100 %, Wet 30 %)
+  put the reverberation under the dry signal.
+- **Ducking:** while the input is loud, the reverberation is lowered by up to 18 dB at 100 %. The input level is followed with
+  a 5 ms attack and a 250 ms release. The ducking is full at an input of -20 dBFS.
+- **Latency and switching:** none. Off is bit-exact. Switching on clears the lines first, so audio from before a switch-off
+  does not come back as reverberation.
+- Not listened to. The readings above are the author's.
 
 ## Magnetic / Loss (phase 4a)
 

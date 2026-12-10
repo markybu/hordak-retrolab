@@ -1,5 +1,32 @@
 # Changelog
 
+## [Unreleased] — Phase 4b, 2026-12-10
+
+### Added
+- `hordak::dsp::SpaceReverb` (`Source/DSP/SpaceReverb.*`): the space, a Freeverb-style reverberator with eight damped comb
+  lines and four allpass stages per channel, a pre-delay, a tone lowpass, width (mid and side), ducking, and dry and wet
+  gains. Seven types (Small Room, Vintage Plate, Spring-inspired, Hall, Tape Echo-inspired Ambience, Lo-Fi Room, Dark Space)
+  set its size, damping and decay, and a few switches. It adds no latency.
+- Twelve parameters: Space On, Type, Size, Decay, Pre-Delay, Damping, Diffusion, Tone, Width, Wet, Dry and Ducking. The switch
+  is off by default (proposed). The defaults are the screenshot values, with Vintage Plate as the type. The Pre-Delay range
+  (0 to 250 ms) and the Width range (0 to 200 %) are proposed.
+- Unit tests in `Tests/SpaceReverbTests.cpp` (14 sections): latency at 44.1, 48 and 96 kHz, the bit-exact off and dry-only
+  states, the pre-delay, the tail and its length, width, tone, ducking, every type staying finite and bounded, a mono reverb,
+  reset, switching on from silent memory, and the level at any damping. Two parameter sections in `Tests/DSPTests.cpp`. The
+  layout registers 99 parameters.
+
+### Changed
+- The chain runs the space between the magnetic loss and the tape filter, as in the target design. The chain latency is
+  unchanged: 342 samples at 48 kHz.
+- `HordakTests`: 184 suites, all passing on GCC 13.3 and Clang 18.1.
+
+### Known limitations
+- Nothing has been listened to. The readings of the seven types, of Tone and Ducking, and the defaults are the author's
+  (see Docs/PARAMETERS.md, Phase 4b notes).
+- At the shown Tone of 50 %, the wet is lowpassed at 4 kHz, so the default sound is darker than the dry signal. The owner
+  should say whether that is wanted.
+- The spring and tape echo types are approximations of those ideas, not models of hardware.
+
 ## [Unreleased] — Phase 4a, 2026-12-09
 
 ### Added

@@ -1,11 +1,11 @@
 # HORDAK RETROLAB — Project Status
 
-Last updated: 2026-12-09.
+Last updated: 2026-12-10.
 
 ## Current phase
 
-**Phase 4a — magnetic loss and tape filter: built and tested on Linux x86_64 with GCC 13.3 and Clang 18.1.**
-The previous checkpoint is the commit "Phase 3c: tape stop, 2 parameters, unit tests" (`de5e1ff`). This checkpoint is the newest commit on `main`.
+**Phase 4b — space (reverb): built and tested on Linux x86_64 with GCC 13.3 and Clang 18.1.**
+The previous checkpoint is the commit "Phase 4a: magnetic loss and tape filter, 14 parameters, unit tests" (`1850f83`). This checkpoint is the newest commit on `main`.
 
 ## What this repository is
 
@@ -66,6 +66,13 @@ reference for names and values.
 | Unit tests, Clang 18.1, Phase 4a | `HordakTests`: 168 suites, 0 failures. `ctest`: 1 of 1 passed |
 | Mutation check, Phase 4a | With the two switch-on resets removed, the two switch-on tests fail. With them restored, they pass |
 | Standalone run, GCC, Phase 4a | Under Xvfb: still running at 15 s (exit 124), no crash. The ALSA message about `/dev/snd/seq` is expected. The magnetic loss and the filter are off by default |
+| Release build, GCC 13.3, Phase 4b | First build: 19 steps, with 1 warning: `-Wfloat-equal` in a test helper. Fixed. Later builds: 0 warnings. Full build of all targets at the checkpoint: 0 errors, 0 warnings |
+| Unit tests, GCC 13.3, Phase 4b | `HordakTests`: 184 suites, 0 failures. `ctest`: 1 of 1 passed |
+| Release build, Clang 18.1, Phase 4b | Full build of all targets: 10 steps, 0 errors, 0 warnings |
+| Unit tests, Clang 18.1, Phase 4b | `HordakTests`: 184 suites, 0 failures. `ctest`: 1 of 1 passed |
+| Sanitizers, GCC 13.3, Phase 4b | AddressSanitizer and UBSan on all 29 DSP, parameter and test translation units: 184 suites, 0 failures, no sanitizer report. A narrower run had found a read one sample past the end of a delay line (fixed) |
+| Mutation check, Phase 4b | With the switch-on reset removed, "the reverb rang with audio from before the switch-off" fails. With it restored, all pass |
+| Standalone run, GCC, Phase 4b | Under Xvfb: still running at 15 s (exit 124), no crash. The ALSA message about `/dev/snd/seq` is expected. The space is off by default, so this run covers the pass-through path; the reverb is covered by the unit tests and the sanitizer run |
 | Backups | `Scripts/backup.sh`: zip includes `.git`, `unzip -t` passes, SHA-256 written |
 
 ## Not yet verified
@@ -82,16 +89,17 @@ reference for names and values.
   author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Phase 3b notes).
 - **Tape stop sound:** nobody has listened to it. Its readings are the author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Phase 3c notes).
 - **Magnetic loss and tape filter sound:** nobody has listened to them. Their readings are the author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Phase 4a notes).
+- **Space sound:** nobody has listened to it. Its readings are the author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Phase 4b notes).
 - **Windows 10/11 build:** not built. This environment is Linux only.
 - **macOS Intel and Apple Silicon builds:** not built.
 - **Steinberg VST3 validator and pluginval:** not run. `pluginval` is not installed here. Planned for Phase 6.
 - **Ableton Live 11 and 12 loading:** not tested. Requires those DAWs.
 - **Audio processing:** input gain, output gain, the noise generator, the tape preamp, mechanics and wear, wow and flutter,
-  the stereo module and the global stereo width, analog drift, saturation, digital degradation, the codec, the tape stop, the magnetic loss and the tape filter. Space,
-  space and the master controls are not implemented yet.
-- **Parameters:** 87 of 107 registered (`inputGain`, `outputGain`, the 12 noise parameters, the 10 saturation parameters,
+  the stereo module and the global stereo width, analog drift, saturation, digital degradation, the codec, the tape stop, the magnetic loss, the space and the tape filter. The master
+  controls (phase 4c) are not implemented yet.
+- **Parameters:** 99 of 107 registered (`inputGain`, `outputGain`, the 12 noise parameters, the 10 saturation parameters,
   the 16 digital and codec parameters, the 18 tape preamp, wear and mechanics parameters, and the 13 wow and flutter, stereo
-  and global parameters, the 2 tape stop parameters, and the 9 magnetic loss and 5 tape filter parameters). The other 20 are listed in [Docs/PARAMETERS.md](Docs/PARAMETERS.md) with proposed IDs and ranges.
+  and global parameters, the 2 tape stop parameters, the 9 magnetic loss and 5 tape filter parameters, and the 12 space parameters). The other 8 are the master controls and the global magnitude, dry/wet and bypass (phase 4c), listed in [Docs/PARAMETERS.md](Docs/PARAMETERS.md) with proposed IDs and ranges.
   The earlier IDs are not available.
 
 ## Owner decisions still open
@@ -140,6 +148,14 @@ reference for names and values.
      level loss (up to -6 dB), the volume wander (up to 1.5 dB at about 3 Hz) and the high-frequency loss (20 kHz towards 3 kHz).
    - The tape filter's tilt (up to 6 dB around 1 kHz, positive is brighter) and the Resonance range (Q from 0.71 to 4).
    - The ranges: the cutoffs (20 Hz to 20 kHz), the Tilt (-100 to +100) and the switches' default, off, are proposals.
+
+13. **Phase 4b space readings and choices:** confirm after listening.
+   - The seven types and their factors (size, damping, decay), the spring's higher allpass feedback, the tape echo's three
+     echoes and the Lo-Fi and Dark Space lowpasses are the author's readings. The default, Vintage Plate, is the shown value.
+   - At the shown Tone of 50 %, the wet is lowpassed at 4 kHz, so the default sound is darker than the dry signal. Decide
+     whether the default should be brighter.
+   - The Pre-Delay range (0 to 250 ms), the Width range (0 to 200 %), the ducking depth (18 dB at 100 %) and the switch's
+     default, off, are proposals. The switch's state is not clear on the screenshot.
 
 ## Build on Linux (Ubuntu 24.04, x86_64)
 

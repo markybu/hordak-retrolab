@@ -121,4 +121,19 @@ namespace hordak::params::id
     inline constexpr const char* tapeFilterHighPass  = "tapeFilterHighPass";
     inline constexpr const char* tapeFilterResonance = "tapeFilterResonance";
     inline constexpr const char* tapeFilterTilt      = "tapeFilterTilt";
+
+    // Space (phase 4b). Module ON first, then Type, Size, Decay, Pre-delay, Damping, Diffusion, Tone, Width, Wet, Dry and
+    // Ducking, in the order of Docs/PARAMETERS.md.
+    inline constexpr const char* spaceOn        = "spaceOn";
+    inline constexpr const char* spaceType      = "spaceType";
+    inline constexpr const char* spaceSize      = "spaceSize";
+    inline constexpr const char* spaceDecay     = "spaceDecay";
+    inline constexpr const char* spacePreDelay  = "spacePreDelay";
+    inline constexpr const char* spaceDamping   = "spaceDamping";
+    inline constexpr const char* spaceDiffusion = "spaceDiffusion";
+    inline constexpr const char* spaceTone      = "spaceTone";
+    inline constexpr const char* spaceWidth     = "spaceWidth";
+    inline constexpr const char* spaceWet       = "spaceWet";
+    inline constexpr const char* spaceDry       = "spaceDry";
+    inline constexpr const char* spaceDucking   = "spaceDucking";
 }

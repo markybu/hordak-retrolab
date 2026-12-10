@@ -132,6 +132,20 @@ private:
     std::atomic<float>* tapeFilterHighPass = nullptr;
     std::atomic<float>* tapeFilterResonance = nullptr;
     std::atomic<float>* tapeFilterTilt = nullptr;
+
+    // Space (phase 4b).
+    std::atomic<float>* spaceOn = nullptr;
+    std::atomic<float>* spaceType = nullptr;
+    std::atomic<float>* spaceSize = nullptr;
+    std::atomic<float>* spaceDecay = nullptr;
+    std::atomic<float>* spacePreDelay = nullptr;
+    std::atomic<float>* spaceDamping = nullptr;
+    std::atomic<float>* spaceDiffusion = nullptr;
+    std::atomic<float>* spaceTone = nullptr;
+    std::atomic<float>* spaceWidth = nullptr;
+    std::atomic<float>* spaceWet = nullptr;
+    std::atomic<float>* spaceDry = nullptr;
+    std::atomic<float>* spaceDucking = nullptr;
 };
 
 } // namespace hordak::params

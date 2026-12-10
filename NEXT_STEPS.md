@@ -1,8 +1,8 @@
 # Next Steps
 
-Resume from the last verified checkpoint: **Phase 4a** (magnetic loss and tape filter), committed as
-"Phase 4a: magnetic loss and tape filter, 14 parameters, unit tests". The previous checkpoint is
-Phase 3c (`de5e1ff`).
+Resume from the last verified checkpoint: **Phase 4b** (space), committed as
+"Phase 4b: space (reverb), 12 parameters, unit tests". The previous checkpoint is
+Phase 4a (`1850f83`).
 
 ## Parameter list
 
@@ -65,8 +65,9 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
 
 - **4a (done): magnetic loss (9) and tape filter (5).** The magnetic loss sits after the codec, and the tape filter after it,
   before the output gain. The readings are open: the owner listens and confirms them (PROJECT_STATUS.md, decision 12).
-- **4b: space (12).** A `SpaceEngine` between the magnetic loss and the tape filter. The space's design (the seven types, the
-  decay, pre-delay, damping and diffusion) is the author's to write, and needs its own notes in Docs/PARAMETERS.md.
+- **4b (done): space (12).** A `SpaceReverb` between the magnetic loss and the tape filter: a Freeverb-style reverberator
+  with seven types, pre-delay, tone, width, ducking, and dry and wet. The readings are the author's and open: the owner listens
+  and confirms them (PROJECT_STATUS.md, decision 13).
 - **4c: master (5), and the global magnitude, dry/wet and bypass (3).** The master controls (protection, drive, tone, low and
   high cut) and the global controls wrap the chain. Magnitude scales every module, which is why 4a's Intensity is not the
   overall scale.
@@ -95,6 +96,7 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
 - **Wow and flutter, stereo and analog drift:** the owner listens and confirms (see PROJECT_STATUS.md, decision 10).
 - **Tape stop:** the owner listens and confirms (see PROJECT_STATUS.md, decision 11).
 - **Magnetic loss and tape filter:** the owner listens and confirms (see PROJECT_STATUS.md, decision 12).
+- **Space:** the owner listens and confirms (see PROJECT_STATUS.md, decision 13).
 - **Off-site copy (push):** blocked. The owner asked for a push on 2026-12-07, so the code is not lost again. This session has no
   access to `markybu/hordak-retrolab`: `add_repo` reports it as not found or not accessible, and `list_repos` shows no repository
   matching "hordak". To finish: the owner connects GitHub in claude.ai Settings → Connectors and grants access to that repository

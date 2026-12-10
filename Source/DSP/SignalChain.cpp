@@ -18,6 +18,7 @@ void SignalChain::prepare (double sampleRate, int maxBlockSize, int numChannels)
     digital.prepare (sampleRate, maxBlockSize, numChannels);
     codec.prepare (sampleRate, maxBlockSize, numChannels);
     magneticLoss.prepare (sampleRate, maxBlockSize, numChannels);
+    spaceReverb.prepare (sampleRate, maxBlockSize, numChannels);
     tapeFilter.prepare (sampleRate, maxBlockSize, numChannels);
     globalStereo.prepare (sampleRate);
     analogDrift.prepare (sampleRate);
@@ -38,6 +39,7 @@ void SignalChain::reset()
     digital.reset();
     codec.reset();
     magneticLoss.reset();
+    spaceReverb.reset();
     tapeFilter.reset();
     globalStereo.reset();
     analogDrift.reset();
@@ -72,6 +74,7 @@ void SignalChain::setSettings (const SignalSettings& newSettings) noexcept
     digital.setSettings (newSettings.digital);
     codec.setSettings (newSettings.codec);
     magneticLoss.setSettings (newSettings.magneticLoss);
+    spaceReverb.setSettings (newSettings.space);
     tapeFilter.setSettings (newSettings.tapeFilter);
     globalStereo.setWidth (newSettings.globalStereoWidth);
     analogDrift.setAmount (newSettings.analogDrift);
@@ -96,6 +99,7 @@ void SignalChain::process (juce::AudioBuffer<float>& buffer) noexcept
     digital.process (buffer);
     codec.process (buffer);
     magneticLoss.process (buffer);
+    spaceReverb.process (buffer);
     tapeFilter.process (buffer);
     outputStage.process (buffer);
 
@@ -112,7 +116,7 @@ int SignalChain::getLatencySamples() const noexcept
     return preamp.getLatencySamples() + noise.getLatencySamples() + mechanics.getLatencySamples()
          + wowFlutter.getLatencySamples() + stereo.getLatencySamples() + wear.getLatencySamples()
          + tapeStop.getLatencySamples() + saturation.getLatencySamples() + digital.getLatencySamples() + codec.getLatencySamples()
-         + magneticLoss.getLatencySamples() + tapeFilter.getLatencySamples();
+         + magneticLoss.getLatencySamples() + spaceReverb.getLatencySamples() + tapeFilter.getLatencySamples();
 }
 
 } // namespace hordak::dsp

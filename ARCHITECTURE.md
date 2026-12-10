@@ -11,18 +11,17 @@ Global sections wrap the chain: MAGNITUDE, DRY/WET, input and output gain, stere
 
 Modules are independent processors behind one interface. The chain order is stored as data, so reordering later does not require rewriting the DSP engine.
 
-This section is the target design. In code today (Phase 4a), these run in one fixed order:
+This section is the target design. In code today (Phase 4b), these run in one fixed order:
 
 ```
 INPUT GAIN → PREAMP → NOISE (Pre) → MECHANICS → WOW/FLUTTER → STEREO → WEAR → TAPE STOP → SATURATION → DIGITAL → CODEC
-           → MAGNETIC LOSS → TAPE FILTER → OUTPUT GAIN → NOISE (Post) → ANALOG DRIFT → GLOBAL STEREO WIDTH
+           → MAGNETIC LOSS → SPACE → TAPE FILTER → OUTPUT GAIN → NOISE (Post) → ANALOG DRIFT → GLOBAL STEREO WIDTH
 ```
 
 The noise sits before the mechanics and the output gain (routing Pre), or after the output gain (routing Post).
-The tape stop (phase 3c) sits after the tape wear and before the saturation. The magnetic loss and the tape filter (phase 4a)
-sit after the codec. Space (phase 4b) goes between them.
+The tape stop (phase 3c) sits after the tape wear and before the saturation. The magnetic loss (phase 4a) sits after the codec, then space (phase 4b), then the tape filter (phase 4a).
 
-## Current state (Phase 4a)
+## Current state (Phase 4b)
 
 ```
 Hordak-RetroLab/
@@ -46,6 +45,7 @@ Hordak-RetroLab/
 │   │   ├── DigitalDegradation.h/.cpp  sample-rate reduction, bit depth, jitter, hiss (a ModuleBase)
 │   │   ├── Codec.h/.cpp            bandwidth lowpass and allpass smear (a ModuleBase)
 │   │   ├── MagneticLoss.h/.cpp     magnetic loss: head gap, level loss, print-through, HF loss, wander, dropouts (a ModuleBase)
+│   │   ├── SpaceReverb.h/.cpp      space: a Freeverb-style reverberator with seven types (a ModuleBase)
 │   │   ├── TapeFilter.h/.cpp       high pass and low pass with resonance, and a tilt (a ModuleBase)
 │   │   ├── AnalogDrift.h/.cpp      slow level and tone drift, with no ON switch (not a ModuleBase)
 │   │   └── SignalChain.h/.cpp      the chain, in the order above
@@ -62,6 +62,7 @@ Hordak-RetroLab/
 │   ├── TapeStopTests.cpp           HordakTests: the tape stop
 │   ├── MagneticLossTests.cpp       HordakTests: the magnetic loss
 │   ├── TapeFilterTests.cpp         HordakTests: the tape filter
+│   ├── SpaceReverbTests.cpp        HordakTests: the space reverb
 │   └── PlaybackTests.cpp           HordakTests: wow and flutter, the stereo module, the global width, analog drift
 ├── Scripts/
 │   └── backup.sh                   zip backup of the repository, including .git
@@ -95,7 +96,7 @@ Namespaces: the code is in `hordak::dsp` and `hordak::params`. The generated `Ju
   saturation parameters, the eleven digital degradation parameters, the five codec parameters, the eighteen
   tape preamp, wear and mechanics parameters, and the thirteen wow and flutter, stereo and global parameters
   (71 of 107, see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)). Phase 3c adds the two tape stop parameters (73), and phase 4a
-  adds the nine magnetic loss and five tape filter parameters (87 of 107).
+  adds the nine magnetic loss and five tape filter parameters (87 of 107), and phase 4b adds the twelve space parameters (99 of 107).
 - The earlier parameter IDs are not available, so the IDs are new. Sessions saved with the earlier
   version need a mapping from the earlier IDs before they restore (see [NEXT_STEPS.md](NEXT_STEPS.md)).
 - State is saved as XML from `apvts.copyState()` (`copyXmlToBinary`) and restored with
@@ -118,13 +119,13 @@ Namespaces: the code is in `hordak::dsp` and `hordak::params`. The generated `Ju
 | Stereo width (module and global) | `Source/DSP/StereoWidth.*` | 3b (done) |
 | Analog drift | `Source/DSP/AnalogDrift.*` | 3b (done) |
 | Tape stop (buffered) | `Source/DSP/TapeStop.*` | 3c (done) |
-| Space / reverb | `Source/DSP/SpaceEngine.*` | 4b |
+| Space (reverb) | `Source/DSP/SpaceReverb.*` | 4b (done) |
 | Magnetic / loss | `Source/DSP/MagneticLoss.*` | 4a (done) |
 | Tape filter | `Source/DSP/TapeFilter.*` | 4a (done) |
 | UI | `Source/UI/*` | 5 |
+| Presets | `Source/Presets/*` | not yet scheduled |
 
 The tape stop is not a `ModuleBase`. Its switch restarts the tape instead of bypassing it, so the module runs whether the switch is on or off.
-| Presets | `Source/Presets/*` | not yet scheduled |
 
 The file layout follows the master specification. It is adjusted when a reason is recorded in
 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).

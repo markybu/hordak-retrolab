@@ -40,6 +40,7 @@ set(HORDAK_DSP_SOURCES
     Source/DSP/Codec.cpp
     Source/DSP/MagneticLoss.cpp
     Source/DSP/TapeFilter.cpp
+    Source/DSP/SpaceReverb.cpp
     Source/DSP/SignalChain.cpp)
 
 set(HORDAK_PARAMETER_SOURCES
@@ -118,6 +119,7 @@ target_sources(HordakTests
         Tests/TapeStopTests.cpp
         Tests/MagneticLossTests.cpp
         Tests/TapeFilterTests.cpp
+        Tests/SpaceReverbTests.cpp
         ${HORDAK_DSP_SOURCES}
         ${HORDAK_PARAMETER_SOURCES})
 
