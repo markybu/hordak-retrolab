@@ -1,5 +1,7 @@
 #include "TopBar.h"
 
+#include <BinaryData.h>
+
 #include "HordakLookAndFeel.h"
 #include "Parameters/ParameterIDs.h"
 
@@ -17,6 +19,10 @@ TopBar::TopBar (HordakRetroLabProcessor& processor)
     bypass.setClickingTogglesState (true);
     bypassAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (processor.apvts, hordak::params::id::bypass, bypass);
 
+    // The Hordak Records logo, as it is in Resources/hordak_records_logo.png, compiled in by juce_add_binary_data.
+    logo = juce::ImageFileFormat::loadFrom (BinaryData::hordak_records_logo_png,
+                                            static_cast<size_t> (BinaryData::hordak_records_logo_pngSize));
+
     addAndMakeVisible (title);
     addAndMakeVisible (bypass);
     addAndMakeVisible (presets);
@@ -24,20 +30,13 @@ TopBar::TopBar (HordakRetroLabProcessor& processor)
 
 void TopBar::paint (juce::Graphics& g)
 {
-    if (logoArea.isEmpty())
+    if (logoArea.isEmpty() || ! logo.isValid())
         return;
 
-    const auto bounds = logoArea.toFloat();
-
-    g.setColour (palette::copper.withAlpha (0.25f));
-    g.fillEllipse (bounds);
-
-    g.setColour (palette::copper);
-    g.drawEllipse (bounds.reduced (1.0f), 1.5f);
-
-    g.setColour (palette::cream);
-    g.setFont (juce::Font (juce::FontOptions (bounds.getHeight() * 0.42f).withStyle ("Bold")));
-    g.drawText ("H", bounds, juce::Justification::centred, false);
+    // The logo keeps its own transparent edges. It is scaled, without changing its proportions, into the square at the left.
+    g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
+    g.drawImageWithin (logo, logoArea.getX(), logoArea.getY(), logoArea.getWidth(), logoArea.getHeight(),
+                       juce::RectanglePlacement::centred, false);
 }
 
 void TopBar::resized()

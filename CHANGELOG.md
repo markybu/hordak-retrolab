@@ -3,7 +3,7 @@
 ## [Unreleased] — Phase 5, 2026-12-12
 
 ### Added
-- The interface, in `Source/UI/`: a top bar (a placeholder logo, the title, the A and B snapshots, and BYPASS), three tabs
+- The interface, in `Source/UI/`: a top bar (the Hordak Records logo, the title, the A and B snapshots, and BYPASS), three tabs
   (MODULES, TAPE and VINYL) on `juce::TabbedComponent`, the IN and OUT meters, a global bar with seven knobs, and a footer.
   The footer has the snapshot copies, a morph slider, the zoom buttons (100 %, 125 % and 150 %), and a fit-to-width button.
   Free resizing is kept.
@@ -34,7 +34,6 @@
   author's (see Docs/PARAMETERS.md, Vinyl and Envelope follower).
 - The processor's MIDI learn and morph logic is not in `HordakTests`. It was checked by review and by the Standalone run. No
   MIDI device was available.
-- The logo is a placeholder: an "H" in a circle.
 - The sanitizers were not run on the Phase 5 code.
 - Phase 5 is one commit, not the five checkpoints the brief planned (see PROJECT_STATUS.md).
 

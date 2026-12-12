@@ -87,7 +87,7 @@ Hordak-RetroLab/
 │       ├── ControlPages.h/.cpp     the three pages in a juce::TabbedComponent
 │       ├── MeterComponent.h/.cpp   the IN and OUT meters; MeterBallistics.h, the fall of the peaks
 │       ├── GlobalBar.h/.cpp        the seven global knobs
-│       ├── TopBar.h/.cpp           the top bar (plugin only): the logo placeholder, the title, A, B and BYPASS
+│       ├── TopBar.h/.cpp           the top bar (plugin only): the Hordak Records logo, the title, A, B and BYPASS
 │       ├── PresetBrowser.h/.cpp    the A and B buttons (plugin only; they use the processor's snapshots)
 │       ├── FooterBar.h/.cpp        copy A → B and B → A, the morph slider, Clear MIDI Map, zoom and fit (plugin only)
 │       └── SnapshotSlots.h         the A and B slot logic, as a template with no JUCE dependency, so it is testable
@@ -107,6 +107,7 @@ Hordak-RetroLab/
 │   ├── VinylTests.cpp              HordakTests: the vinyl engine and the envelope follower (phase 5)
 │   ├── ParameterTests.cpp          HordakTests: the vinyl parameters, preset compatibility, the morph and the state (phase 5)
 │   └── UiTests.cpp                 HordakTests: the controls, the pages, the tabs at four scales, the snapshot slots (phase 5)
+├── Resources/                      the Hordak Records logo, compiled into the plugin by juce_add_binary_data
 ├── Scripts/
 │   └── backup.sh                   zip backup of the repository, including .git
 ├── Docs/

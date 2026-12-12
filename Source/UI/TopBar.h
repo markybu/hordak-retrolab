@@ -9,8 +9,7 @@ namespace hordak::ui
 {
 
 //==============================================================================
-// The strip across the top of the window: the logo, the name, the snapshot buttons A and B, and BYPASS. The logo is a
-// placeholder until the owner's logo file is added.
+// The strip across the top of the window: the Hordak Records logo, the name, the snapshot buttons A and B, and BYPASS.
 class TopBar final : public juce::Component
 {
 public:
@@ -27,6 +26,7 @@ private:
     juce::TextButton bypass;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> bypassAttachment;
     PresetBrowser presets;
+    juce::Image logo;   // the Hordak Records logo, decoded once when the bar is made
     juce::Rectangle<int> logoArea;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TopBar)

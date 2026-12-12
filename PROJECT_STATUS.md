@@ -86,6 +86,10 @@ reference for names and values.
 | Standalone run, GCC, Phase 5 | Final binary, `xvfb-run -a timeout 15`: still running at 15 s (exit 124), no crash. The ALSA message about `/dev/snd/seq` is expected. Window captured after the last layout change (MODULES page): top bar, tabs, cards, meters, global bar and footer in place |
 | Release build, Clang 18.1, Phase 5 | Full build of all targets after the last change: 14 steps, 0 errors, 0 warnings. The first Clang build reported two warnings, an unused private field in `ModuleCard`, which was removed |
 | Unit tests, Clang 18.1, Phase 5 | `HordakTests`: 227 suites, 0 failures, exit 0. `ctest`: 1 of 1 passed |
+| Logo, Phase 5 follow-up | `Resources/hordak_records_logo.png` is byte-identical to the file the owner sent (SHA-256 `d44bbf44…90eb`). It is compiled in with `juce_add_binary_data` and drawn in the top bar, which the window capture shows |
+| Release build, GCC 13.3, logo follow-up | Full build of all targets after the change: 104 steps, 0 errors, 0 warnings. `HordakTests`: 227 suites, 0 failures. `ctest`: 1 of 1 passed |
+| Release build, Clang 18.1, logo follow-up | Full build of all targets after the change: 104 steps, 0 errors, 0 warnings. `HordakTests`: 227 suites, 0 failures. `ctest`: 1 of 1 passed |
+| Standalone run, GCC, logo follow-up | Final binary, `xvfb-run -a timeout 15`: still running at 15 s (exit 124), no crash |
 | Backups | `Scripts/backup.sh`: zip includes `.git`, `unzip -t` passes, SHA-256 written |
 
 ## Not yet verified
@@ -97,7 +101,6 @@ reference for names and values.
   `HordakTests`, and there is no MIDI device here, so no controller has been tested. The morph's arithmetic is unit-tested
   (`TestMorph_Interpolates`), and the slot logic through `SnapshotSlots` (in `UiTests`).
 - **HiDPI:** the tabs were checked by test at 100 %, 125 %, 150 % and 200 % scale, with no overlap. Nothing was checked on a real HiDPI display.
-- **Logo:** the top bar shows a placeholder "H". The owner's logo file is not in the repository.
 - **Sanitizers, Phase 5:** not run. The vinyl engine and the vinyl mode of the noise engine have not been through AddressSanitizer
   or UBSan. The Phase 4c run predates them.
 - **Noise sound:** the levels were set by measurement (RMS at full amount), not by listening. The
@@ -200,7 +203,8 @@ reference for names and values.
    - Envelope follower: the 5 ms attack and 200 ms release are fixed. Decide whether they should be controls.
    - Latency: the plugin now reports 732 samples at 48 kHz (about 15 ms). 336 of them come from the vinyl section, even when it is
      unused. Decide whether the section should be skipped at its neutral settings. That needs a crossfade when a control moves.
-   - Logo: the top bar shows a placeholder "H". Send the logo file to replace it.
+   - Logo: the Hordak Records logo is in the top bar, unchanged (`Resources/hordak_records_logo.png`). The Standalone window
+     icon and the plugin's icon are not set. Decide whether the logo should be used for them too.
    - Layout: tabs in the order MODULES, TAPE, VINYL; the global bar and the footer below the pages. Confirm.
 
 ## Build on Linux (Ubuntu 24.04, x86_64)

@@ -70,6 +70,12 @@ set(HORDAK_UI_SHARED_SOURCES
 set(HORDAK_JUCE_GCC_FLAGS "$<$<COMPILE_LANG_AND_ID:CXX,GNU>:-Wno-dangling-reference>")
 
 #==============================================================================
+# The Hordak Records logo, shown in the top bar. It is compiled into the plugin exactly as it is in the file, so no image
+# file has to sit beside the plugin. JUCE makes it available as BinaryData::hordak_records_logo_png.
+juce_add_binary_data(HordakLogo
+    SOURCES Resources/hordak_records_logo.png)
+
+#==============================================================================
 # VST3 and Standalone plugin.
 juce_add_plugin(HordakRetroLab
     COMPANY_NAME                "Hordak"
@@ -120,6 +126,7 @@ target_link_libraries(HordakRetroLab
         juce::juce_dsp
         juce::juce_gui_basics
         juce::juce_gui_extra
+        HordakLogo
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags)
 

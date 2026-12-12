@@ -566,3 +566,21 @@ Layout:
 - AddressSanitizer and UBSan on the Phase 5 code: not run this phase. It is the next item in NEXT_STEPS.md.
 - MIDI learn with a real device, and a real HiDPI display: no such hardware here.
 - pluginval and the Steinberg VST3 validator: Phase 6.
+
+## 2026-12-12 — Top bar: the Hordak Records logo
+
+- The owner sent the Hordak Records logo (received as `hdk_color_transparent.png`) and asked that it stay as it is, and that
+  the plugin keep the name HORDAK RETROLAB. The file is copied byte for byte to `Resources/hordak_records_logo.png`: 1080 × 1080,
+  RGBA, transparent background, SHA-256 `d44bbf44d8435ab7e3d91d0ff201b38e6c5e654a8c9472013f719ea037590eb7`.
+- `juce_add_binary_data(HordakLogo ...)` compiles the file into the plugin, so no image has to sit beside it. `TopBar` decodes it
+  once and draws it into the square at the left of the bar, scaled without changing its proportions. It replaces the "H"
+  placeholder. The title stays "HORDAK RETROLAB", and the product name in CMake is unchanged.
+- The Standalone window icon and the plugin's icon are not set. Whether the logo should be used for them is an open decision.
+
+| Check | Result |
+|---|---|
+| Build, GCC 13.3 and Clang 18.1, all targets | 104 steps each, 0 errors, 0 warnings |
+| `HordakTests`, GCC and Clang | 227 suites, 0 failures |
+| `ctest`, GCC and Clang | 1 of 1 passed on both |
+| Standalone under `xvfb-run -a timeout 15`, GCC | exit 124 (still running), no crash |
+| Window capture | the logo at the top left, with its transparent edges over the dark bar |
