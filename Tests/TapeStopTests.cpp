@@ -2,6 +2,7 @@
 
 #include <JuceHeader.h>
 
+#include <algorithm>
 #include <cmath>
 #include <memory>
 #include <vector>
@@ -65,7 +66,7 @@ void runRange (dsp::TapeStop& tape, const std::vector<float>& input, size_t from
 
     for (size_t start = from; start < to; start += blockSize)
     {
-        const auto count = static_cast<int> (juce::jmin (to - start, static_cast<size_t> (blockSize)));
+        const auto count = static_cast<int> (std::min (to - start, static_cast<size_t> (blockSize)));
 
         buffer.setSize (2, count, false, false, true);
         buffer.copyFrom (0, 0, input.data() + start, count);

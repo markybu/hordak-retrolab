@@ -3,6 +3,7 @@
 
 #include <JuceHeader.h>
 
+#include <algorithm>
 #include <cmath>
 #include <memory>
 #include <vector>
@@ -50,7 +51,7 @@ std::vector<float> run (Processor& processor, const std::vector<float>& input)
 
     for (size_t start = 0; start < input.size(); start += testBlockSize)
     {
-        const auto count = static_cast<int> (juce::jmin (input.size() - start, static_cast<size_t> (testBlockSize)));
+        const auto count = static_cast<int> (std::min (input.size() - start, static_cast<size_t> (testBlockSize)));
 
         buffer.setSize (2, count, false, false, true);
         buffer.copyFrom (0, 0, input.data() + start, count);

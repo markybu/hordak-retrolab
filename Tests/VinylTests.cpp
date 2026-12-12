@@ -4,6 +4,7 @@
 
 #include <JuceHeader.h>
 
+#include <algorithm>
 #include <cmath>
 #include <functional>
 #include <memory>
@@ -54,7 +55,7 @@ std::vector<float> runVinyl (dsp::VinylEngine& engine, const std::vector<float>&
 
     for (size_t start = 0; start < input.size(); start += static_cast<size_t> (testBlock))
     {
-        const auto count = static_cast<int> (juce::jmin (input.size() - start, static_cast<size_t> (testBlock)));
+        const auto count = static_cast<int> (std::min (input.size() - start, static_cast<size_t> (testBlock)));
         schedule (engine, start);
 
         juce::AudioBuffer<float> buffer (2, count);
@@ -80,7 +81,7 @@ float largestStep (const std::vector<float>& signal, size_t from, size_t to)
 {
     float largest = 0.0f;
 
-    for (size_t n = juce::jmax<size_t> (from, 1); n < to; ++n)
+    for (size_t n = std::max<size_t> (from, 1); n < to; ++n)
         largest = juce::jmax (largest, std::abs (signal[n] - signal[n - 1]));
 
     return largest;
@@ -321,7 +322,7 @@ std::vector<float> runChain (dsp::SignalChain& chain, const std::vector<float>& 
 
     for (size_t start = 0; start < input.size(); start += static_cast<size_t> (testBlock))
     {
-        const auto count = static_cast<int> (juce::jmin (input.size() - start, static_cast<size_t> (testBlock)));
+        const auto count = static_cast<int> (std::min (input.size() - start, static_cast<size_t> (testBlock)));
         juce::AudioBuffer<float> buffer (2, count);
         buffer.copyFrom (0, 0, input.data() + start, count);
         buffer.copyFrom (1, 0, input.data() + start, count);

@@ -3,6 +3,7 @@
 
 #include <JuceHeader.h>
 
+#include <algorithm>
 #include <cmath>
 #include <memory>
 #include <vector>
@@ -48,7 +49,7 @@ std::vector<float> runChain (dsp::SignalChain& chain, const std::vector<float>& 
 
     for (size_t start = 0; start < input.size(); start += static_cast<size_t> (blockSize))
     {
-        const auto count = static_cast<int> (juce::jmin (input.size() - start, static_cast<size_t> (blockSize)));
+        const auto count = static_cast<int> (std::min (input.size() - start, static_cast<size_t> (blockSize)));
         juce::AudioBuffer<float> buffer (2, count);
 
         for (int ch = 0; ch < 2; ++ch)
