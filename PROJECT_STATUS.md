@@ -90,6 +90,8 @@ reference for names and values.
 | Release build, GCC 13.3, logo follow-up | Full build of all targets after the change: 104 steps, 0 errors, 0 warnings. `HordakTests`: 227 suites, 0 failures. `ctest`: 1 of 1 passed |
 | Release build, Clang 18.1, logo follow-up | Full build of all targets after the change: 104 steps, 0 errors, 0 warnings. `HordakTests`: 227 suites, 0 failures. `ctest`: 1 of 1 passed |
 | Standalone run, GCC, logo follow-up | Final binary, `xvfb-run -a timeout 15`: still running at 15 s (exit 124), no crash |
+| Icons, build | `Resources/hordak_records_icon_1024.png` (ICON_BIG) and `hordak_records_icon_256.png` (ICON_SMALL): the logo scaled, transparent background kept. Release build, GCC 13.3 and Clang 18.1: 44 steps each, 0 errors, 0 warnings. `HordakTests`: 227 suites, 0 failures on both. `ctest`: 1 of 1 passed on both |
+| Icons, Standalone run | GCC and Clang Standalone, `xvfb-run -a timeout 15`: still running at 15 s (exit 124), no crash, only the ALSA message |
 | Backups | `Scripts/backup.sh`: zip includes `.git`, `unzip -t` passes, SHA-256 written |
 
 ## Not yet verified
@@ -103,6 +105,10 @@ reference for names and values.
 - **HiDPI:** the tabs were checked by test at 100 %, 125 %, 150 % and 200 % scale, with no overlap. Nothing was checked on a real HiDPI display.
 - **Sanitizers, Phase 5:** not run. The vinyl engine and the vinyl mode of the noise engine have not been through AddressSanitizer
   or UBSan. The Phase 4c run predates them.
+- **Icons:** the window icon is set in code (`ComponentPeer::setIcon`, Standalone only), but it has not been seen on screen. The check
+  that reads the Linux window's icon property was refused by a safety rule and was not retried another way. The Windows and macOS
+  icon files are made only by the Windows and macOS builds (Phase 7). On macOS, JUCE also shows the logo as a small document icon
+  in the title bar.
 - **Noise sound:** the levels were set by measurement (RMS at full amount), not by listening. The
   owner needs to listen to the balance between the types.
 - **Saturation sound:** nobody has listened to it. The defaults, and the readings of Amount, Tone,
@@ -203,8 +209,10 @@ reference for names and values.
    - Envelope follower: the 5 ms attack and 200 ms release are fixed. Decide whether they should be controls.
    - Latency: the plugin now reports 732 samples at 48 kHz (about 15 ms). 336 of them come from the vinyl section, even when it is
      unused. Decide whether the section should be skipped at its neutral settings. That needs a crossfade when a control moves.
-   - Logo: the Hordak Records logo is in the top bar, unchanged (`Resources/hordak_records_logo.png`). The Standalone window
-     icon and the plugin's icon are not set. Decide whether the logo should be used for them too.
+   - Logo and icons: the Hordak Records logo is in the top bar, unchanged (`Resources/hordak_records_logo.png`). The owner was asked
+     whether it should also be the icon and replied "continue", which was taken as yes. It is now the icon of the Standalone window
+     (256 px, set at run time) and of the application and plugin files on Windows and macOS (`ICON_BIG` 1024 px, `ICON_SMALL`
+     256 px; transparent background kept). Decide whether the icon should have a solid background, as macOS icons usually do.
    - Layout: tabs in the order MODULES, TAPE, VINYL; the global bar and the footer below the pages. Confirm.
 
 ## Build on Linux (Ubuntu 24.04, x86_64)

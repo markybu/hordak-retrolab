@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased] — Icons from the logo, 2026-12-12
+
+### Added
+- Two sizes of the logo for the icons: `Resources/hordak_records_icon_1024.png` and `Resources/hordak_records_icon_256.png`,
+  scaled from the logo with the transparent background kept. They are `ICON_BIG` and `ICON_SMALL` in `juce_add_plugin`, so JUCE
+  makes the application and plugin icon files from them on Windows and macOS.
+- The Standalone window's icon is the 256 px logo, set once the window exists. A plugin inside a host leaves the host's window alone.
+
+### Not checked yet
+- The window icon on screen, and the Windows and macOS icon files (these are built only on those systems).
+
 ## [Unreleased] — Phase 5, 2026-12-12
 
 ### Added

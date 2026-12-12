@@ -122,7 +122,9 @@ shown values and phase. Still open:
   Each checkpoint zip also goes to the owner as a file.
 - **Vinyl, envelope follower and morph:** the owner listens and confirms (see PROJECT_STATUS.md, decision 15).
 - **Latency of 732 samples:** decide whether the vinyl section is skipped at its neutral settings (PROJECT_STATUS.md, decision 15).
-- **Icons:** the Standalone window icon and the plugin's icon are not set. The owner decides whether to use the Hordak Records logo for them.
+- **Icons:** the logo is the icon now (`ICON_BIG` and `ICON_SMALL`, and the Standalone window at run time). Not checked: the window icon
+  on screen, and the Windows and macOS icon files (Phase 7). Whether the icon has a solid background is the owner's decision
+  (PROJECT_STATUS.md, decision 15).
 - **Sanitizer run for Phase 5:** AddressSanitizer and UBSan on `VinylEngine` and the vinyl mode of `NoiseEngine`, as in Phase 4c.
 - **MIDI learn on a real device:** learn a knob on a MIDI device, and check that the assignment survives a save and a reload. This
   needs a machine with a MIDI device, so it is not done here.

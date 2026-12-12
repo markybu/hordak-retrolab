@@ -36,8 +36,10 @@ private:
 
     void zoomTo (int percent);
     void fitToWidth();
+    void applyStandaloneWindowIcon();
 
     HordakRetroLabProcessor& plugin;
+    bool windowIconApplied = false;
     hordak::ui::HordakLookAndFeel lookAndFeel;
     juce::TooltipWindow tooltips;
 

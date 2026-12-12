@@ -7,6 +7,13 @@ namespace
 // The layout was designed at this size (Docs/reference/ui-*.png); every other size scales from it.
 constexpr int designWidth = 1200;
 constexpr int designHeight = 756;
+
+// The Standalone window's icon: the logo at 256 px, the same artwork as the top bar's logo, scaled down.
+juce::Image loadWindowIcon()
+{
+    return juce::ImageFileFormat::loadFrom (BinaryData::hordak_records_icon_256_png,
+                                            static_cast<size_t> (BinaryData::hordak_records_icon_256_pngSize));
+}
 }
 
 HordakRetroLabEditor::HordakRetroLabEditor (HordakRetroLabProcessor& audioProcessor)
@@ -74,6 +81,9 @@ void HordakRetroLabEditor::timerCallback()
 {
     constexpr auto interval = 1.0 / 30.0;
 
+    // The window exists only once the editor is shown, so the icon is tried on each tick until it has been set once.
+    applyStandaloneWindowIcon();
+
     inMeter.pushPeak (plugin.takeInputPeak(), interval);
     outMeter.pushPeak (plugin.takeOutputPeak(), interval);
 
@@ -119,6 +129,20 @@ void HordakRetroLabEditor::fitToWidth()
 {
     // Keeps the width and sets the height to the layout's proportions.
     setSize (getWidth(), juce::roundToInt (static_cast<double> (getWidth()) * designHeight / designWidth));
+}
+
+void HordakRetroLabEditor::applyStandaloneWindowIcon()
+{
+    // Only the Standalone app owns its window; in a host the window belongs to the host, which sets its own icon.
+    if (windowIconApplied
+        || juce::PluginHostType::getPluginLoadedAs() != juce::AudioProcessor::wrapperType_Standalone)
+        return;
+
+    if (auto* peer = getPeer())
+    {
+        peer->setIcon (loadWindowIcon());
+        windowIconApplied = true;
+    }
 }
 
 void HordakRetroLabEditor::startMidiLearn (const juce::String& parameterId)

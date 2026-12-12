@@ -584,3 +584,32 @@ Layout:
 | `ctest`, GCC and Clang | 1 of 1 passed on both |
 | Standalone under `xvfb-run -a timeout 15`, GCC | exit 124 (still running), no crash |
 | Window capture | the logo at the top left, with its transparent edges over the dark bar |
+
+## 2026-12-12 — Icons from the logo
+
+- The owner was asked whether the logo should also be the window icon and the plugin's icon. The reply was "continue", which was
+  taken as yes.
+- How JUCE 9.0.5 uses the icon arguments (read in `extras/Build/CMake/JUCEUtils.cmake` and
+  `extras/Build/juce_build_tools/utils/juce_Icons.cpp`):
+  - macOS: `juceaide macicon` makes an `.icns` for the application and plugin bundles from both images.
+  - Windows: `juceaide winicon` makes `icon.ico` with the 16, 32, 48 and 256 px sizes. The VST3 folder gets it as `Plugin.ico`,
+    with a `desktop.ini`.
+  - Linux: JUCE writes no icon file.
+- The window icon: `ComponentPeer::setIcon` is public. On Linux it sets `_NET_WM_ICON`, on Windows `WM_SETICON`, and on macOS the
+  document icon in the title bar. JUCE's Standalone wrapper never calls it, so `PluginEditor` does, once the window exists. Only
+  the Standalone does this (`PluginHostType::getPluginLoadedAs() == wrapperType_Standalone`). A plugin inside a host keeps the
+  host's window.
+- The two icon files are the logo scaled with ImageMagick 6.9 (`convert -filter Lanczos -resize`), RGBA 8-bit, transparent
+  background kept. `Resources/hordak_records_logo.png` is unchanged (SHA-256 `d44bbf44…90eb`).
+- Not checked: the window icon on screen. Reading `_NET_WM_ICON` needs `xprop` or a Python X11 library. Installing one was refused
+  by a safety check, and the check was not retried another way. The Windows and macOS icon files are made only by those configures,
+  so they are not built here (Phase 7).
+
+| Check | Result |
+|---|---|
+| Icon files | 1024 and 256 px, square, RGBA, transparent corners (alpha 0), opaque centre |
+| Build, GCC 13.3 | 44 steps, 0 errors, 0 warnings |
+| Build, Clang 18.1 | 44 steps, 0 errors, 0 warnings |
+| `HordakTests`, GCC and Clang | 227 suites, 0 failures |
+| `ctest`, GCC and Clang | 1 of 1 passed |
+| Standalone under `xvfb-run -a timeout 15`, GCC and Clang | exit 124 (still running), no crash; only the ALSA message |

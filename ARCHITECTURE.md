@@ -40,7 +40,7 @@ Hordak-RetroLab/
 │   ├── PluginProcessor.h/.cpp      AudioProcessor: owns the APVTS, the cache and the SignalChain; the A and B snapshots, the
 │   │                               morph and MIDI learn; reads the host tempo; reports the meter peaks and modulation rates
 │   ├── PluginEditor.h/.cpp         the window: arranges the top bar, meters, pages, global bar and footer; the 30 Hz timer;
-│   │                               MIDI learn forwarding; zoom
+│   │                               MIDI learn forwarding; zoom; the Standalone window icon
 │   ├── DSP/
 │   │   ├── DspCommon.h             Rng, one-pole filters, RBJ biquad, SampleDelay (hordak::dsp)
 │   │   ├── ModuleBase.h/.cpp       module contract: prepare, process, reset, latency, ON/OFF crossfade
@@ -107,7 +107,7 @@ Hordak-RetroLab/
 │   ├── VinylTests.cpp              HordakTests: the vinyl engine and the envelope follower (phase 5)
 │   ├── ParameterTests.cpp          HordakTests: the vinyl parameters, preset compatibility, the morph and the state (phase 5)
 │   └── UiTests.cpp                 HordakTests: the controls, the pages, the tabs at four scales, the snapshot slots (phase 5)
-├── Resources/                      the Hordak Records logo, compiled into the plugin by juce_add_binary_data
+├── Resources/                      the Hordak Records logo (compiled into the plugin by juce_add_binary_data), and its icon sizes, 1024 and 256 px (ICON_BIG and ICON_SMALL)
 ├── Scripts/
 │   └── backup.sh                   zip backup of the repository, including .git
 ├── Docs/
@@ -127,6 +127,8 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
 - `PluginEditor` sets the LookAndFeel on the window, so every child inherits it. It creates the tooltip window, the top bar, the
   IN and OUT meters, the three pages, the global bar and the footer. It arranges them in proportion to the window: the top bar 9.5 %
   of the height, the footer 3.3 %, the global bar 12.2 %, the meters 5.5 % of the width each, and the pages take the rest.
+- In the Standalone app only, the timer also gives the window its icon (the 256 px logo) once the window exists. A plugin inside a
+  host leaves the host's window alone.
 - A timer at 30 Hz pushes the meter peaks into the meters, sets the dim state of the pages from BYPASS, refreshes the top bar, the
   footer and the knobs' tooltips, and gives each modulated knob its pulse rate from the DSP.
 - Each page is a `PanelBase`, and its cards are laid out from fractions of its own size. The only fixed sizes are the minimum text

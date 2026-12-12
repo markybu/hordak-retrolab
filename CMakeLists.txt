@@ -71,17 +71,23 @@ set(HORDAK_JUCE_GCC_FLAGS "$<$<COMPILE_LANG_AND_ID:CXX,GNU>:-Wno-dangling-refere
 
 #==============================================================================
 # The Hordak Records logo, shown in the top bar. It is compiled into the plugin exactly as it is in the file, so no image
-# file has to sit beside the plugin. JUCE makes it available as BinaryData::hordak_records_logo_png.
+# file has to sit beside the plugin. JUCE makes it available as BinaryData::hordak_records_logo_png. The 256 px file is the
+# same logo scaled down; the Standalone window uses it as its icon (see PluginEditor.cpp).
 juce_add_binary_data(HordakLogo
-    SOURCES Resources/hordak_records_logo.png)
+    SOURCES Resources/hordak_records_logo.png
+            Resources/hordak_records_icon_256.png)
 
 #==============================================================================
-# VST3 and Standalone plugin.
+# VST3 and Standalone plugin. ICON_BIG (1024 px) and ICON_SMALL (256 px) are the same logo scaled for the icon files that
+# JUCE builds on Windows and macOS. Linux gets no icon file from JUCE, which is why the Standalone window also sets its icon
+# at run time.
 juce_add_plugin(HordakRetroLab
     COMPANY_NAME                "Hordak"
     PLUGIN_MANUFACTURER_CODE    Hdrk
     PLUGIN_CODE                 Hrlb
     PRODUCT_NAME                "HORDAK RETROLAB"
+    ICON_BIG                    "${CMAKE_CURRENT_SOURCE_DIR}/Resources/hordak_records_icon_1024.png"
+    ICON_SMALL                  "${CMAKE_CURRENT_SOURCE_DIR}/Resources/hordak_records_icon_256.png"
     FORMATS                     VST3 Standalone
     IS_SYNTH                    FALSE
     NEEDS_MIDI_INPUT            TRUE
