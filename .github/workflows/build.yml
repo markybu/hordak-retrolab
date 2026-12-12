@@ -44,6 +44,9 @@ jobs:
       - name: Unit tests
         run: ctest --test-dir build -C Release --output-on-failure
 
+      - name: List the plugin files, including the icon
+        run: Get-ChildItem -Recurse -Path "build/HordakRetroLab_artefacts/Release/VST3/HORDAK RETROLAB.vst3" | ForEach-Object { "{0,10} {1}" -f $_.Length, $_.FullName }
+
       - name: Keep the plugin and the Standalone app
         uses: actions/upload-artifact@v4
         with:
@@ -71,6 +74,9 @@ jobs:
 
       - name: Unit tests
         run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: List the plugin files, including the icon
+        run: find "build/HordakRetroLab_artefacts/Release/VST3/HORDAK RETROLAB.vst3" -type f -exec ls -l {} +
 
       - name: Keep the plugin and the Standalone app
         uses: actions/upload-artifact@v4
