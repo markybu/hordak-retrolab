@@ -4,8 +4,11 @@ Last updated: 2026-12-12.
 
 ## Current phase
 
-**Phase 5 — interface, vinyl section, envelope follower and usability: built and tested on Linux x86_64 with GCC 13.3 and Clang 18.1.** All 120 parameters are registered. The window has three tabs (MODULES, TAPE, VINYL), a top bar, the IN and OUT meters, a global bar and a footer. Tooltips, zoom, the pulsing rings, MIDI learn, the A and B snapshots with a morph, and the envelope follower are in.
-The previous checkpoint is the commit "Phase 4c: master section, output protection, dry/wet, bypass, magnitude" (`4d75e89`). This phase is one commit on top of `1632432`. It is pushed to `origin/main` with this checkpoint.
+**Phase 6 — tests and validation: partly done.** pluginval (strictness 5 and 10) and the Steinberg VST3 validator (default and extensive) pass on Linux x86_64 with GCC 13.3 and Clang 18.1. The validator found one fault, now fixed: the host saw a program with no name. DAW loading in Ableton Live 11 and 12 is not done: it needs Windows or macOS.
+
+The interface is Phase 5: all 120 parameters are registered, the window has three tabs (MODULES, TAPE, VINYL), a top bar, the IN and OUT meters, a global bar and a footer, with tooltips, zoom, the pulsing rings, MIDI learn, the A and B snapshots with a morph, and the envelope follower.
+
+The previous checkpoint is the icons commit (`b3e4430`). This checkpoint is one commit on top of it, pushed to `origin/main` with the backup zip.
 
 Phase 5 is one commit, not the five checkpoints the brief planned. The changes depend on each other: the tabs need the vinyl panel, the panels need the new parameters, and the tests need both. Each intermediate state would fail to compile. The backup zip is the rollback point.
 
@@ -93,6 +96,13 @@ reference for names and values.
 | Icons, build | `Resources/hordak_records_icon_1024.png` (ICON_BIG) and `hordak_records_icon_256.png` (ICON_SMALL): the logo scaled, transparent background kept. Release build, GCC 13.3 and Clang 18.1: 44 steps each, 0 errors, 0 warnings. `HordakTests`: 227 suites, 0 failures on both. `ctest`: 1 of 1 passed on both |
 | Icons, Standalone run | GCC and Clang Standalone, `xvfb-run -a timeout 15`: still running at 15 s (exit 124), no crash, only the ALSA message |
 | Backups | `Scripts/backup.sh`: zip includes `.git`, `unzip -t` passes, SHA-256 written |
+| Release build, GCC 13.3, Phase 6 | After the `getProgramName` change: 9 steps, then 1 step at the checkpoint. 0 errors, 0 warnings. Incremental, since only one header changed |
+| Release build, Clang 18.1, Phase 6 | After the change: 9 steps. 0 errors, 0 warnings. Incremental |
+| Unit tests, GCC 13.3 and Clang 18.1, Phase 6 | `HordakTests`: 227 suites, 0 failures on both. `ctest`: 1 of 1 passed on both |
+| Standalone run, GCC and Clang, Phase 6 | `xvfb-run -a timeout 15`: still running at 15 s (exit 124) on both, no crash. Only the ALSA message |
+| Steinberg VST3 validator, Phase 6 | Self-test: 51 tests, 0 failed. On the plugin, default run: 46 passed and 1 failed before the fix (`Programlist 000->Program 000: has no name!!!`), then 47 passed, 0 failed after it. Extensive run (`-e`): 537 passed, 0 failed |
+| pluginval 2.0.0, strictness 5, Phase 6 | 21 of 21 passed, 0 failed, 0 errors, GUI tests included, under Xvfb. Built from source against JUCE 9.0.4 (see DEVELOPMENT_LOG.md). Skipped: "vst3 validator", because this build leaves out the embedded validator |
+| pluginval 2.0.0, strictness 10, Phase 6 | 31 of 31 passed, 0 failed, 0 errors. Skipped: "vst3 validator" (as above), and "Process called with a larger than prepared block size", which pluginval skips for VST3 by design |
 
 ## Not yet verified
 
@@ -124,8 +134,8 @@ reference for names and values.
 - **Space sound:** nobody has listened to it. Its readings are the author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Phase 4b notes).
 - **Windows 10/11 build:** not built. This environment is Linux only.
 - **macOS Intel and Apple Silicon builds:** not built.
-- **Steinberg VST3 validator and pluginval:** not run. `pluginval` is not installed here. Planned for Phase 6.
-- **Ableton Live 11 and 12 loading:** not tested. Requires those DAWs.
+- **Ableton Live 11 and 12 loading:** not tested. Requires those DAWs on Windows or macOS.
+- **pluginval's embedded VST3 validator:** not built in, so that test was skipped. The Steinberg validator was run on its own, and it passed (see the Verified table).
 - **Audio processing:** input gain, output gain, the noise generator, the tape preamp, mechanics and wear, wow and flutter,
   the stereo module and the global stereo width, analog drift, saturation, digital degradation, the codec, the tape stop, the magnetic loss, the space, the tape filter, the master section, output protection, Dry/Wet, Bypass and Magnitude (phase 4c), and the vinyl section and the envelope follower (phase 5).
 - **Master, protection, Dry/Wet, Bypass and Magnitude sound:** nobody has listened to them. Their readings and ranges are the author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Phase 4c notes). Tone and the cut frequencies change at once, without smoothing, so a fast sweep may click.

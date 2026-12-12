@@ -48,6 +48,14 @@ Sources: the JUCE 9.0.5 repository's `LICENSE.md` and `README.md`; the JUCE 9 En
 - "VST" is a Steinberg trademark. Follow Steinberg's trademark guidelines in product names and
   marketing.
 
+## Test tools (not shipped with the plugin)
+
+- **pluginval** (Tracktion Corporation), v2.0.0: GPLv3. Built from source to test the plugin. The plugin does not link it and
+  it is not shipped, so its licence does not apply to the plugin. The local build has one code change and no embedded validator
+  (see DEVELOPMENT_LOG.md, 2026-12-12).
+- **Steinberg VST3 validator:** built from the SDK repository at commit `3cdf9ca`. Its `LICENSE.txt` is the MIT License
+  (Copyright (c) 2026 Steinberg Media Technologies GmbH). Not shipped with the plugin.
+
 ## Steinberg ASIO SDK
 
 - Used by JUCE's ASIO support on Windows (`juce_audio_devices`). Not used on Linux or macOS.

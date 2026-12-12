@@ -1,5 +1,21 @@
 # Changelog
 
+## [Unreleased] — Phase 6: pluginval and the VST3 validator, 2026-12-12
+
+### Changed
+- The plugin reports one program to the host, named "Default". It had no name, which the Steinberg VST3 validator rejects. The
+  presets are still in the plugin's own preset browser.
+
+### Verified
+- pluginval 2.0.0, strictness 5 (21 tests) and strictness 10 (31 tests): all passed, GUI tests included.
+- Steinberg VST3 validator: 47 of 47 tests passed, and 537 of 537 in extensive mode (`-e`).
+- `HordakTests`: 227 suites, 0 failures on GCC 13.3 and Clang 18.1. `ctest`: 1 of 1 passed on both.
+
+### Not checked yet
+- DAW loading in Ableton Live 11 and 12. Those need Windows or macOS.
+- pluginval's own VST3 validator test: skipped, because this pluginval build leaves out the embedded validator. The Steinberg
+  validator was run separately.
+
 ## [Unreleased] — Icons from the logo, 2026-12-12
 
 ### Added

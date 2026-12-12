@@ -1,7 +1,8 @@
 # Next Steps
 
-Resume from the last verified checkpoint: **Phase 5** (interface, vinyl section, envelope follower and usability), committed
-as one commit on top of `1632432` (see PROJECT_STATUS.md). The previous checkpoint is Phase 4c (`4d75e89`).
+Resume from the last verified checkpoint: **Phase 6** (pluginval and the Steinberg VST3 validator), committed as one commit
+on top of `b3e4430` (see PROJECT_STATUS.md). Phase 6 is partly done: DAW loading in Ableton Live 11 and 12 is still open, and
+needs Windows or macOS.
 
 ## Parameter list
 
@@ -96,9 +97,13 @@ shown values and phase. Still open:
     Standalone run. No MIDI device is here.
 - **Not run:** AddressSanitizer and UBSan on the vinyl code (see Open items).
 
-## Phase 6 — Tests and validation
+## Phase 6 — Tests and validation (partly done)
 
-- pluginval, the Steinberg VST3 validator, and DAW loading (Ableton Live 11 and 12).
+- **Done on Linux:** pluginval at strictness 5 and 10, and the Steinberg VST3 validator (default and `-e`). All pass. The
+  validator's one finding, the program name, is fixed (see DEVELOPMENT_LOG.md, 2026-12-12).
+- **Open:** DAW loading in Ableton Live 11 and 12. It needs Windows or macOS (the Phase 7 machines). The plugin has not been
+  opened in Ableton yet.
+- **Not built:** pluginval's embedded VST3 validator. The Steinberg validator was run on its own instead.
 
 ## Phase 7 — Release
 
@@ -108,7 +113,7 @@ shown values and phase. Still open:
 
 - **Licence decision** (AGPLv3 or commercial JUCE) before any public release.
 - **Windows and macOS builds** need those machines, or CI runners (Phase 7).
-- **pluginval and the VST3 validator:** Phase 6.
+- **pluginval and the VST3 validator:** done on Linux in Phase 6 (see above). The DAW check is still open.
 - **Ableton Live 11 and 12 testing:** needs those DAWs installed on Windows or macOS.
 - **Noise balance:** the owner listens (see PROJECT_STATUS.md, decision 4).
 - **Saturation readings and ranges:** the owner listens and confirms (see PROJECT_STATUS.md, decision 7).
@@ -129,5 +134,5 @@ shown values and phase. Still open:
 - **MIDI learn on a real device:** learn a knob on a MIDI device, and check that the assignment survives a save and a reload. This
   needs a machine with a MIDI device, so it is not done here.
 - **Processor logic tests:** the snapshot and MIDI logic lives in `PluginProcessor`, which `HordakTests` does not link. Move it into a
-  class that the tests can reach (a Phase 6 candidate).
+  class that the tests can reach (still open: not done in Phase 6).
 - **Licence:** before the plugin is sold, read the JUCE 9 terms in LICENSES.md and decide the project licence.

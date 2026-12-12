@@ -613,3 +613,44 @@ Layout:
 | `HordakTests`, GCC and Clang | 227 suites, 0 failures |
 | `ctest`, GCC and Clang | 1 of 1 passed |
 | Standalone under `xvfb-run -a timeout 15`, GCC and Clang | exit 124 (still running), no crash; only the ALSA message |
+
+## 2026-12-12 — Phase 6: pluginval and the Steinberg VST3 validator
+
+- Neither tool is installed on this machine, so both were built from source in scratch folders outside the repository.
+- **pluginval** 2.0.0 (Tracktion, GPLv3), cloned at tag `v2.0.0`:
+  - It pins JUCE 9.0.4. Built against JUCE 9.0.5 it fails at `source/MainComponent.cpp:146`, because JUCE 9.0.5 removed the
+    `createAlertWindow` overload that pluginval calls. So the tool uses JUCE 9.0.4, while the plugin uses 9.0.5.
+  - Local changes: `JUCE_PLUGINHOST_LADSPA=1` removed from its `CMakeLists.txt` (the `ladspa.h` header is not on this machine),
+    and the build made with `PLUGINVAL_VST3_VALIDATOR=OFF` and `PLUGINVAL_ENABLE_RTCHECK=OFF`. Without the embedded validator,
+    pluginval skips its own "vst3 validator" test.
+  - Dependencies from their pinned tags: magic_enum 0.9.7, CLI11 2.6.2, nlohmann/json 3.12.0, xxHash 0.8.3.
+- **Steinberg VST3 validator**, built from the SDK at commit `3cdf9ca` (the "VST 3.8.1 Plug-in Validator" commit):
+  - The SDK's four submodules are empty in a shallow clone. They were cloned at their pinned commits and linked in.
+  - Local change to `public.sdk/samples/vst-hosting/CMakeLists.txt`: only the `validator` sample is added. The other samples need
+    GTK and X11, which are not installed.
+- **The fault the validator found:** `Programlist 000->Program 000: has no name!!!`. `getProgramName` returned an empty string.
+  It now returns `"Default"`. The plugin still has one program, and its presets stay in its own preset browser.
+- The rebuild after that change was incremental: only the files that include `PluginProcessor.h` were compiled. The full build at
+  the icons checkpoint had 44 steps per compiler, with no warnings.
+
+| Check | Result |
+|---|---|
+| Validator self-test | 51 tests, 0 failed |
+| Validator on the plugin, before the fix | 46 passed, 1 failed (the program name) |
+| Validator on the plugin, after the fix | 47 passed, 0 failed |
+| Validator, extensive (`-e`) | 537 passed, 0 failed |
+| pluginval, strictness 5 | 21 of 21 passed, 0 failed, 0 errors. Run under `xvfb-run`, GUI tests included. Skipped: "vst3 validator" |
+| pluginval, strictness 10 | 31 of 31 passed, 0 failed, 0 errors. Skipped: "vst3 validator", and "Process called with a larger than prepared block size", which pluginval skips for VST3 by design (its source says a larger block than prepared is undefined for VST, VST3 and AU) |
+| Release build, GCC 13.3 | 9 steps after the change, then 1 step at the checkpoint. 0 errors, 0 warnings |
+| Release build, Clang 18.1 | 9 steps after the change. 0 errors, 0 warnings |
+| `HordakTests`, GCC and Clang | 227 suites, 0 failures |
+| `ctest`, GCC and Clang | 1 of 1 passed |
+| Standalone under `xvfb-run -a timeout 15`, GCC and Clang | exit 124 (still running), no crash; only the ALSA message |
+
+- Not run, and why:
+  - **DAW loading in Ableton Live 11 and 12:** needs those DAWs on Windows or macOS.
+  - **auval:** pluginval runs it, but it tests Audio Units only, so it checks nothing in this VST3 plugin.
+  - **Real-time safety check:** pluginval supports it on macOS only.
+  - **Processor logic tests:** still open (see NEXT_STEPS.md).
+- Licences: pluginval is GPLv3, and the SDK clone's `LICENSE.txt` is MIT (see LICENSES.md, "Test tools"). Neither tool is shipped
+  with the plugin.
