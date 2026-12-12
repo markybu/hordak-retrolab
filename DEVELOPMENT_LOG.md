@@ -654,3 +654,47 @@ Layout:
   - **Processor logic tests:** still open (see NEXT_STEPS.md).
 - Licences: pluginval is GPLv3, and the SDK clone's `LICENSE.txt` is MIT (see LICENSES.md, "Test tools"). Neither tool is shipped
   with the plugin.
+
+## 2026-12-12 — Phase 7 (part 1): GitHub Actions builds for Windows and macOS
+
+- No Windows or macOS machine is available here, so the builds run on GitHub's runners. The workflow is
+  `.github/workflows/build.yml`. Each job configures the CMake project, builds Release, runs `HordakTests` through `ctest`,
+  lists the files in the VST3 bundle, and keeps the plugin as an artifact for 30 days.
+  - Windows: Visual Studio 2022, x64. It runs on every push to `main` that changes a file other than Markdown or `Docs/`.
+  - macOS: Xcode, universal (`-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"`). It runs only when started by hand. In run `49008500594` it used Xcode 16.4 with the macOS 15.5 SDK.
+  - The repository is private, so GitHub counts macOS minutes at ten times the Linux rate and Windows minutes at twice. That is
+    why macOS is manual.
+  - Runs on the same branch share one concurrency group, so a newer run cancels an older one still in progress. Two jobs were
+    cancelled this way.
+- What this session can read: the run list, the jobs, the steps and the job logs, through the GitHub API. What it cannot read:
+  the artifact files, because this session's network proxy blocks the file host. So the zips were not opened here. The owner
+  downloads them from the run page.
+
+| Run | Commit | Trigger | Result |
+|---|---|---|---|
+| `49005289475` | `e275552` (workflow added) | push | Windows: every step passed |
+| `49007136959` | `e275552` | manual | macOS failed in Build (the error below). Its Windows job was cancelled by the next push |
+| `49008493667` | `192055f` | push | Cancelled by the manual run that started right after it |
+| `49008500594` | `192055f` | manual | Windows passed (about 17 minutes). macOS passed (about 3 minutes). Both 0 compiler warnings, `ctest` 1 of 1 on both |
+| `49010396205` | `65b4af9` (file listing) | push | Windows passed. The listing shows `Plugin.ico` (64,458 bytes) and `desktop.ini` (80 bytes) in the VST3 bundle |
+
+- The macOS failure: `Tests/VinylTests.cpp` line 83 used `juce::jmax<size_t>`. On macOS `size_t` is `unsigned long`, and JUCE's
+  SIMD code has no implementation for `unsigned long`. The compiler stopped with "implicit instantiation of undefined template
+  `juce::dsp::SIMDNativeOps<unsigned long>`". Linux and Windows compile the same line. Most likely the reason: there `size_t` is the same type as a 64-bit unsigned integer that JUCE's SIMD code supports, while on macOS `size_t` is `unsigned long`, which that code does not support. A search found nine more calls in the tests that pass `size_t` to `juce::jmin`, such as `juce::jmin (input.size() -
+  start, ...)`, which would fail on macOS too. All ten now use `std::min` or `std::max` with the same arguments (commit `192055f`).
+  The plugin does not pass `size_t` to these functions.
+- Icon files:
+  - Windows: the log shows that `juceaide`, the JUCE helper that writes the icon files, was built and used to export the icon files. The listing step then
+    shows `Plugin.ico` and `desktop.ini` in the VST3 bundle, and `Contents/Resources/moduleinfo.json`.
+  - macOS: the log shows `AppIcon.icns` copied into the VST3 bundle and into the Standalone app.
+  - Not checked: how the icons look in Explorer or Finder, and the icon embedded in the Standalone `.exe`.
+- The macOS build is universal: its log has compile steps for both `-arch arm64` and `-arch x86_64`.
+- Cost, as an estimate: the runs so far used roughly 190 to 200 minutes, counting Windows at two times and macOS at
+  ten times. On the free plan the monthly allowance is 2,000 minutes. Check the billing page on GitHub for the real figures.
+- Not run or not checked: the plugin has not been opened on a Windows or macOS machine, nor in a DAW. The artifacts were not
+  opened. The listing step in the macOS job has not run yet. pluginval is not in the workflow yet. GitHub shows a notice that
+  `actions/checkout@v4` and `actions/upload-artifact@v4` target an older Node.js version. The runs still pass, and updating them is
+  a separate change.
+- Local checkpoint, on Linux with GCC 13.3 and Clang 18.1: both builds were up to date with no errors. The sources have not changed since `192055f`, the last commit that changed plugin or test code, and that build had 0 warnings and 0 errors on both compilers. HordakTests: 227 suites, 0 failures on both. `ctest`: 1 of 1 on both. The Standalone app ran under `xvfb-run -a timeout 15` and exited with 124 (still running after 15 seconds) on both.
+- Files changed: `.github/workflows/build.yml` (new), the eight test files with the `std::min` and `std::max` change, and the
+  documents (README, PROJECT_STATUS, NEXT_STEPS, CHANGELOG, DEVELOPMENT_LOG, ARCHITECTURE).

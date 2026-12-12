@@ -113,6 +113,7 @@ Hordak-RetroLab/
 ├── Docs/
 │   ├── PARAMETERS.md               parameter reference: 120 parameters, proposed IDs and ranges
 │   └── reference/                  the earlier plugin's MODULES and TAPE screenshots
+├── .github/workflows/build.yml     GitHub Actions: Windows build on each push to main, macOS on demand; unit tests; plugin kept as a download
 ├── ThirdParty/JUCE/                optional JUCE checkout (git-ignored)
 └── build/                          build output (git-ignored, left out of backups)
 ```

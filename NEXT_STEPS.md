@@ -1,8 +1,8 @@
 # Next Steps
 
-Resume from the last verified checkpoint: **Phase 6** (pluginval and the Steinberg VST3 validator), committed as one commit
-on top of `b3e4430` (see PROJECT_STATUS.md). Phase 6 is partly done: DAW loading in Ableton Live 11 and 12 is still open, and
-needs Windows or macOS.
+Resume from the last verified checkpoint: **Phase 7, part 1** (GitHub Actions builds for Windows and macOS), on top of the
+Phase 6 commit `29ddc9e` (see PROJECT_STATUS.md). The DAW check in Ableton Live 11 and 12 is still open. It is the next step,
+and it needs a Windows or macOS machine with the DAW.
 
 ## Parameter list
 
@@ -101,20 +101,29 @@ shown values and phase. Still open:
 
 - **Done on Linux:** pluginval at strictness 5 and 10, and the Steinberg VST3 validator (default and `-e`). All pass. The
   validator's one finding, the program name, is fixed (see DEVELOPMENT_LOG.md, 2026-12-12).
-- **Open:** DAW loading in Ableton Live 11 and 12. It needs Windows or macOS (the Phase 7 machines). The plugin has not been
-  opened in Ableton yet.
+- **Open:** DAW loading in Ableton Live 11 and 12. It needs a Windows or macOS machine with the DAW. The Windows build from
+  Phase 7 is ready for it. The plugin has not been opened in Ableton yet.
 - **Not built:** pluginval's embedded VST3 validator. The Steinberg validator was run on its own instead.
 
-## Phase 7 — Release
+## Phase 7 — Release (started)
 
-- Windows and macOS builds, CI runners, and packaging.
+- **Done (part 1):** the GitHub Actions workflow (`.github/workflows/build.yml`). Windows builds on every push to `main` that
+  changes code, and macOS builds on demand. Both build Release, run the unit tests and keep the plugin as a download. See
+  DEVELOPMENT_LOG.md (2026-12-12, Phase 7).
+- **Next, in this order:**
+  1. The DAW check. Install the Windows build on a Windows machine with Ableton Live 11 or 12, and check that the plugin loads,
+     its window opens and its controls respond. Record the result here.
+  2. pluginval on the Windows and macOS builds. Phase 6 ran pluginval on Linux only, and the workflow does not run it yet.
+  3. Packaging: a Windows installer, and a signed and notarised macOS build. This needs signing certificates the project does
+     not have yet.
+  4. Decide whether macOS should also build on every push (PROJECT_STATUS.md, decision 16).
 
 ## Open items
 
 - **Licence decision** (AGPLv3 or commercial JUCE) before any public release.
-- **Windows and macOS builds** need those machines, or CI runners (Phase 7).
+- **Windows and macOS builds:** built on GitHub Actions (Phase 7). Not yet run on those machines.
 - **pluginval and the VST3 validator:** done on Linux in Phase 6 (see above). The DAW check is still open.
-- **Ableton Live 11 and 12 testing:** needs those DAWs installed on Windows or macOS.
+- **Ableton Live 11 and 12 testing:** needs those DAWs installed on Windows or macOS. The Windows build is ready for it.
 - **Noise balance:** the owner listens (see PROJECT_STATUS.md, decision 4).
 - **Saturation readings and ranges:** the owner listens and confirms (see PROJECT_STATUS.md, decision 7).
 - **Tape preamp, mechanics and wear:** the owner listens and confirms (see PROJECT_STATUS.md, decision 9).
@@ -128,7 +137,7 @@ shown values and phase. Still open:
 - **Vinyl, envelope follower and morph:** the owner listens and confirms (see PROJECT_STATUS.md, decision 15).
 - **Latency of 732 samples:** decide whether the vinyl section is skipped at its neutral settings (PROJECT_STATUS.md, decision 15).
 - **Icons:** the logo is the icon now (`ICON_BIG` and `ICON_SMALL`, and the Standalone window at run time). Not checked: the window icon
-  on screen, and the Windows and macOS icon files (Phase 7). Whether the icon has a solid background is the owner's decision
+  on screen. The Windows and macOS icon files are made by the CI builds (checked in the logs, not opened). Whether the icon has a solid background is the owner's decision
   (PROJECT_STATUS.md, decision 15).
 - **Sanitizer run for Phase 5:** AddressSanitizer and UBSan on `VinylEngine` and the vinyl mode of `NoiseEngine`, as in Phase 4c.
 - **MIDI learn on a real device:** learn a knob on a MIDI device, and check that the assignment survives a save and a reload. This

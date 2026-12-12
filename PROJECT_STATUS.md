@@ -4,11 +4,11 @@ Last updated: 2026-12-12.
 
 ## Current phase
 
-**Phase 6 — tests and validation: partly done.** pluginval (strictness 5 and 10) and the Steinberg VST3 validator (default and extensive) pass on Linux x86_64 with GCC 13.3 and Clang 18.1. The validator found one fault, now fixed: the host saw a program with no name. DAW loading in Ableton Live 11 and 12 is not done: it needs Windows or macOS.
+**Phase 7 — Windows and macOS builds: started.** The plugin builds on GitHub's runners for Windows (Visual Studio 2022, x64) and for macOS (universal, Xcode 16.4), and the unit tests pass on both. Both builds make the icon files. The Phase 6 checks (pluginval and the Steinberg VST3 validator) pass on Linux with GCC 13.3 and Clang 18.1, and the validator's one finding, the program name, is fixed. DAW loading in Ableton Live 11 and 12 is not done: the plugin has not been opened in a DAW yet.
 
 The interface is Phase 5: all 120 parameters are registered, the window has three tabs (MODULES, TAPE, VINYL), a top bar, the IN and OUT meters, a global bar and a footer, with tooltips, zoom, the pulsing rings, MIDI learn, the A and B snapshots with a morph, and the envelope follower.
 
-The previous checkpoint is the icons commit (`b3e4430`). This checkpoint is one commit on top of it, pushed to `origin/main` with the backup zip.
+The previous checkpoint is the Phase 6 commit (`29ddc9e`). This checkpoint adds the Windows and macOS builds on GitHub Actions: the commits `e275552`, `192055f` and `65b4af9`, plus the checkpoint commit with these notes. It is pushed to `origin/main` with the backup zip.
 
 Phase 5 is one commit, not the five checkpoints the brief planned. The changes depend on each other: the tabs need the vinyl panel, the panels need the new parameters, and the tests need both. Each intermediate state would fail to compile. The backup zip is the rollback point.
 
@@ -103,6 +103,11 @@ reference for names and values.
 | Steinberg VST3 validator, Phase 6 | Self-test: 51 tests, 0 failed. On the plugin, default run: 46 passed and 1 failed before the fix (`Programlist 000->Program 000: has no name!!!`), then 47 passed, 0 failed after it. Extensive run (`-e`): 537 passed, 0 failed |
 | pluginval 2.0.0, strictness 5, Phase 6 | 21 of 21 passed, 0 failed, 0 errors, GUI tests included, under Xvfb. Built from source against JUCE 9.0.4 (see DEVELOPMENT_LOG.md). Skipped: "vst3 validator", because this build leaves out the embedded validator |
 | pluginval 2.0.0, strictness 10, Phase 6 | 31 of 31 passed, 0 failed, 0 errors. Skipped: "vst3 validator" (as above), and "Process called with a larger than prepared block size", which pluginval skips for VST3 by design |
+| GitHub Actions, Windows (Visual Studio 2022, x64), Phase 7 | Release build passes with 0 compiler warnings and 0 errors, in runs `49008500594` (commit `192055f`) and `49010396205` (commit `65b4af9`). `ctest`: 1 of 1 passed on both. About 17 minutes (run `49008500594`) |
+| GitHub Actions, macOS (universal, Xcode 16.4), Phase 7 | Release build passes for `arm64` and `x86_64`, with 0 warnings and 0 errors, in run `49008500594` (commit `192055f`). `ctest`: 1 of 1 passed. About 3 minutes. The first macOS run (`49007136959`) failed on a `size_t` call in the tests, fixed in `192055f` |
+| Icon files, Phase 7 | Windows: the file listing in run `49010396205` shows `Plugin.ico` (64,458 bytes) and `desktop.ini` in the VST3 bundle. macOS: `AppIcon.icns` is copied into the VST3 bundle and the Standalone app (run `49008500594`) |
+| Local checkpoint, Phase 7 | GCC 13.3 and Clang 18.1 on Linux: builds up to date with no errors. HordakTests 227 suites, 0 failures on both. `ctest` 1 of 1 on both. Standalone app runs under Xvfb on both (still running after 15 seconds) |
+| Artifacts, Phase 7 | `HORDAK-RETROLAB-windows` (9.6 MB) and `HORDAK-RETROLAB-macos` (22.7 MB), kept 30 days, on the run page. Not downloaded here: this session's proxy blocks the file host |
 
 ## Not yet verified
 
@@ -117,7 +122,7 @@ reference for names and values.
   or UBSan. The Phase 4c run predates them.
 - **Icons:** the window icon is set in code (`ComponentPeer::setIcon`, Standalone only), but it has not been seen on screen. The check
   that reads the Linux window's icon property was refused by a safety rule and was not retried another way. The Windows and macOS
-  icon files are made only by the Windows and macOS builds (Phase 7). On macOS, JUCE also shows the logo as a small document icon
+  icon files are now made by the CI builds (see Verified), but nobody has looked at them in Explorer or Finder. The icon inside the Standalone `.exe` is not inspected. On macOS, JUCE also shows the logo as a small document icon
   in the title bar.
 - **Noise sound:** the levels were set by measurement (RMS at full amount), not by listening. The
   owner needs to listen to the balance between the types.
@@ -132,8 +137,8 @@ reference for names and values.
 - **Tape stop sound:** nobody has listened to it. Its readings are the author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Phase 3c notes).
 - **Magnetic loss and tape filter sound:** nobody has listened to them. Their readings are the author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Phase 4a notes).
 - **Space sound:** nobody has listened to it. Its readings are the author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Phase 4b notes).
-- **Windows 10/11 build:** not built. This environment is Linux only.
-- **macOS Intel and Apple Silicon builds:** not built.
+- **Windows build:** built on GitHub Actions (Visual Studio 2022). It has not been run on a Windows machine, nor in a DAW.
+- **macOS build:** built on GitHub Actions as a universal binary (Intel and Apple Silicon), and its unit tests ran there. It has not been run on a Mac, nor in a DAW.
 - **Ableton Live 11 and 12 loading:** not tested. Requires those DAWs on Windows or macOS.
 - **pluginval's embedded VST3 validator:** not built in, so that test was skipped. The Steinberg validator was run on its own, and it passed (see the Verified table).
 - **Audio processing:** input gain, output gain, the noise generator, the tape preamp, mechanics and wear, wow and flutter,
@@ -224,6 +229,7 @@ reference for names and values.
      (256 px, set at run time) and of the application and plugin files on Windows and macOS (`ICON_BIG` 1024 px, `ICON_SMALL`
      256 px; transparent background kept). Decide whether the icon should have a solid background, as macOS icons usually do.
    - Layout: tabs in the order MODULES, TAPE, VINYL; the global bar and the footer below the pages. Confirm.
+16. **CI and cost:** the Windows build runs on every push to `main`. The macOS build runs only when started by hand, because a private repository counts macOS minutes at ten times the rate. Decide whether macOS should also run on every push.
 
 ## Build on Linux (Ubuntu 24.04, x86_64)
 
@@ -252,6 +258,15 @@ cmake --build build/clang --parallel 2
 ```
 
 After installing system packages, run the configure step again (see DEVELOPMENT_LOG.md, 2026-12-05).
+
+## Build on Windows and macOS (GitHub Actions)
+
+`.github/workflows/build.yml` builds the plugin on GitHub's runners. Each run builds Release, runs the unit tests through `ctest`, and keeps the plugin as a download:
+
+- **Windows** (Visual Studio 2022, x64) runs on every push to `main` that changes code. Download `HORDAK-RETROLAB-windows`.
+- **macOS** (universal, Xcode 16.4) runs only when started by hand: on the Actions tab, choose "Build Windows and macOS" and press "Run workflow". Download `HORDAK-RETROLAB-macos`.
+
+The downloads are on the run's page, under Artifacts, and GitHub keeps them for 30 days. The run results are in DEVELOPMENT_LOG.md (2026-12-12, Phase 7).
 
 ## Backups
 

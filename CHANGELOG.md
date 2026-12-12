@@ -1,5 +1,26 @@
 # Changelog
 
+## [Unreleased] — Phase 7 (part 1): Windows and macOS builds, 2026-12-12
+
+### Added
+- `.github/workflows/build.yml`: GitHub Actions builds the plugin for Windows (Visual Studio 2022, x64) on every push to `main`
+  that changes code, and for macOS (universal, Xcode 16.4) when started by hand. Each job runs the unit tests and keeps the
+  plugin as a download for 30 days.
+
+### Changed
+- The unit tests call `std::min` and `std::max` for `size_t` values. JUCE's `jmin` and `jmax` do not compile for `size_t` on
+  macOS. The plugin is unchanged.
+
+### Verified
+- Windows: runs `49008500594` and `49010396205` passed, with 0 compiler warnings, and `ctest` 1 of 1.
+- macOS: run `49008500594` passed for `arm64` and `x86_64`, with 0 warnings, and `ctest` 1 of 1.
+- Icon files: `Plugin.ico` is in the Windows VST3 bundle (listing in run `49010396205`). The macOS build log of run `49008500594` shows `AppIcon.icns` copied into the VST3 bundle and the Standalone app.
+- Local checkpoint on Linux (GCC 13.3 and Clang 18.1): builds, HordakTests (227 suites) and `ctest` pass, and the Standalone app runs under Xvfb.
+
+### Not checked yet
+- The plugin has not been opened on a Windows or macOS machine, or in a DAW.
+- The artifacts were not opened here. The icon inside the Standalone `.exe` was not inspected.
+
 ## [Unreleased] — Phase 6: pluginval and the VST3 validator, 2026-12-12
 
 ### Changed

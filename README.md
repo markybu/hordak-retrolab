@@ -2,7 +2,7 @@
 
 Lo-fi and tape-coloration multi-effect VST3 plugin, built with JUCE 9.0.5 and CMake.
 
-**Status: Phase 5 (interface, vinyl and usability).** The plugin builds as a VST3 and as a Standalone app, with all 120 parameters registered. The window has three tabs (MODULES, TAPE and VINYL). The vinyl section and the envelope follower are new in this phase, and Magnitude does not scale the vinyl section. Every module runs through the signal chain: input gain, the tape preamp, mechanics and wear, the noise generator, wow and flutter, the stereo module, the saturation, digital degradation and codec modules, the tape stop, the magnetic loss, the space, the tape filter and the master section. Output gain, analog drift and the global stereo width come after them. Dry/Wet, output protection and Bypass come last, and Magnitude scales the module intensities. See [PROJECT_STATUS.md](PROJECT_STATUS.md). The parameter reference is in [Docs/PARAMETERS.md](Docs/PARAMETERS.md). The 107 earlier parameters come from the earlier plugin's screenshots; the 13 added in Phase 5 do not.
+**Status: Phase 7, part 1 (Windows and macOS builds on GitHub Actions).** The plugin builds as a VST3 and as a Standalone app, with all 120 parameters registered. The Phase 6 checks (pluginval and the Steinberg VST3 validator) pass on Linux. The window has three tabs (MODULES, TAPE and VINYL). The vinyl section and the envelope follower are new in this phase, and Magnitude does not scale the vinyl section. Every module runs through the signal chain: input gain, the tape preamp, mechanics and wear, the noise generator, wow and flutter, the stereo module, the saturation, digital degradation and codec modules, the tape stop, the magnetic loss, the space, the tape filter and the master section. Output gain, analog drift and the global stereo width come after them. Dry/Wet, output protection and Bypass come last, and Magnitude scales the module intensities. See [PROJECT_STATUS.md](PROJECT_STATUS.md). The parameter reference is in [Docs/PARAMETERS.md](Docs/PARAMETERS.md). The 107 earlier parameters come from the earlier plugin's screenshots; the 13 added in Phase 5 do not.
 
 This tree was rebuilt from the master specification and the screenshots after the earlier repository was lost (see [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)). It does not reproduce that earlier code, so its sound and parameters will differ from the earlier plugin. The MODULES and TAPE screenshots are the reference for names and values.
 
@@ -11,8 +11,8 @@ This tree was rebuilt from the master specification and the screenshots after th
 - CMake 3.22 or newer (tested with 3.28.3)
 - C++17 compiler:
   - Linux: GCC 13.3 and Clang 18.1 (both tested).
-  - Windows: Visual Studio 2019 or newer (not tested yet)
-  - macOS: Xcode, the version JUCE 9 needs (not tested yet)
+  - Windows: Visual Studio 2022, x64 (built on GitHub Actions; not run on a Windows machine yet)
+  - macOS: Xcode 16.4 on macOS 15, universal (built on GitHub Actions; not run on a Mac yet)
 - Linux packages (Ubuntu 24.04):
 
 ```bash
@@ -75,7 +75,16 @@ The exit code is 0 when every test passes. `ctest --test-dir build/gcc` runs the
 
 ## Build (Windows, macOS)
 
-Not built or tested yet. Build scripts and CI runners are planned for Phase 7. Do not use Linux output on other platforms.
+`.github/workflows/build.yml` builds the plugin on GitHub's runners. Windows (Visual Studio 2022, x64) builds on every push to `main` that changes code. macOS (universal, Xcode 16.4) builds only when started by hand: on the Actions tab, choose "Build Windows and macOS" and press "Run workflow". Each run also runs the unit tests and keeps the plugin as a download, `HORDAK-RETROLAB-windows` or `HORDAK-RETROLAB-macos`, on the run's page under Artifacts.
+
+To build on Windows on your own machine:
+
+```
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Release
+```
+
+The plugin is then in `build\HordakRetroLab_artefacts\Release\VST3`. Not checked yet: the plugin in a DAW on Windows or macOS.
 
 ## Licence
 
