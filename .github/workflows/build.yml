@@ -1,0 +1,83 @@
+# HORDAK RETROLAB: build for Windows and macOS, run the unit tests, and keep the built plugin as a download.
+#
+# Where to see the results: the "Actions" tab of the repository. Each run lists its jobs. The built files are under
+# "Artifacts" at the bottom of the run page, and GitHub keeps them for 30 days.
+#
+# Windows runs on every push to main that changes code (documentation-only pushes are skipped), and on demand.
+# macOS runs on demand only: open the Actions tab, choose this workflow and press "Run workflow". On a private
+# repository GitHub counts macOS minutes at ten times the rate of Linux, so macOS is not run on every push.
+#
+# The runner images are named in runs-on. If GitHub retires one, change the name there.
+
+name: Build Windows and macOS
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'Docs/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows (x64, Visual Studio 2022)
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Keep the plugin and the Standalone app
+        uses: actions/upload-artifact@v4
+        with:
+          name: HORDAK-RETROLAB-windows
+          path: |
+            build/HordakRetroLab_artefacts/Release/VST3/HORDAK RETROLAB.vst3
+            build/HordakRetroLab_artefacts/Release/Standalone/HORDAK RETROLAB.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  macos:
+    name: macOS (universal, Xcode)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Keep the plugin and the Standalone app
+        uses: actions/upload-artifact@v4
+        with:
+          name: HORDAK-RETROLAB-macos
+          path: |
+            build/HordakRetroLab_artefacts/Release/VST3/HORDAK RETROLAB.vst3
+            build/HordakRetroLab_artefacts/Release/Standalone/HORDAK RETROLAB.app
+          if-no-files-found: error
+          retention-days: 30
