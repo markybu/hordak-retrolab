@@ -624,8 +624,10 @@ public:
             expectWithinAbsoluteError (buffer.getSample (1, 511), 0.5f, 1.0e-4f);
         }
 
-        beginTest ("the chain reports the latency of its saturation stage, its wow and flutter delay and its tape stop");
+        beginTest ("the chain reports the latency of its saturation stage, its wow and flutter delay, its tape stop and the vinyl section");
         {
+            // The chain latency is 732 samples at 48 kHz: 240 (wow and flutter) + 96 (tape stop) + 6 (saturation)
+            // + 6 (master drive) + 48 (output protection) + 336 (vinyl section: 240 wow and flutter + 96 tape stop).
             dsp::Saturation saturation;
             saturation.prepare (testSampleRate, 512, 2);
 
@@ -648,9 +650,12 @@ public:
             dsp::OutputProtection protection;
             protection.prepare (testSampleRate, 512, 2);
 
+            dsp::VinylEngine vinyl;
+            vinyl.prepare (testSampleRate, 512, 2);
+
             expectEquals (chain.getLatencySamples(),
                           saturation.getLatencySamples() + wowFlutter.getLatencySamples() + tapeStop.getLatencySamples()
-                              + master.getLatencySamples() + protection.getLatencySamples());
+                              + master.getLatencySamples() + protection.getLatencySamples() + vinyl.getLatencySamples());
         }
 
         beginTest ("saturation inside the chain changes the signal only when it is on");
@@ -1195,12 +1200,12 @@ public:
             expectWithinAbsoluteError (settings.space.preDelayMs, 100.0f, 0.05f);
         }
 
-        beginTest ("the layout registers 107 parameters after phase 4c");
+        beginTest ("the layout registers 120 parameters after phase 5");
         {
             HostProcessor host;
             juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
 
-            expectEquals (host.getParameters().size(), 107);
+            expectEquals (host.getParameters().size(), 120);
         }
 
         beginTest ("the master and global parameters are registered and start at the proposed defaults");

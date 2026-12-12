@@ -8,7 +8,7 @@ shipping a commercial product.
 
 - Version: 9.0.5, tag commit `d60b7a7` (full hash `d60b7a78030661574a615b586d9325ba7a7fa7dd`).
 - Licence: dual-licensed under **AGPLv3** or the **commercial JUCE 9 licence**
-  (<https://juce.com/legal/juce-9-licence/>). Source: `LICENSE.md` in the JUCE repository.
+  (<https://juce.com/legal/juce-9-licence/>). Source: `LICENSE.md` in the JUCE repository, which was read in full on 2026-12-12.
 - Implications:
   - If the project is distributed under AGPLv3, its source must be made available under AGPLv3
     terms. AGPLv3 also covers use over a network.
@@ -17,6 +17,29 @@ shipping a commercial product.
     licence. Check them before release.
 - **Open decision for the owner:** which licence this project ships under (AGPLv3 or commercial
   JUCE). No release exists yet, so development can continue.
+
+### The JUCE 9 terms, as of 2026-12-12
+
+This is a summary of the JUCE 9 licence page, found by search and read on 2026-12-12. It is not legal advice, and
+the licence page is the authority.
+
+- **Free Starter tier:** up to USD 20,000 of revenue or funding over the trailing 12 months. Caps are tested daily.
+- **Indie (paid):** up to USD 300,000. USD 40 a month per developer seat, or USD 800 once per seat.
+- **Pro (paid):** no revenue limit. USD 175 a month per seat, or USD 3,500 once per seat.
+- **Educational (free):** no revenue limit, but only for educational or academic use. Commercial use is barred.
+- Plugin sales count towards the cap. Seats are per developer who works on code that uses the framework, not per end user.
+- The paid tiers are tied to revenue and seats. The summary found nothing that ties them to open or closed source.
+  It also found no statement of what AGPLv3 requires of the source. Read the AGPLv3 text for that.
+- Going over a cap means upgrading, or stopping work on the product, at once.
+
+### JUCE's note for AI tools
+
+JUCE's README asks AI assistants and LLM-based tools that generate or explain JUCE code to read `LICENSE.md` in full and to
+inform their users that a commercial JUCE licence may be required. The assistant that wrote this code gave that notice to the
+owner on 2026-12-12.
+
+Sources: the JUCE 9.0.5 repository's `LICENSE.md` and `README.md`; the JUCE 9 End User Licence Agreement at
+<https://juce.com/legal/juce-9-licence/>.
 
 ## Steinberg VST3 SDK
 

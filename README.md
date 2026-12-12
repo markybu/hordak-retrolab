@@ -2,7 +2,7 @@
 
 Lo-fi and tape-coloration multi-effect VST3 plugin, built with JUCE 9.0.5 and CMake.
 
-**Status: Phase 4c (master).** The plugin builds as a VST3 and as a Standalone app, with all 107 parameters registered. Every module runs through the signal chain: input gain, the tape preamp, mechanics and wear, the noise generator, wow and flutter, the stereo module, the saturation, digital degradation and codec modules, the tape stop, the magnetic loss, the space, the tape filter and the master section. Output gain, analog drift and the global stereo width come after them. Dry/Wet, output protection and Bypass come last, and Magnitude scales the module intensities. See [PROJECT_STATUS.md](PROJECT_STATUS.md). The parameter reference, rebuilt from the earlier plugin's screenshots, is in [Docs/PARAMETERS.md](Docs/PARAMETERS.md).
+**Status: Phase 5 (interface, vinyl and usability).** The plugin builds as a VST3 and as a Standalone app, with all 120 parameters registered. The window has three tabs (MODULES, TAPE and VINYL). The vinyl section and the envelope follower are new in this phase, and Magnitude does not scale the vinyl section. Every module runs through the signal chain: input gain, the tape preamp, mechanics and wear, the noise generator, wow and flutter, the stereo module, the saturation, digital degradation and codec modules, the tape stop, the magnetic loss, the space, the tape filter and the master section. Output gain, analog drift and the global stereo width come after them. Dry/Wet, output protection and Bypass come last, and Magnitude scales the module intensities. See [PROJECT_STATUS.md](PROJECT_STATUS.md). The parameter reference is in [Docs/PARAMETERS.md](Docs/PARAMETERS.md). The 107 earlier parameters come from the earlier plugin's screenshots; the 13 added in Phase 5 do not.
 
 This tree was rebuilt from the master specification and the screenshots after the earlier repository was lost (see [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)). It does not reproduce that earlier code, so its sound and parameters will differ from the earlier plugin. The MODULES and TAPE screenshots are the reference for names and values.
 
@@ -61,7 +61,7 @@ Outputs (GCC build):
 
 ## Tests
 
-The unit tests are a console app, `HordakTests`. It covers the DSP infrastructure, the noise engine, the saturation module, the digital degradation module, the codec, the tape preamp, mechanics and wear, wow and flutter, the stereo module, the global stereo width, analog drift, the tape stop, the magnetic loss, the space reverb, the tape filter, the master section, output protection, Dry/Wet, Bypass and Magnitude, and the parameter wiring. It builds with the plugin and runs without a window:
+The unit tests are a console app, `HordakTests`. It covers the DSP infrastructure, the noise engine, the saturation module, the digital degradation module, the codec, the tape preamp, mechanics and wear, wow and flutter, the stereo module, the global stereo width, analog drift, the tape stop, the magnetic loss, the space reverb, the tape filter, the master section, output protection, Dry/Wet, Bypass and Magnitude, the parameter wiring, the vinyl engine, the envelope follower, the state and presets, and the tab layout. It builds with the plugin and runs without a window:
 
 ```bash
 build/gcc/HordakTests_artefacts/Release/HordakTests
@@ -79,4 +79,4 @@ Not built or tested yet. Build scripts and CI runners are planned for Phase 7. D
 
 ## Licence
 
-See [LICENSES.md](LICENSES.md). JUCE is dual-licensed (AGPLv3 or a commercial JUCE licence). The project's own licence has not been chosen yet.
+See [LICENSES.md](LICENSES.md). JUCE is dual-licensed (AGPLv3 or a commercial JUCE licence). The project's own licence has not been chosen yet. JUCE 9's terms, checked on 2026-12-12, give a free Starter tier up to USD 20,000 of revenue or funding in 12 months, and plugin sales count towards it. Read LICENSES.md before the plugin is sold.

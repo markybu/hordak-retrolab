@@ -5,7 +5,7 @@ namespace hordak::dsp
 
 namespace
 {
-    constexpr double levelWanderHz = 0.2;       // the level changes at this rate
+    constexpr double levelWanderHz = AnalogDrift::levelWanderRateHz;  // the level changes at this rate
     constexpr double toneWanderHz = 0.15;       // and the tone at this one
     constexpr double darkToneHz = 6000.0;       // the tone the drift moves towards
     constexpr float maxLevelDb = 1.5f;          // at full amount the level moves this far either way

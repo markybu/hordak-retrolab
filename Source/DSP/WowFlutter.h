@@ -22,6 +22,7 @@ struct WowFlutterSettings
     float wowDepth = 0.5f;              // the peak pitch change of the wow at full depth (0.6 %)
     float flutterDepth = 0.3f;          // the peak pitch change of the flutter at full depth (0.3 %)
     float flutterRateHz = 9.0f;         // the flutter rate when Sync is off
+    double freeWowRateHz = 0.8;         // the wow rate when Sync is off, 0.05 to 10 Hz (the vinyl warp uses 0.4)
     float randomness = 0.5f;            // how much the depth of the wow and the flutter wanders
     float tempoBpm = 120.0f;            // the tempo for Sync. SignalChain replaces it with the host tempo when there is one
     float stereoCorrelation = 1.0f;     // 0 to 1: how much the two sides move together. SignalChain sets it

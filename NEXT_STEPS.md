@@ -1,13 +1,13 @@
 # Next Steps
 
-Resume from the last verified checkpoint: **Phase 4c** (master, output protection, dry/wet, bypass and magnitude), committed as
-"Phase 4c: master section, output protection, dry/wet, bypass, magnitude". The previous checkpoint is
-Phase 4b (`ddd9336`).
+Resume from the last verified checkpoint: **Phase 5** (interface, vinyl section, envelope follower and usability), committed
+as one commit on top of `1632432` (see PROJECT_STATUS.md). The previous checkpoint is Phase 4c (`4d75e89`).
 
 ## Parameter list
 
-Partly resolved. [Docs/PARAMETERS.md](Docs/PARAMETERS.md) lists the 107 parameters from the earlier
-plugin's MODULES and TAPE screenshots, with names, types, shown values and phase. Still open:
+Partly resolved. [Docs/PARAMETERS.md](Docs/PARAMETERS.md) lists the 120 parameters: 107 from the earlier
+plugin's MODULES and TAPE screenshots, and 13 added in Phase 5 (the VINYL tab and the envelope follower), with names, types,
+shown values and phase. Still open:
 
 - **Ranges:** not visible in the screenshots. The file proposes them.
 - **IDs:** the earlier IDs are not available, so new ones are proposed. Sessions saved with the
@@ -74,9 +74,27 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
   Docs/PARAMETERS.md, not the gains, the widths or the global controls. The readings are open: the owner listens and confirms
   them (PROJECT_STATUS.md, decision 14).
 
-## Phase 5 — Interface
+## Phase 5 — Interface, vinyl section and usability (done, one commit)
 
-- The MODULES and TAPE tabs as in the screenshots, with the A/B buttons, bypass and the IN/OUT meters.
+- **Done:** the three tabs (MODULES, TAPE, VINYL) on `juce::TabbedComponent`, each a `PanelBase` subclass in its own header.
+  The 12 vinyl parameters and the envelope follower amount, saved and restored. `VinylEngine` in the chain after the input gain.
+  The UI split into `Source/UI/`, with the LookAndFeel and its vinyl palette, `CustomKnob`, `PanelBase`, `ModulesPanel`,
+  `TapePanel`, `VinylPanel`, `MeterComponent`, `GlobalBar`, `FooterBar`, `PresetBrowser` and `TopBar`. `PluginEditor` only arranges
+  them. Tooltips, zoom, the pulsing rings, MIDI learn, A and B with a morph, and the envelope follower.
+- **Not met as the brief asked, and why:**
+  - *Panels registered from the first commit:* the VINYL tab is added in this commit. The history has no earlier commit to add it to,
+    so this cannot be met retroactively.
+  - *Five checkpoint commits:* one commit. The changes depend on each other (the tabs need the vinyl panel, the panels need the
+    parameters, the tests need both), so the intermediate commits would not compile. The zip backup is the rollback.
+  - *No CPU cost when bypassed at the defaults:* not literally. At the neutral settings the section does no DSP, but it still runs
+    its 336-sample delay, so the cost is small and constant. Removing it would mean skipping the section, which changes the latency
+    when a control moves, so a crossfade would be needed. An owner decision (PROJECT_STATUS.md, decision 15).
+  - *Warp LFO of 0.1 to 0.5 Hz:* the rate is fixed at 0.4 Hz and has no control.
+  - *HiDPI from 100 % to 200 %:* the tab layout is tested at 100, 125, 150 and 200 % scale, with no overlap. Not checked on a real
+    HiDPI display.
+  - *MIDI learn and morph logic:* not in `HordakTests`, because the processor is not linked into it. Checked by review and by the
+    Standalone run. No MIDI device is here.
+- **Not run:** AddressSanitizer and UBSan on the vinyl code (see Open items).
 
 ## Phase 6 — Tests and validation
 
@@ -100,8 +118,14 @@ plugin's MODULES and TAPE screenshots, with names, types, shown values and phase
 - **Magnetic loss and tape filter:** the owner listens and confirms (see PROJECT_STATUS.md, decision 12).
 - **Space:** the owner listens and confirms (see PROJECT_STATUS.md, decision 13).
 - **Master, protection, Dry/Wet, Bypass and Magnitude:** the owner listens and confirms (see PROJECT_STATUS.md, decision 14).
-- **Off-site copy (push):** blocked. The owner asked for a push on 2026-12-07, so the code is not lost again. This session has no
-  access to `markybu/hordak-retrolab`: `add_repo` reports it as not found or not accessible, and `list_repos` shows no repository
-  matching "hordak". To finish: the owner connects GitHub in claude.ai Settings → Connectors and grants access to that repository
-  (an empty private repository is fine). Then Claude retries with push access, adds the remote as `origin` and pushes `main`.
-  If the remote already has commits, Claude fetches and inspects them first, and never force-pushes.
+- **Off-site copy:** done at the Phase 5 checkpoint: `main` is pushed to `origin` (`markybu/hordak-retrolab`), fast-forward only.
+  Each checkpoint zip also goes to the owner as a file.
+- **Vinyl, envelope follower and morph:** the owner listens and confirms (see PROJECT_STATUS.md, decision 15).
+- **Latency of 732 samples:** decide whether the vinyl section is skipped at its neutral settings (PROJECT_STATUS.md, decision 15).
+- **Logo:** the owner sends the logo file to replace the placeholder "H" in the top bar.
+- **Sanitizer run for Phase 5:** AddressSanitizer and UBSan on `VinylEngine` and the vinyl mode of `NoiseEngine`, as in Phase 4c.
+- **MIDI learn on a real device:** learn a knob on a MIDI device, and check that the assignment survives a save and a reload. This
+  needs a machine with a MIDI device, so it is not done here.
+- **Processor logic tests:** the snapshot and MIDI logic lives in `PluginProcessor`, which `HordakTests` does not link. Move it into a
+  class that the tests can reach (a Phase 6 candidate).
+- **Licence:** before the plugin is sold, read the JUCE 9 terms in LICENSES.md and decide the project licence.

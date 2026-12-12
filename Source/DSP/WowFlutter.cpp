@@ -13,7 +13,8 @@ namespace
     constexpr double maxFlutterPitch = 0.003;      // and of the flutter
     constexpr double maxWowSwingMs = 2.0;          // caps the swing at slow rates, where the same pitch change needs a long swing
     constexpr double maxFlutterSwingMs = 0.5;
-    constexpr double freeWowRateHz = 0.8;          // the wow rate when Sync is off
+    constexpr double minWowRateHz = 0.05;          // the limits of the wow rate when Sync is off
+    constexpr double maxWowRateHz = 10.0;
     constexpr double flutterPerWow = 8.0;          // with Sync on, the flutter runs at eight times the wow
     constexpr double minTempoBpm = 20.0;
     constexpr double maxTempoBpm = 300.0;
@@ -156,7 +157,7 @@ void WowFlutter::updateDerived() noexcept
     }
     else
     {
-        wowRateHz = freeWowRateHz;
+        wowRateHz = juce::jlimit (minWowRateHz, maxWowRateHz, settings.freeWowRateHz);
         flutterRateHz = juce::jlimit (minFlutterRateHz, maxFlutterRateHz, static_cast<double> (settings.flutterRateHz));
     }
 

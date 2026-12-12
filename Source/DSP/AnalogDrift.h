@@ -13,6 +13,9 @@ namespace hordak::dsp
 class AnalogDrift
 {
 public:
+    // The rate of the level change, in Hz. The interface pulses the Drift ring at it. The tone changes at 0.15 Hz.
+    static constexpr double levelWanderRateHz = 0.2;
+
     void prepare (double sampleRate) noexcept;
     void reset() noexcept;
     void setAmount (float newAmount) noexcept;   // a fraction, 0 to 1

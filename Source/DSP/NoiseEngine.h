@@ -48,6 +48,10 @@ public:
     // Real-time safe. Call once per block.
     void setSettings (const NoiseSettings& newSettings) noexcept;
 
+    // The number of crackle bursts the left channel has started since the last reset. Each burst is counted once, when it
+    // starts, so the tests can measure the click density without a threshold. The DSP does not read it.
+    int getCrackleStarts() const noexcept { return channels[0].crackleStarts; }
+
 protected:
     void onPrepare() override;
     void onReset() override;
@@ -65,6 +69,7 @@ private:
         float staticLevel = 0.0f;
         float staticTarget = 0.0f;
         float wobblePhase = 0.0f;
+        int crackleStarts = 0;
         OnePoleLowpass toneLowpass;
         OnePoleLowpass tiltLowpass;
         Biquad shapeHighpass;

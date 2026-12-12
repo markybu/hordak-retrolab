@@ -91,6 +91,7 @@ void NoiseEngine::resetState() noexcept
         state.staticLevel = 0.0f;
         state.staticTarget = 0.0f;
         state.wobblePhase = 0.0f;
+        state.crackleStarts = 0;
         state.toneLowpass.reset();
         state.tiltLowpass.reset();
         state.shapeHighpass.reset();
@@ -310,6 +311,7 @@ float NoiseEngine::crackle (ChannelState& state, float ratePerSecond) noexcept
     {
         state.burstAmp = std::pow (state.rng.uniform(), 1.0f + 3.0f * settings.randomness);
         state.burstEnv = 1.0f;
+        ++state.crackleStarts;
 
         const float tauSeconds = 0.0005f + 0.002f * state.rng.uniform();
         state.burstDecay = std::exp (-1.0f / (static_cast<float> (sampleRate) * tauSeconds));

@@ -1,11 +1,13 @@
 # HORDAK RETROLAB — Project Status
 
-Last updated: 2026-12-10.
+Last updated: 2026-12-12.
 
 ## Current phase
 
-**Phase 4c — master section, output protection, dry/wet, bypass and magnitude: built and tested on Linux x86_64 with GCC 13.3 and Clang 18.1.** All 107 parameters are registered, and every control is in the signal chain.
-The previous checkpoint is the commit "Phase 4b: space (reverb), 12 parameters, unit tests" (`ddd9336`). This checkpoint is the newest commit on `main`.
+**Phase 5 — interface, vinyl section, envelope follower and usability: built and tested on Linux x86_64 with GCC 13.3 and Clang 18.1.** All 120 parameters are registered. The window has three tabs (MODULES, TAPE, VINYL), a top bar, the IN and OUT meters, a global bar and a footer. Tooltips, zoom, the pulsing rings, MIDI learn, the A and B snapshots with a morph, and the envelope follower are in.
+The previous checkpoint is the commit "Phase 4c: master section, output protection, dry/wet, bypass, magnitude" (`4d75e89`). This phase is one commit on top of `1632432`. It is pushed to `origin/main` with this checkpoint.
+
+Phase 5 is one commit, not the five checkpoints the brief planned. The changes depend on each other: the tabs need the vinyl panel, the panels need the new parameters, and the tests need both. Each intermediate state would fail to compile. The backup zip is the rollback point.
 
 ## What this repository is
 
@@ -79,10 +81,25 @@ reference for names and values.
 | Unit tests, Clang 18.1, Phase 4c | `HordakTests`: 207 suites, 0 failures. `ctest`: 1 of 1 passed |
 | Sanitizers, GCC 13.3, Phase 4c | AddressSanitizer and UBSan on all 33 DSP, parameter and test translation units, linked into the test binary: 207 suites, 0 failures, no sanitizer report, exit 0 |
 | Standalone run, GCC, Phase 4c | Under Xvfb: still running at 15 s (exit 124), no crash. The ALSA message about `/dev/snd/seq` is expected. Output protection is on by default, so this run covers it. The other master controls are at their neutral values |
+| Release build, GCC 13.3, Phase 5 | Full build of all targets after the last change: 14 steps, 0 errors, 0 warnings |
+| Unit tests, GCC 13.3, Phase 5 | `HordakTests`: 227 suites, 0 failures, exit 0. Includes the six tests the brief asks for: TestVinylEngine_SpinDown, TestVinylEngine_Warp, TestVinylEngine_Crackles, TestAPVTS_VinylParams, TestAPVTS_PresetCompatibility and TestTabbedComponent_Switch. `ctest`: 1 of 1 passed |
+| Standalone run, GCC, Phase 5 | Final binary, `xvfb-run -a timeout 15`: still running at 15 s (exit 124), no crash. The ALSA message about `/dev/snd/seq` is expected. Window captured after the last layout change (MODULES page): top bar, tabs, cards, meters, global bar and footer in place |
+| Release build, Clang 18.1, Phase 5 | Full build of all targets after the last change: 14 steps, 0 errors, 0 warnings. The first Clang build reported two warnings, an unused private field in `ModuleCard`, which was removed |
+| Unit tests, Clang 18.1, Phase 5 | `HordakTests`: 227 suites, 0 failures, exit 0. `ctest`: 1 of 1 passed |
 | Backups | `Scripts/backup.sh`: zip includes `.git`, `unzip -t` passes, SHA-256 written |
 
 ## Not yet verified
 
+- **Vinyl sound:** nobody has listened to the VINYL section. Its readings (the year and RPM bandwidth, the Warp rate, the Spin Down
+  time, the Stereo crosstalk and the 60 Hz hum) are the author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Vinyl).
+- **Envelope follower:** not listened to. The 5 ms attack and 200 ms release are the author's.
+- **MIDI learn and morph (processor logic):** checked by review and by the Standalone run only. The processor is not linked into
+  `HordakTests`, and there is no MIDI device here, so no controller has been tested. The morph's arithmetic is unit-tested
+  (`TestMorph_Interpolates`), and the slot logic through `SnapshotSlots` (in `UiTests`).
+- **HiDPI:** the tabs were checked by test at 100 %, 125 %, 150 % and 200 % scale, with no overlap. Nothing was checked on a real HiDPI display.
+- **Logo:** the top bar shows a placeholder "H". The owner's logo file is not in the repository.
+- **Sanitizers, Phase 5:** not run. The vinyl engine and the vinyl mode of the noise engine have not been through AddressSanitizer
+  or UBSan. The Phase 4c run predates them.
 - **Noise sound:** the levels were set by measurement (RMS at full amount), not by listening. The
   owner needs to listen to the balance between the types.
 - **Saturation sound:** nobody has listened to it. The defaults, and the readings of Amount, Tone,
@@ -101,9 +118,9 @@ reference for names and values.
 - **Steinberg VST3 validator and pluginval:** not run. `pluginval` is not installed here. Planned for Phase 6.
 - **Ableton Live 11 and 12 loading:** not tested. Requires those DAWs.
 - **Audio processing:** input gain, output gain, the noise generator, the tape preamp, mechanics and wear, wow and flutter,
-  the stereo module and the global stereo width, analog drift, saturation, digital degradation, the codec, the tape stop, the magnetic loss, the space, the tape filter, the master section, output protection, Dry/Wet, Bypass and Magnitude (phase 4c).
+  the stereo module and the global stereo width, analog drift, saturation, digital degradation, the codec, the tape stop, the magnetic loss, the space, the tape filter, the master section, output protection, Dry/Wet, Bypass and Magnitude (phase 4c), and the vinyl section and the envelope follower (phase 5).
 - **Master, protection, Dry/Wet, Bypass and Magnitude sound:** nobody has listened to them. Their readings and ranges are the author's (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md), Phase 4c notes). Tone and the cut frequencies change at once, without smoothing, so a fast sweep may click.
-- **Parameters:** 107 of 107 registered. Phase 4c added the 5 master controls and the global magnitude, dry/wet and bypass
+- **Parameters:** 120 of 120 registered. Phase 5 added the 12 VINYL controls and the envelope follower amount
   (see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)). The IDs and the ranges are proposed. The earlier IDs are not available.
 
 ## Owner decisions still open
@@ -117,9 +134,8 @@ reference for names and values.
 4. **Noise levels and balance:** the continuous types are matched to 0.06 RMS at full amount, and the
    crackle types keep their own level. The owner should listen and say whether the balance is right.
 5. **Hum frequency:** the hum is 60 Hz (Brazilian mains). A 50 Hz setting is not added unless the owner asks for one.
-6. **Off-site copy:** the owner asked for a push on 2026-12-07, so the code is not lost again. Not done. This session has no
-   access to `markybu/hordak-retrolab` (GitHub reports it as not found or not accessible to this session). The owner connects
-   GitHub in claude.ai Settings → Connectors and grants access to that repository. See NEXT_STEPS.md.
+6. **Off-site copy:** done. `markybu/hordak-retrolab` is reachable from this session, and `main` is pushed there with the Phase 5
+   checkpoint (fast-forward only, never forced). Each checkpoint zip is also sent to the owner as a file.
 7. **Saturation:** confirm the readings of Amount, Tone, Harmonics and Boost, and the Drive (0 to 24 dB)
    and Bias (bipolar, −100 to 100 %) ranges. Also decide whether 4× oversampling is enough, or whether an
    8× mode (more CPU) is worth it. Aliasing is reduced, not removed.
@@ -172,6 +188,20 @@ reference for names and values.
    - Bypass and the dry signal of Dry/Wet: the dry signal takes the input and output gains, but Bypass plays the raw input
      with neither. Decide whether Bypass should match.
    - Tone and the cut frequencies change at once, without smoothing. Listen for clicks on fast sweeps.
+15. **Phase 5 choices:** confirm after listening and using.
+   - The vinyl readings: the Year range (1920 to 2020) and its bandwidth curve, the RPM factors (they change the bandwidth only),
+     the Warp rate (0.4 Hz, fixed), the Spin Down times (a 4 s stop and a 0.5 s restart), the Stereo crosstalk (20 % at 100 %), the
+     60 Hz hum (there is no 50 Hz setting), and the proposed ranges: percent for the 0 to 1 controls and ±24 dB for the gains.
+   - Spin Down is a latching switch. Decide whether a hold-to-stop control is wanted.
+   - MIDI learn: the next controller message after "MIDI Learn" is assigned. One controller per parameter, saved in the state.
+     Decide whether a parameter may have more than one controller, and how a learn is cancelled (the menu's Cancel item).
+   - A and B: switching stores the live settings in the slot being left. A morph in progress is not saved; the file keeps the slot
+     the morph started from. Decide whether a morph should be saved as a mix.
+   - Envelope follower: the 5 ms attack and 200 ms release are fixed. Decide whether they should be controls.
+   - Latency: the plugin now reports 732 samples at 48 kHz (about 15 ms). 336 of them come from the vinyl section, even when it is
+     unused. Decide whether the section should be skipped at its neutral settings. That needs a crossfade when a control moves.
+   - Logo: the top bar shows a placeholder "H". Send the logo file to replace it.
+   - Layout: tabs in the order MODULES, TAPE, VINYL; the global bar and the footer below the pages. Confirm.
 
 ## Build on Linux (Ubuntu 24.04, x86_64)
 

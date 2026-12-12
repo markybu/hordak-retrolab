@@ -158,6 +158,23 @@ private:
     std::atomic<float>* magnitude = nullptr;
     std::atomic<float>* dryWet = nullptr;
     std::atomic<float>* bypass = nullptr;
+
+    // Vinyl section (phase 5). The RPM is an index into its choices; the year and the gains are read in their own units.
+    std::atomic<float>* vinylMechNoise = nullptr;
+    std::atomic<float>* vinylElecNoise = nullptr;
+    std::atomic<float>* vinylWear = nullptr;
+    std::atomic<float>* vinylDust = nullptr;
+    std::atomic<float>* vinylScratch = nullptr;
+    std::atomic<float>* vinylWarp = nullptr;
+    std::atomic<float>* vinylYear = nullptr;
+    std::atomic<float>* vinylRPM = nullptr;
+    std::atomic<float>* vinylSpinDown = nullptr;
+    std::atomic<float>* vinylStereo = nullptr;
+    std::atomic<float>* vinylInGain = nullptr;
+    std::atomic<float>* vinylOutGain = nullptr;
+
+    // Envelope follower (phase 5).
+    std::atomic<float>* envFollowAmount = nullptr;
 };
 
 } // namespace hordak::params

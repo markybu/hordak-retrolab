@@ -34,6 +34,12 @@ public:
         gain.setCurrentAndTargetValue (targetLinear);
     }
 
+    // True while the gain is still ramping. Read by the vinyl section to keep running until the ramp ends.
+    bool isSmoothing() const noexcept
+    {
+        return gain.isSmoothing();
+    }
+
     void process (juce::AudioBuffer<float>& buffer) noexcept
     {
         const int numSamples = buffer.getNumSamples();

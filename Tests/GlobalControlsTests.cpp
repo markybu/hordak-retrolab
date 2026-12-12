@@ -125,6 +125,13 @@ public:
                     "the idle chain changed the signal beyond its latency");
         }
 
+        beginTest ("the total latency is the sum of its parts: 732 samples at 48 kHz");
+        {
+            // 240 (wow and flutter) + 96 (tape stop) + 6 (saturation) + 6 (master drive) + 48 (output protection)
+            // + 336 (vinyl section: 240 wow and flutter + 96 tape stop) = 732.
+            expectEquals (makeChain ({})->getLatencySamples(), 732);
+        }
+
         beginTest ("the latency is the same whatever the switches are, the master drive and the protection included");
         {
             dsp::SignalSettings busy;

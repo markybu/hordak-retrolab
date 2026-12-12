@@ -37,4 +37,28 @@ private:
     Rng rng;
 };
 
+//==============================================================================
+// Envelope follower for the input level, used by the Envelope Follow control. It takes the peak of each block in dB and
+// maps it to 0 to 1 as (dB + 60) / 60, clamped: silence and anything at or below -60 dB give 0, and 0 dB gives 1.
+// The mapped level is followed with a 5 ms attack and a 200 ms release. Each block is one step, and the time constants
+// are applied over the block's own length, so the envelope runs at the same speed whatever the block size.
+class EnvelopeFollower
+{
+public:
+    // Sets the sample rate and clears the level. Not real-time safe.
+    void prepare (double newSampleRate) noexcept;
+
+    // Clears the level. Real-time safe.
+    void reset() noexcept;
+
+    // The peak of a block of numSamples samples, in dB, in; the envelope, 0 to 1, out. Real-time safe.
+    float process (float peakDb, int numSamples) noexcept;
+
+    float getValue() const noexcept { return level; }
+
+private:
+    double sampleRate = 44100.0;
+    float level = 0.0f;
+};
+
 } // namespace hordak::dsp

@@ -1,5 +1,43 @@
 # Changelog
 
+## [Unreleased] — Phase 5, 2026-12-12
+
+### Added
+- The interface, in `Source/UI/`: a top bar (a placeholder logo, the title, the A and B snapshots, and BYPASS), three tabs
+  (MODULES, TAPE and VINYL) on `juce::TabbedComponent`, the IN and OUT meters, a global bar with seven knobs, and a footer.
+  The footer has the snapshot copies, a morph slider, the zoom buttons (100 %, 125 % and 150 %), and a fit-to-width button.
+  Free resizing is kept.
+- Tooltips on every knob, with the real value and the MIDI assignment when there is one.
+- Pulsing rings on Wow, Flutter, Drift and Warp, at the rate the DSP uses.
+- MIDI learn: right-click a knob, choose MIDI Learn, then move a controller. The assignments are saved in the state, and
+  Clear MIDI Map removes them.
+- A and B snapshots with a morph between them, and Copy A → B and Copy B → A. Both snapshots are saved in the state.
+- `hordak::dsp::VinylEngine` (not a `ModuleBase`): surface noise, crackle, mains hum, a warp (wow only, at 0.4 Hz), a spin-down
+  over 4 s, the year and RPM bandwidth, groove crosstalk, and the input and output gains. It sits after the input gain, before the preamp.
+- `hordak::dsp::EnvelopeFollower` in `ModulationEngine`, with the envelope follow amount, which ducks the wet signal and the noise.
+- Twelve vinyl parameters and the envelope follower amount: 120 parameters in all. Presets saved with the earlier version load
+  with the new parameters at their defaults.
+- A colour palette for the VINYL page (sepia, copper and burnt orange), in named colours in `HordakLookAndFeel`. The MODULES
+  and TAPE pages keep the copper palette.
+- Tests: `Tests/VinylTests.cpp` (spin-down, warp, crackles, defaults, transitions, envelope follower),
+  `Tests/ParameterTests.cpp` (the vinyl parameters, preset compatibility, the morph, and the state), and `Tests/UiTests.cpp`
+  (the controls, the pages, the tabs at four scales, the snapshot slots and the meter ballistics).
+
+### Changed
+- `PluginEditor` only arranges the parts, runs the timer and passes MIDI learn on. The panels, the top bar and the controls
+  lay themselves out in proportion to their size, with no fixed pixel positions.
+- The plugin reports 732 samples of latency at 48 kHz (it was 396): 336 from the vinyl section, even when it is unused.
+- `HordakTests`: 227 suites, all passing on GCC 13.3 and Clang 18.1.
+
+### Known limitations
+- Nothing has been listened to. The vinyl readings, the envelope follower's constants and the morph's behaviour are the
+  author's (see Docs/PARAMETERS.md, Vinyl and Envelope follower).
+- The processor's MIDI learn and morph logic is not in `HordakTests`. It was checked by review and by the Standalone run. No
+  MIDI device was available.
+- The logo is a placeholder: an "H" in a circle.
+- The sanitizers were not run on the Phase 5 code.
+- Phase 5 is one commit, not the five checkpoints the brief planned (see PROJECT_STATUS.md).
+
 ## [Unreleased] — Phase 4c, 2026-12-10
 
 ### Added

@@ -11,6 +11,8 @@ The screenshots show each control, its label, and the value it displayed. They d
 
 106 controls plus global bypass make **107 parameters**. The earlier architecture document also gave 107, including global bypass, so this list matches the earlier plugin.
 
+Phase 5 adds 13: the twelve VINYL controls and the envelope follower amount. With them the layout registers **120 parameters**. These 13 are not on the screenshots, which show only the MODULES and TAPE tabs.
+
 The A and B buttons and the IN/OUT meters on the screenshots are not parameters and are not counted.
 
 ## Compatibility
@@ -40,7 +42,8 @@ The IDs below are new. The earlier IDs are not in the project folder or in the t
 | 4a | 14 | Magnetic/Loss (9), Tape Filter (5). Registered now |
 | 4b | 12 | Space (12) |
 | 4c | 8 | Master (5), Magnitude, Dry/Wet, Bypass (3) |
-| **Total** | **107** | |
+| 5 | 13 | Vinyl (12), Envelope follower (1). Registered now |
+| **Total** | **120** | |
 
 ## Global
 
@@ -53,6 +56,7 @@ The IDs below are new. The earlier IDs are not in the project folder or in the t
 | Output | `outputGain` | float, dB | 0.0 dB | 2a | Registered in increment 2a, range ±24 dB (proposed) |
 | Stereo Width (bottom bar) | `globalStereoWidth` | float, % | 100 % | 3b | Spec: STEREO WIDTH (global). Not the same control as the STEREO module's Width |
 | Analog Drift | `analogDrift` | float, % | 0 % | 3b | Spec: ANALOG DRIFT (global control list) |
+| Env Follow | `envFollowAmount` | float, % | 0 % | 5 | Not on the screenshots. Depth of the envelope follower. See the envelope follower section |
 
 ## Noise (phase 2b)
 
@@ -404,12 +408,49 @@ The spec gives the names and the shown values of the master controls. Output pro
 - **Tone:** two shelves at 1 kHz, with equal and opposite gains of up to ±6 dB at the ends. Below 50 % the low end rises and the high end falls (darker). Above 50 % it is the reverse (brighter). 50 % is flat, and the shelves are bypassed there.
 - **Low Cut and High Cut:** 12 dB per octave filters with a Butterworth Q (0.71). Low Cut is a high pass, and High Cut a low pass. Each is off at its limit (20 Hz and 20 kHz), so the defaults are transparent. A cut switches in and out over 20 ms, so switching does not click. Moving a cutoff, or Tone, while the filter is on changes it at once, so a fast sweep may click. This is to listen for.
 - **Output protection:** a stereo-linked limiter with a ceiling of 0 dBFS, 1 ms of lookahead and a release of about 100 ms. The gain falls to the level needed before the peak comes out, and then recovers gradually. When nothing rises above the ceiling, the output is the input delayed by the lookahead, bit for bit. The lookahead is reported as latency whether the protection is on or off, so switching it does not move the delay. The switch fades over 20 ms.
-- **Dry/Wet:** the output is the dry signal plus Wet times the difference between the processed signal and the dry signal. The dry signal is the input after the input gain. It is delayed by the latency of the modules before the mix (348 samples at 48 kHz), and it takes the output gain, so changing the output gain changes both parts equally. The mix moves over 20 ms. At 0 % the output is the dry signal, after output protection.
-- **Bypass:** a crossfade over 20 ms, after output protection, to the raw input. That is the input before the input gain, delayed by the whole latency (396 samples at 48 kHz). So Bypass plays the input without the input and output gains. The dry signal of Dry/Wet does take them. The two differ by choice, and the owner should confirm it.
+- **Dry/Wet:** the output is the dry signal plus Wet times the difference between the processed signal and the dry signal. The dry signal is the input after the input gain. It is delayed by the latency of the modules before the mix (684 samples at 48 kHz, including the 336 of the VINYL section added in Phase 5), and it takes the output gain, so changing the output gain changes both parts equally. The mix moves over 20 ms. At 0 % the output is the dry signal, after output protection.
+- **Bypass:** a crossfade over 20 ms, after output protection, to the raw input. That is the input before the input gain, delayed by the whole latency (732 samples at 48 kHz in Phase 5). So Bypass plays the input without the input and output gains. The dry signal of Dry/Wet does take them. The two differ by choice, and the owner should confirm it.
 - **Magnitude:** at 100 % nothing changes. Below 100 %, it moves the intensities of the modules towards their neutral values. It scales the preamp saturation and noise, the noise amount, the mechanics amount, the wow and flutter depths, the wear amount, the saturation amount, the digital and codec amounts, the magnetic loss intensity, the space wet, the master drive and the analog drift. The space dry moves towards 100 %. The tape filter's cutoffs move towards open (20 kHz for the low pass, 20 Hz for the high pass) on a log scale, and its tilt and resonance move towards flat. Input and output gains, the stereo widths, the tape stop, the master tone and cuts, output protection, Dry/Wet, Bypass and the module switches are not scaled. The list is the author's choice, to confirm.
-- **Latency:** at 48 kHz the plugin reports 396 samples: 240 from wow and flutter, 96 from tape stop, 6 from saturation, 6 from master drive, and 48 from output protection.
+- **Latency:** in Phase 4c the plugin reported 396 samples at 48 kHz: 240 from wow and flutter, 96 from tape stop, 6 from saturation, 6 from master drive, and 48 from output protection. Phase 5 adds the 336 of the VINYL section, so the plugin now reports 732.
 
-## Choice options
+## Vinyl (phase 5)
+
+Not on the screenshots: the VINYL tab comes from the Phase 5 brief. Registered in `ParameterLayout`: 12 parameters. The ranges are proposed, and the readings are the author's, to be confirmed by listening. The 0 to 1 controls are shown as percent; the stored value is 0 to 1.
+
+| Control (as shown) | ID | Type | Shown (default) | Range | Notes |
+|---|---|---|---|---|---|
+| Mech Noise | `vinylMechNoise` | float, % | 0 % | 0 to 100 % | Surface noise and rumble. Its amount is Mech Noise + Wear / 2 |
+| Elec Noise | `vinylElecNoise` | float, % | 0 % | 0 to 100 % | 60 Hz mains hum |
+| Wear | `vinylWear` | float, % | 0 % | 0 to 100 % | Lowers the top end, from 20 kHz at 0 % to 5 kHz at 100 %. Adds surface noise |
+| Dust | `vinylDust` | float, % | 0 % | 0 to 100 % | Clicks: 2 + 60 × Dust per second |
+| Scratch | `vinylScratch` | float, % | 0 % | 0 to 100 % | A second, sparser layer of clicks, mostly quiet: 0.1 + 0.4 × Scratch per second |
+| Warp | `vinylWarp` | float, % | 0 % | 0 to 100 % | Slow speed wobble at 0.4 Hz, with its depth set by Warp |
+| Year | `vinylYear` | int | 2020 | 1920 to 2020 | Pressing age: the bandwidth. Steps of ten years, interpolated between them |
+| RPM | `vinylRPM` | choice | 33 RPM | 33, 45, 78 | Changes the bandwidth only, not the speed or the pitch |
+| Spin Down | `vinylSpinDown` | switch | off | off, on | Latching: on stops the turntable, off restarts it |
+| Stereo | `vinylStereo` | float, % | 0 % | 0 to 100 % | Groove crosstalk: each channel takes up to 20 % of the other |
+| Input | `vinylInGain` | float, dB | 0.0 dB | −24 to +24 dB | Gain before the vinyl section |
+| Output | `vinylOutGain` | float, dB | 0.0 dB | −24 to +24 dB | Gain after the vinyl section |
+
+- **Place in the chain:** after the input gain and before the tape preamp, on the wet path only. The dry signal of Dry/Wet does not pass through it, but it is delayed by the same amount, so the two stay aligned.
+- **Surface and clicks:** Dust and Scratch use the crackle generator of the noise engine. The clicks are random, so the count varies from second to second around the rate given.
+- **Warp:** the wow of the tape engine, with the flutter off. Its depth wanders at random, as the tape wow does. The Warp ring on the knob pulses at 0.4 Hz, the rate in use. The Phase 5 brief gives 0.1 to 0.5 Hz. The rate is fixed at 0.4 Hz and has no control.
+- **Year and RPM:** the bandwidth of the record. The top end runs from 4 kHz (1920) to 20 kHz (2020), and the bass rolloff from 120 Hz to 20 Hz, both on a log scale. RPM scales them: the top end × 1.0, × 1.2 and × 1.5 at 33, 45 and 78 RPM; the bass rolloff × 1.0, × 0.8 and × 0.5. These readings are the author's.
+- **Spin Down:** the switch is latching. On: the turntable stops over 4 s (two bars at 120 BPM), with a cosine speed curve, so the pitch falls smoothly. Off: it restarts over 0.5 s. The output fades only as the speed reaches zero. It is not a hold-to-stop control, and it is not a volume fade.
+- **Stereo:** at 0 % the channels are untouched, bit for bit.
+- **Magnitude:** does not scale the VINYL section. It is not in the Phase 4c list.
+- **Defaults and latency:** every VINYL control is at its neutral value. The section then does no DSP, but it still delays the signal by its 336 samples at 48 kHz. The plugin therefore reports 732 samples of latency even with the section unused.
+
+## Envelope follower (phase 5)
+
+Registered in `ParameterLayout`: 1 parameter. Not on the screenshots. It sits in the global bar.
+
+| Control (as shown) | ID | Type | Shown (default) | Range | Notes |
+|---|---|---|---|---|---|
+| Env Follow | `envFollowAmount` | float, % | 0 % | 0 to 100 % | Depth of the ducking. At 0 % nothing changes |
+
+- **How it works:** the input level is followed with an attack of 5 ms and a release of 200 ms. The level is read in dB and mapped from −60 dB (0) to 0 dB (1). The wet signal and the noise amount are multiplied by (1 − depth × envelope). A louder input therefore ducks the wet signal and the noise, by up to the full depth.
+- **Fixed constants:** the 5 ms and 200 ms are not controls. Whether they should be is an owner decision.
 
 ## Choice options
 
@@ -422,10 +463,11 @@ Options from the spec are listed in full. Where the spec gives none, only the va
 - **spaceType** (7, spec): Small Room, Vintage Plate, Spring-inspired, Hall, Tape Echo-inspired Ambience, Lo-Fi Room, Dark Space.
 - **wowFlutterLength** (5, proposed): 1/2 beat, 1 beat (shown), 2 beats, 4 beats, 8 beats. The spec does not list the options.
 - **tapeStopLength** (6, spec): 8 bars, 4 bars, 2 bars, 1 bar, 1/2 bar, 1/4 bar.
+- **vinylRPM** (3, Phase 5 brief): 33 RPM (default), 45 RPM, 78 RPM.
 
 ## Spec and screenshots: differences
 
-These are not decided here. Each one is recorded so the owner can choose. The screenshot is the reference for the 107 parameters above.
+These are not decided here. Each one is recorded so the owner can choose. The screenshot is the reference for the 107 parameters above. The 13 added in Phase 5 are not on the screenshots.
 
 **In the spec, not on the screenshots (not registered):**
 

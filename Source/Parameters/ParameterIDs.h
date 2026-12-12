@@ -148,4 +148,21 @@ namespace hordak::params::id
     inline constexpr const char* magnitude = "magnitude";
     inline constexpr const char* dryWet    = "dryWet";
     inline constexpr const char* bypass    = "bypass";
+
+    // Vinyl section (phase 5): the surface, then the record and the playback, then the level.
+    inline constexpr const char* vinylMechNoise = "vinylMechNoise";
+    inline constexpr const char* vinylElecNoise = "vinylElecNoise";
+    inline constexpr const char* vinylWear      = "vinylWear";
+    inline constexpr const char* vinylDust      = "vinylDust";
+    inline constexpr const char* vinylScratch   = "vinylScratch";
+    inline constexpr const char* vinylWarp      = "vinylWarp";
+    inline constexpr const char* vinylYear      = "vinylYear";
+    inline constexpr const char* vinylRPM       = "vinylRPM";
+    inline constexpr const char* vinylSpinDown  = "vinylSpinDown";
+    inline constexpr const char* vinylStereo    = "vinylStereo";
+    inline constexpr const char* vinylInGain    = "vinylInGain";
+    inline constexpr const char* vinylOutGain   = "vinylOutGain";
+
+    // Envelope follower (phase 5): how far the input level ducks the wet signal and the noise.
+    inline constexpr const char* envFollowAmount = "envFollowAmount";
 }

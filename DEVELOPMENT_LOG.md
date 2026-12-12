@@ -486,3 +486,83 @@
   for Phase 6.
 - Ableton Live 11 and 12: not tested.
 - Audio processing: none. Phase 1 is a pass-through by design.
+
+## 2026-12-11 to 2026-12-12 — Phase 5: interface, vinyl section, envelope follower, usability
+
+Scope: the Phase 5 brief ("FASE 5 EXPANDIDA"), items A to G, and its six required tests. It is one commit; PROJECT_STATUS.md
+says why.
+
+### Choices made while building
+
+These are the author's choices. They are open decision 15 in PROJECT_STATUS.md.
+
+- `VinylEngine` is a section with its own settings and a fixed latency of 336 samples (WowFlutter 240, TapeStop 96). It is not a
+  `ModuleBase`, because it has no ON switch and its latency must not move when a control moves.
+- At the neutral settings the section does no DSP, but its delay keeps running. A change between neutral and active is a 20 ms
+  crossfade. Before processing starts from rest, it is warmed up on the last latency samples, so the wow, the tape and the filters
+  are in a steady state when the crossfade begins.
+- Spin Down is a latching switch (on at 0.5 and above): on stops the turntable over 4 s, off restarts it over 0.5 s.
+- Warp is the wow of WowFlutter alone, at 0.4 Hz, with its depth set by Warp.
+- RPM changes the bandwidth only. The top end is scaled by 1.0, 1.2 and 1.5, and the bass rolloff by 1.0, 0.8 and 0.5, for 33, 45 and 78 RPM.
+- Envelope follower: attack 5 ms, release 200 ms, with the input level read from −60 dB (0) to 0 dB (1).
+- MIDI learn: the next controller message after "MIDI Learn" is assigned, and the audio thread sets the parameter with
+  `setValueNotifyingHost`. One controller per parameter.
+- A and B: the first morph move stores the live settings in the active slot. Selecting a slot or copying ends a morph first.
+- The meter peaks, the modulation rates and the learn state cross from the audio thread through atomics only.
+
+### Problems found and fixed
+
+Build (GCC and Clang):
+- `CustomKnob.cpp` used `formatValue` without including `ControlFormat.h`.
+- JUCE 9 has no `TabbedButtonBar::tabBackgroundColourId`. The tab colours come from `addTab` and from the look-and-feel's `drawTabButton`.
+- The plugin target needed `Source` on its include path, and the processor needed `ParameterIDs.h`.
+- `Font` has no `getStringWidthFloat` in JUCE 9. `GlyphArrangement::getStringWidth` is the call.
+- Clang: `ModuleCard` kept a reference it never used. Removed. GCC does not report unused private fields, so only Clang showed it.
+
+Tests:
+- The knob check accepted only float parameters, and `vinylYear` is an int. Knobs now accept both. `SliderParameterAttachment`
+  copies the range and the interval, so integer knobs work.
+- The crackle density test counted the tails of clicks. It now counts their starts, using diagnostic counters in `NoiseEngine`
+  and `VinylEngine` that the DSP does not read.
+
+Look:
+- The tab names were not drawn: the look-and-feel's `drawTabButton` override skipped the text.
+- The tab content took the colour of the current tab, because `TabbedComponent` fills its content with it. `PanelBase` now paints
+  its own page background.
+- Knob and combo labels were clipped, the meter scale labels were clipped at −12 dB, and knobs in the fill rows were too large.
+  Labels now fit their text, the meter scale is wider, and knob sizes are capped and scale with the window.
+
+Morph and A/B (found in review, before the test run):
+- A morph that ended at one end left the active slot wrong. `SnapshotSlots::adopt` now sets it without storing or restoring.
+- Selecting or copying during a morph stored the mix in the active slot. `endMorph()` now runs first.
+- Restoring a snapshot with `replaceState` shared nodes with the stored snapshot. The restore now copies the tree first.
+- Saving during a morph stored the mix. `settledSnapshot()` now stores the slot the morph started from.
+- The footer's morph slider moved under the user during a morph. `FooterBar::refresh()` now skips while morphing, and the editor's
+  timer refreshes the footer, which it had not done.
+
+Layout:
+- The top bar moved out of the editor into `TopBar`, and the three pages into their own headers. The arithmetic is the same as
+  before, and the window was captured to check it.
+
+### Licence check
+
+- 2026-12-12: JUCE's `LICENSE.md` read in full, as its README asks of AI assistants. The JUCE 9 terms (free Starter tier up to
+  USD 20,000 a year, then paid tiers counted per seat and by revenue) were checked from the licence page. The summary is in
+  LICENSES.md. The owner decides the project licence before any sale.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Build, GCC 13.3, all targets (final) | 14 steps, 0 errors, 0 warnings |
+| Build, Clang 18.1, all targets (final) | 14 steps, 0 errors, 0 warnings |
+| `HordakTests`, GCC 13.3 and Clang 18.1 | 227 suites, 0 failures |
+| `ctest`, GCC 13.3 and Clang 18.1 | 1 of 1 passed on both |
+| Standalone under `xvfb-run -a timeout 15`, GCC | exit 124 (still running), no crash |
+| Window capture (MODULES page) | top bar, tabs, cards, meters, global bar and footer in place |
+
+### Not run, and why
+
+- AddressSanitizer and UBSan on the Phase 5 code: not run this phase. It is the next item in NEXT_STEPS.md.
+- MIDI learn with a real device, and a real HiDPI display: no such hardware here.
+- pluginval and the Steinberg VST3 validator: Phase 6.

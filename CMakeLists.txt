@@ -43,11 +43,27 @@ set(HORDAK_DSP_SOURCES
     Source/DSP/SpaceReverb.cpp
     Source/DSP/MasterSection.cpp
     Source/DSP/OutputProtection.cpp
+    Source/DSP/VinylEngine.cpp
     Source/DSP/SignalChain.cpp)
 
 set(HORDAK_PARAMETER_SOURCES
     Source/Parameters/ParameterCache.cpp
-    Source/Parameters/ParameterLayout.cpp)
+    Source/Parameters/ParameterLayout.cpp
+    Source/Parameters/PluginState.cpp)
+
+# Interface code that does not need the processor: the layout tables, the value text, the look and feel, the controls
+# and the pages. Compiled into the tests as well, so the tests build the real controls. PresetBrowser and FooterBar talk
+# to the processor, so they are listed with the plugin only.
+set(HORDAK_UI_SHARED_SOURCES
+    Source/UI/ControlFormat.cpp
+    Source/UI/ControlLayout.cpp
+    Source/UI/HordakLookAndFeel.cpp
+    Source/UI/CustomKnob.cpp
+    Source/UI/ModuleCard.cpp
+    Source/UI/PanelBase.cpp
+    Source/UI/ControlPages.cpp
+    Source/UI/GlobalBar.cpp
+    Source/UI/MeterComponent.cpp)
 
 # JUCE 9.0.5 (juce_LookAndFeel_V2.cpp) trips GCC 13's -Wdangling-reference. The code is JUCE's,
 # not ours, so the warning is switched off for GCC only. Clang has no such warning.
@@ -62,7 +78,7 @@ juce_add_plugin(HordakRetroLab
     PRODUCT_NAME                "HORDAK RETROLAB"
     FORMATS                     VST3 Standalone
     IS_SYNTH                    FALSE
-    NEEDS_MIDI_INPUT            FALSE
+    NEEDS_MIDI_INPUT            TRUE
     NEEDS_MIDI_OUTPUT           FALSE
     IS_MIDI_EFFECT              FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
@@ -78,8 +94,15 @@ target_sources(HordakRetroLab
     PRIVATE
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
+        Source/UI/PresetBrowser.cpp
+        Source/UI/TopBar.cpp
+        Source/UI/FooterBar.cpp
         ${HORDAK_DSP_SOURCES}
-        ${HORDAK_PARAMETER_SOURCES})
+        ${HORDAK_PARAMETER_SOURCES}
+        ${HORDAK_UI_SHARED_SOURCES})
+
+# The same include root as the tests: files in Source/UI reach the processor as "PluginProcessor.h" and the rest as "DSP/...".
+target_include_directories(HordakRetroLab PRIVATE Source)
 
 target_compile_definitions(HordakRetroLab
     PUBLIC
@@ -124,8 +147,12 @@ target_sources(HordakTests
         Tests/SpaceReverbTests.cpp
         Tests/MasterTests.cpp
         Tests/GlobalControlsTests.cpp
+        Tests/VinylTests.cpp
+        Tests/UiTests.cpp
+        Tests/ParameterTests.cpp
         ${HORDAK_DSP_SOURCES}
-        ${HORDAK_PARAMETER_SOURCES})
+        ${HORDAK_PARAMETER_SOURCES}
+        ${HORDAK_UI_SHARED_SOURCES})
 
 target_include_directories(HordakTests PRIVATE Source)
 

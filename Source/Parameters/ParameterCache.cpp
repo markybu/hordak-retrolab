@@ -29,6 +29,11 @@ namespace
         return juce::jlimit (0, numChoices - 1, juce::roundToInt (raw->load (std::memory_order_relaxed)));
     }
 
+    // A value that is already a fraction (0 to 1), clamped in case the host sends a stray value.
+    float readUnit (const std::atomic<float>* raw) noexcept
+    {
+        return juce::jlimit (0.0f, 1.0f, raw->load (std::memory_order_relaxed));
+    }
     // A percentage (0 to 100) as a fraction (0 to 1).
     float readPercent (const std::atomic<float>* raw) noexcept
     {
@@ -178,6 +183,20 @@ void ParameterCache::bind (juce::AudioProcessorValueTreeState& apvts)
     dryWet = findRaw (apvts, id::dryWet);
     bypass = findRaw (apvts, id::bypass);
 
+    vinylMechNoise = findRaw (apvts, id::vinylMechNoise);
+    vinylElecNoise = findRaw (apvts, id::vinylElecNoise);
+    vinylWear = findRaw (apvts, id::vinylWear);
+    vinylDust = findRaw (apvts, id::vinylDust);
+    vinylScratch = findRaw (apvts, id::vinylScratch);
+    vinylWarp = findRaw (apvts, id::vinylWarp);
+    vinylYear = findRaw (apvts, id::vinylYear);
+    vinylRPM = findRaw (apvts, id::vinylRPM);
+    vinylSpinDown = findRaw (apvts, id::vinylSpinDown);
+    vinylStereo = findRaw (apvts, id::vinylStereo);
+    vinylInGain = findRaw (apvts, id::vinylInGain);
+    vinylOutGain = findRaw (apvts, id::vinylOutGain);
+    envFollowAmount = findRaw (apvts, id::envFollowAmount);
+
     bound = true;
 }
 
@@ -322,6 +341,20 @@ void ParameterCache::read (dsp::SignalSettings& settings) const noexcept
     settings.magnitude = readPercent (magnitude);
     settings.dryWet = readPercent (dryWet);
     settings.bypass = readToggle (bypass);
+
+    settings.vinyl.mechanicalNoise = readUnit (vinylMechNoise);
+    settings.vinyl.electricalNoise = readUnit (vinylElecNoise);
+    settings.vinyl.wear = readUnit (vinylWear);
+    settings.vinyl.dust = readUnit (vinylDust);
+    settings.vinyl.scratch = readUnit (vinylScratch);
+    settings.vinyl.warp = readUnit (vinylWarp);
+    settings.vinyl.year = juce::jlimit (1920, 2020, juce::roundToInt (vinylYear->load (std::memory_order_relaxed)));
+    settings.vinyl.rpm = hordak::dsp::vinylRpmChoices[static_cast<std::size_t> (readChoice (vinylRPM, 3))];
+    settings.vinyl.spinDown = vinylSpinDown->load (std::memory_order_relaxed);
+    settings.vinyl.stereo = readUnit (vinylStereo);
+    settings.vinyl.inputGainDb = vinylInGain->load (std::memory_order_relaxed);
+    settings.vinyl.outputGainDb = vinylOutGain->load (std::memory_order_relaxed);
+    settings.envelopeFollowAmount = readUnit (envFollowAmount);
 }
 
 } // namespace hordak::params

@@ -174,6 +174,8 @@ namespace
     }
 }
 
+constexpr const char* const vinylRpmNames[] = { "33 RPM", "45 RPM", "78 RPM" };
+
 juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
 {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
@@ -318,6 +320,24 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (makePercentParameter (id::magnitude, "Magnitude", 100.0f));
     layout.add (makePercentParameter (id::dryWet, "Dry/Wet", 100.0f));
     layout.add (makeToggleParameter (id::bypass, "Bypass", false));
+
+    // Vinyl section (phase 5). The surface controls run from 0 to 1, as in the specification, and are off at their
+    // defaults, so a preset saved before this section loads with the section off.
+    layout.add (makeRangeParameter (id::vinylMechNoise, "Vinyl Mech Noise", 0.0f, 1.0f, 0.001f, 0.0f, ""));
+    layout.add (makeRangeParameter (id::vinylElecNoise, "Vinyl Elec Noise", 0.0f, 1.0f, 0.001f, 0.0f, ""));
+    layout.add (makeRangeParameter (id::vinylWear, "Vinyl Wear", 0.0f, 1.0f, 0.001f, 0.0f, ""));
+    layout.add (makeRangeParameter (id::vinylDust, "Vinyl Dust", 0.0f, 1.0f, 0.001f, 0.0f, ""));
+    layout.add (makeRangeParameter (id::vinylScratch, "Vinyl Scratch", 0.0f, 1.0f, 0.001f, 0.0f, ""));
+    layout.add (makeRangeParameter (id::vinylWarp, "Vinyl Warp", 0.0f, 1.0f, 0.001f, 0.0f, ""));
+    layout.add (std::make_unique<juce::AudioParameterInt> (makeID (id::vinylYear), "Vinyl Year", 1920, 2020, 2020));
+    layout.add (makeChoiceParameter (id::vinylRPM, "Vinyl RPM", toStringArray (vinylRpmNames), 0));
+    layout.add (makeRangeParameter (id::vinylSpinDown, "Vinyl Spin Down", 0.0f, 1.0f, 1.0f, 0.0f, ""));
+    layout.add (makeRangeParameter (id::vinylStereo, "Vinyl Stereo", 0.0f, 1.0f, 0.001f, 0.0f, ""));
+    layout.add (makeDecibelParameter (id::vinylInGain, "Vinyl In Gain", -24.0f, 24.0f, 0.0f));
+    layout.add (makeDecibelParameter (id::vinylOutGain, "Vinyl Out Gain", -24.0f, 24.0f, 0.0f));
+
+    // Envelope follower (phase 5): the depth, from 0 to 1, with which the input level ducks the wet signal and the noise.
+    layout.add (makeRangeParameter (id::envFollowAmount, "Envelope Follow Amount", 0.0f, 1.0f, 0.001f, 0.0f, ""));
 
     return layout;
 }

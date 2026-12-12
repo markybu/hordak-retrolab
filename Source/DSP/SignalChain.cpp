@@ -34,7 +34,14 @@ namespace
         if (m >= 1.0f)
             return settings;
 
-        settings.preamp.saturation *= m;
+        settings.vinyl.mechanicalNoise *= m;
+    settings.vinyl.electricalNoise *= m;
+    settings.vinyl.wear *= m;
+    settings.vinyl.dust *= m;
+    settings.vinyl.scratch *= m;
+    settings.vinyl.warp *= m;
+    settings.vinyl.stereo *= m;
+    settings.preamp.saturation *= m;
         settings.preamp.noise *= m;
         settings.noise.amount *= m;
         settings.mechanics.amount *= m;
@@ -70,6 +77,7 @@ void SignalChain::prepare (double sampleRate, int newMaxBlockSize, int numChanne
 
     inputStage.prepare (sampleRate);
     outputStage.prepare (sampleRate);
+    vinyl.prepare (sampleRate, maxBlockSize, numChannels);
     preamp.prepare (sampleRate, maxBlockSize, numChannels);
     noise.prepare (sampleRate, maxBlockSize, numChannels);
     mechanics.prepare (sampleRate, maxBlockSize, numChannels);
@@ -87,6 +95,9 @@ void SignalChain::prepare (double sampleRate, int newMaxBlockSize, int numChanne
     globalStereo.prepare (sampleRate);
     analogDrift.prepare (sampleRate);
     protection.prepare (sampleRate, maxBlockSize, numChannels);
+    inputFollower.prepare (sampleRate);
+    duckGains.assign (static_cast<size_t> (maxBlockSize), 1.0f);
+    noiseCopy.setSize (2, maxBlockSize, false, true, false);
 
     // The dry path is delayed by everything before the mix, and the bypass path by the whole chain. Both latencies are
     // known only now, because each module has been prepared.
@@ -112,6 +123,7 @@ void SignalChain::reset()
 {
     inputStage.reset();
     outputStage.reset();
+    vinyl.reset();
     preamp.reset();
     noise.reset();
     mechanics.reset();
@@ -129,6 +141,9 @@ void SignalChain::reset()
     globalStereo.reset();
     analogDrift.reset();
     protection.reset();
+    inputFollower.reset();
+    duckValue = 1.0f;
+    modulating = false;
 
     dryDelay.reset();
     dryGain.reset();
@@ -145,6 +160,7 @@ void SignalChain::setSettings (const SignalSettings& requested) noexcept
     inputStage.setGainDb (newSettings.inputGainDb);
     outputStage.setGainDb (newSettings.outputGainDb);
     dryGain.setGainDb (newSettings.outputGainDb);     // the dry signal gets the same output gain as the processed one
+    vinyl.setSettings (newSettings.vinyl);
     preamp.setSettings (newSettings.preamp);
     noise.setSettings (newSettings.noise);
     mechanics.setSettings (newSettings.mechanics);
@@ -177,6 +193,7 @@ void SignalChain::setSettings (const SignalSettings& requested) noexcept
     globalStereo.setWidth (newSettings.globalStereoWidth);
     analogDrift.setAmount (newSettings.analogDrift);
     noiseAfterOutput = newSettings.noise.afterOutputGain;
+    envelopeDepth = juce::jlimit (0.0f, 1.0f, newSettings.envelopeFollowAmount);
 
     retarget (wetShare, juce::jlimit (0.0f, 1.0f, newSettings.dryWet));
     retarget (bypassAmount, newSettings.bypass ? 1.0f : 0.0f);
@@ -209,6 +226,20 @@ void SignalChain::processChunk (juce::AudioBuffer<float>& buffer) noexcept
 
     inputStage.process (buffer);
 
+    // Envelope follow reads the input after its gain. It runs on every block, so it is current when the depth rises.
+    // The duck gain, 1 - depth * envelope, is ramped across the block, so it moves without steps. At rest, with no
+    // depth and the gain back at one, the chunk takes the untouched path.
+    float peak = 0.0f;
+
+    for (int ch = 0; ch < channels; ++ch)
+        peak = juce::jmax (peak, buffer.getMagnitude (ch, 0, count));
+
+    const auto envelope = inputFollower.process (juce::Decibels::gainToDecibels (peak, -120.0f), count);
+    modulating = envelopeDepth > 0.0f || ! juce::exactlyEqual (duckValue, 1.0f);
+
+    if (modulating)
+        rampDuck (envelopeDepth > 0.0f ? 1.0f - envelopeDepth * envelope : 1.0f, count);
+
     // Dry/Wet: the input after the input gain, delayed by everything before the mix, and given the output gain.
     copyChannels (dryCopy, buffer, channels, count);
     dryDelay.process (dryCopy, channels, count);
@@ -218,11 +249,13 @@ void SignalChain::processChunk (juce::AudioBuffer<float>& buffer) noexcept
         dryGain.process (dryView);
     }
 
+    // The vinyl section, on the wet path only: the dry copy above was taken before it.
+    vinyl.process (buffer);
     preamp.process (buffer);
 
     // Pre: the noise enters before the mechanics, the saturation and the output gain, so all of them act on it.
     if (! noiseAfterOutput)
-        noise.process (buffer);
+        applyNoise (noise, buffer, channels, count);
 
     mechanics.process (buffer);
     wowFlutter.process (buffer);
@@ -240,7 +273,7 @@ void SignalChain::processChunk (juce::AudioBuffer<float>& buffer) noexcept
 
     // Post: the noise is added after the output gain and is not scaled by it.
     if (noiseAfterOutput)
-        noise.process (buffer);
+        applyNoise (noise, buffer, channels, count);
 
     analogDrift.process (buffer);
     globalStereo.process (buffer);
@@ -252,20 +285,27 @@ void SignalChain::processChunk (juce::AudioBuffer<float>& buffer) noexcept
 
 void SignalChain::mixDryWet (juce::AudioBuffer<float>& buffer, int channels, int count) noexcept
 {
-    // The processed signal only: nothing to mix.
-    if (! wetShare.isSmoothing() && wetShare.getCurrentValue() >= 1.0f)
-        return;
-
-    // The dry signal only.
-    if (! wetShare.isSmoothing() && wetShare.getCurrentValue() <= 0.0f)
+    // The fast paths need a steady wet share. While the envelope is modulating it, the share is set per sample.
+    if (! modulating)
     {
-        copyChannels (buffer, dryCopy, channels, count);
-        return;
+        // The processed signal only: nothing to mix.
+        if (! wetShare.isSmoothing() && wetShare.getCurrentValue() >= 1.0f)
+            return;
+
+        // The dry signal only.
+        if (! wetShare.isSmoothing() && wetShare.getCurrentValue() <= 0.0f)
+        {
+            copyChannels (buffer, dryCopy, channels, count);
+            return;
+        }
     }
 
     for (int n = 0; n < count; ++n)
     {
-        const auto wet = wetShare.getNextValue();
+        auto wet = wetShare.getNextValue();
+
+        if (modulating)
+            wet *= duckGains[static_cast<size_t> (n)];
 
         for (int ch = 0; ch < channels; ++ch)
         {
@@ -302,13 +342,60 @@ void SignalChain::crossfadeBypass (juce::AudioBuffer<float>& buffer, int channel
     }
 }
 
+// Adds the noise to the buffer. At rest that is all it does. While the envelope is modulating, the noise is added to a copy
+// first, the noise is isolated as the difference, and it is added back scaled by the duck gain of each sample.
+void SignalChain::applyNoise (NoiseEngine& engine, juce::AudioBuffer<float>& buffer, int channels, int count) noexcept
+{
+    if (! modulating)
+    {
+        engine.process (buffer);
+        return;
+    }
+
+    copyChannels (noiseCopy, buffer, channels, count);
+
+    {
+        juce::AudioBuffer<float> view (noiseCopy.getArrayOfWritePointers(), channels, count);
+        engine.process (view);
+    }
+
+    for (int n = 0; n < count; ++n)
+    {
+        const auto gain = duckGains[static_cast<size_t> (n)];
+
+        for (int ch = 0; ch < channels; ++ch)
+        {
+            const auto dry = buffer.getSample (ch, n);
+            const auto withNoise = noiseCopy.getSample (ch, n);
+            buffer.setSample (ch, n, dry + gain * (withNoise - dry));
+        }
+    }
+}
+
+// Fills the duck gains for the chunk with a straight line from the last value to the target.
+void SignalChain::rampDuck (float target, int count) noexcept
+{
+    const auto start = duckValue;
+
+    for (int n = 0; n < count; ++n)
+        duckGains[static_cast<size_t> (n)] = start + (target - start) * static_cast<float> (n + 1) / static_cast<float> (count);
+
+    duckGains[static_cast<size_t> (count - 1)] = target;
+    duckValue = target;
+}
+
 int SignalChain::getPreMixLatencySamples() const noexcept
 {
-    return preamp.getLatencySamples() + noise.getLatencySamples() + mechanics.getLatencySamples()
+    return vinyl.getLatencySamples() + preamp.getLatencySamples() + noise.getLatencySamples() + mechanics.getLatencySamples()
          + wowFlutter.getLatencySamples() + stereo.getLatencySamples() + wear.getLatencySamples()
          + tapeStop.getLatencySamples() + saturation.getLatencySamples() + digital.getLatencySamples() + codec.getLatencySamples()
          + magneticLoss.getLatencySamples() + spaceReverb.getLatencySamples() + tapeFilter.getLatencySamples()
          + master.getLatencySamples();
+}
+
+SignalChain::ModulationRates SignalChain::getModulationRates() const noexcept
+{
+    return { wowFlutter.getWowRateHz(), wowFlutter.getFlutterRateHz(), AnalogDrift::levelWanderRateHz, vinyl.getWarpRateHz() };
 }
 
 int SignalChain::getLatencySamples() const noexcept

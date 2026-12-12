@@ -11,34 +11,45 @@ Global sections wrap the chain: MAGNITUDE, DRY/WET, input and output gain, stere
 
 Modules are independent processors behind one interface. The chain order is stored as data, so reordering later does not require rewriting the DSP engine.
 
-This section is the target design. In code today (Phase 4c), these run in one fixed order:
+This section is the target design. In code today (Phase 5), these run in one fixed order:
 
 ```
-INPUT GAIN → PREAMP → NOISE (Pre) → MECHANICS → WOW/FLUTTER → STEREO → WEAR → TAPE STOP → SATURATION → DIGITAL → CODEC
+INPUT GAIN → VINYL → PREAMP → NOISE (Pre) → MECHANICS → WOW/FLUTTER → STEREO → WEAR → TAPE STOP → SATURATION → DIGITAL → CODEC
            → MAGNETIC LOSS → SPACE → TAPE FILTER → MASTER (drive, tone, low cut, high cut) → OUTPUT GAIN → NOISE (Post)
            → ANALOG DRIFT → GLOBAL STEREO WIDTH → DRY/WET MIX → OUTPUT PROTECTION → BYPASS
 ```
 
-The noise sits before the mechanics and the output gain (routing Pre), or after the output gain (routing Post).
-The tape stop (phase 3c) sits after the tape wear and before the saturation. The magnetic loss (phase 4a) sits after the codec, then space (phase 4b), then the tape filter (phase 4a).
-The master section (phase 4c) sits after the tape filter and before the output gain. Output protection (phase 4c) comes after
-the Dry/Wet mix, and Bypass is last. The Dry/Wet dry signal is copied after the input gain and takes the output gain. Bypass
-plays the raw input, with neither gain. Magnitude changes a copy of the settings before the modules see them.
+- The noise sits before the mechanics and the output gain (routing Pre), or after the output gain (routing Post).
+- The vinyl section (phase 5) sits after the input gain and before the preamp, on the wet path only. The dry signal of Dry/Wet is
+  taken after the input gain, before the vinyl section, and delayed by the whole pre-mix latency, so the two stay aligned. The
+  vinyl gains change only the wet level.
+- The tape stop (phase 3c) sits after the tape wear and before the saturation. The magnetic loss (phase 4a) sits after the codec,
+  then space (phase 4b), then the tape filter (phase 4a).
+- The master section (phase 4c) sits after the tape filter and before the output gain. Output protection (phase 4c) comes after the
+  Dry/Wet mix, and Bypass is last. The Dry/Wet dry signal is copied after the input gain and takes the output gain. Bypass plays the
+  raw input, with neither gain. Magnitude changes a copy of the settings before the modules see them. It does not change the vinyl section.
+- The envelope follower (phase 5) reads the input level, with an attack of 5 ms and a release of 200 ms. It ducks the wet share of
+  the Dry/Wet mix and the noise amount by (1 − depth × envelope). At depth 0 nothing changes.
 
-## Current state (Phase 4c)
+## Current state (Phase 5)
 
 ```
 Hordak-RetroLab/
 ├── CMakeLists.txt                  plugin (juce_add_plugin: VST3 + Standalone) and HordakTests
 ├── Source/
-│   ├── PluginProcessor.h/.cpp      AudioProcessor; owns the APVTS, the cache and the SignalChain; reads the host tempo
-│   ├── PluginEditor.h/.cpp         placeholder editor (title only)
+│   ├── PluginProcessor.h/.cpp      AudioProcessor: owns the APVTS, the cache and the SignalChain; the A and B snapshots, the
+│   │                               morph and MIDI learn; reads the host tempo; reports the meter peaks and modulation rates
+│   ├── PluginEditor.h/.cpp         the window: arranges the top bar, meters, pages, global bar and footer; the 30 Hz timer;
+│   │                               MIDI learn forwarding; zoom
 │   ├── DSP/
 │   │   ├── DspCommon.h             Rng, one-pole filters, RBJ biquad, SampleDelay (hordak::dsp)
 │   │   ├── ModuleBase.h/.cpp       module contract: prepare, process, reset, latency, ON/OFF crossfade
-│   │   ├── ModulationEngine.h/.cpp SmoothRandom: smooth random values for the tape modules
+│   │   ├── ModulationEngine.h/.cpp SmoothRandom: smooth random values for the tape modules; EnvelopeFollower (phase 5)
 │   │   ├── GainStage.h             linear gain with a 20 ms ramp
-│   │   ├── NoiseEngine.h/.cpp      noise generator: nine types, generated internally (a ModuleBase)
+│   │   ├── NoiseEngine.h/.cpp      noise generator: nine types, generated internally (a ModuleBase); the vinyl crackle and surface types
+│   │   ├── VinylEngine.h/.cpp      the vinyl section: surface, crackle, hum, warp, spin-down, year and RPM bandwidth, groove
+│   │   │                           crosstalk, gains (phase 5; not a ModuleBase)
+│   │   ├── VinylSettings.h         the vinyl settings as plain values, with their defaults and the RPM choices
 │   │   ├── TapePreamp.h/.cpp       tape preamp: soft curve, Tone, Saturation, Noise (a ModuleBase)
 │   │   ├── TapeMechanics.h/.cpp    motor rumble and clicks (a ModuleBase)
 │   │   ├── WowFlutter.h/.cpp       wow and flutter: a swinging delay line, synced to the tempo (a ModuleBase)
@@ -54,11 +65,32 @@ Hordak-RetroLab/
 │   │   ├── AnalogDrift.h/.cpp      slow level and tone drift, with no ON switch (not a ModuleBase)
 │   │   ├── MasterSection.h/.cpp    master: drive, tone, low and high cut (not a ModuleBase: no ON switch)
 │   │   ├── OutputProtection.h/.cpp stereo-linked lookahead limiter at 0 dBFS (not a ModuleBase: no ON switch)
-│   │   └── SignalChain.h/.cpp      the chain, in the order above, with Dry/Wet, Bypass and Magnitude
-│   └── Parameters/
-│       ├── ParameterIDs.h          parameter ID strings (hordak::params::id)
-│       ├── ParameterLayout.h/.cpp  createLayout(): the APVTS parameter list
-│       └── ParameterCache.h/.cpp   atomic reads of parameter values for processBlock
+│   │   └── SignalChain.h/.cpp      the chain, in the order above, with the vinyl section, the envelope follower, Dry/Wet,
+│   │                               Bypass and Magnitude
+│   ├── Parameters/
+│   │   ├── ParameterIDs.h          parameter ID strings (hordak::params::id)
+│   │   ├── ParameterLayout.h/.cpp  createLayout(): the APVTS parameter list (120 parameters)
+│   │   ├── ParameterCache.h/.cpp   atomic reads of parameter values for processBlock
+│   │   └── PluginState.h/.cpp      the saved state (hordak::state): parameters, the A and B snapshots, the active slot, the MIDI
+│   │                               assignments; morphParameters
+│   └── UI/                         the interface (hordak::ui; phase 5, plugin only where noted)
+│       ├── HordakLookAndFeel.h/.cpp  the palette (copper for MODULES and TAPE, sepia for VINYL), knobs, buttons, tabs, combo boxes
+│       ├── CustomKnob.h/.cpp       a knob with its tooltip, the pulsing modulation ring and the MIDI learn menu;
+│       │                           MidiLearnTarget, the interface the knobs talk to
+│       ├── ControlLayout.h/.cpp    what each page shows: the panels, rows and controls (data only)
+│       ├── ControlFormat.h/.cpp    the text shown for each value
+│       ├── ModuleCard.h/.cpp       one card: the title, the LED, a grid of controls
+│       ├── PanelBase.h/.cpp        a page's panel: its cards in proportion, dimmed when bypassed, the page background
+│       ├── ModulesPanel.h          the MODULES page (a PanelBase)
+│       ├── TapePanel.h             the TAPE page (a PanelBase)
+│       ├── VinylPanel.h            the VINYL page (a PanelBase)
+│       ├── ControlPages.h/.cpp     the three pages in a juce::TabbedComponent
+│       ├── MeterComponent.h/.cpp   the IN and OUT meters; MeterBallistics.h, the fall of the peaks
+│       ├── GlobalBar.h/.cpp        the seven global knobs
+│       ├── TopBar.h/.cpp           the top bar (plugin only): the logo placeholder, the title, A, B and BYPASS
+│       ├── PresetBrowser.h/.cpp    the A and B buttons (plugin only; they use the processor's snapshots)
+│       ├── FooterBar.h/.cpp        copy A → B and B → A, the morph slider, Clear MIDI Map, zoom and fit (plugin only)
+│       └── SnapshotSlots.h         the A and B slot logic, as a template with no JUCE dependency, so it is testable
 ├── Tests/
 │   ├── DSPTests.cpp                HordakTests: DSP infrastructure, the chain and the parameter wiring
 │   ├── NoiseTests.cpp              HordakTests: the noise engine
@@ -71,45 +103,72 @@ Hordak-RetroLab/
 │   ├── SpaceReverbTests.cpp        HordakTests: the space reverb
 │   ├── MasterTests.cpp             HordakTests: the master section and output protection
 │   ├── GlobalControlsTests.cpp     HordakTests: Dry/Wet, Bypass, Magnitude and protection in the whole chain
-│   └── PlaybackTests.cpp           HordakTests: wow and flutter, the stereo module, the global width, analog drift
+│   ├── PlaybackTests.cpp           HordakTests: wow and flutter, the stereo module, the global width, analog drift
+│   ├── VinylTests.cpp              HordakTests: the vinyl engine and the envelope follower (phase 5)
+│   ├── ParameterTests.cpp          HordakTests: the vinyl parameters, preset compatibility, the morph and the state (phase 5)
+│   └── UiTests.cpp                 HordakTests: the controls, the pages, the tabs at four scales, the snapshot slots (phase 5)
 ├── Scripts/
 │   └── backup.sh                   zip backup of the repository, including .git
 ├── Docs/
-│   ├── PARAMETERS.md               parameter reference: 107 parameters, proposed IDs and ranges
+│   ├── PARAMETERS.md               parameter reference: 120 parameters, proposed IDs and ranges
 │   └── reference/                  the earlier plugin's MODULES and TAPE screenshots
 ├── ThirdParty/JUCE/                optional JUCE checkout (git-ignored)
 └── build/                          build output (git-ignored, left out of backups)
 ```
 
-Planned folders, created when their code exists: `Source/UI/`, `Source/Presets/`.
+Planned folder, created when its code exists: `Source/Presets/`.
 
-Namespaces: the code is in `hordak::dsp` and `hordak::params`. The generated `JuceHeader.h` has
+Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and `hordak::ui`. The generated `JuceHeader.h` has
 `using namespace juce;`, so a bare `dsp` would clash with `juce::dsp`.
+
+## Interface (phase 5)
+
+- `PluginEditor` sets the LookAndFeel on the window, so every child inherits it. It creates the tooltip window, the top bar, the
+  IN and OUT meters, the three pages, the global bar and the footer. It arranges them in proportion to the window: the top bar 9.5 %
+  of the height, the footer 3.3 %, the global bar 12.2 %, the meters 5.5 % of the width each, and the pages take the rest.
+- A timer at 30 Hz pushes the meter peaks into the meters, sets the dim state of the pages from BYPASS, refreshes the top bar, the
+  footer and the knobs' tooltips, and gives each modulated knob its pulse rate from the DSP.
+- Each page is a `PanelBase`, and its cards are laid out from fractions of its own size. The only fixed sizes are the minimum text
+  heights and the knob cap, and both scale with the window width (1200 px is the design width).
+- The window keeps free resizing. The zoom buttons (100 %, 125 %, 150 %) set the size; "Ajustar à janela" keeps the width and sets
+  the height from the layout's proportions.
 
 ## Threading and real-time rules
 
 - `processBlock` does not allocate, take blocking mutexes, or do file I/O.
-- Parameters are read through `AudioProcessorValueTreeState` raw pointers or atomic caches,
-  and smoothed by the modules that use them (GainStage ramps over 20 ms).
+- Parameters are read through `AudioProcessorValueTreeState` raw pointers or atomic caches, and smoothed by the modules that use
+  them (GainStage ramps over 20 ms).
 - The host tempo is read in `processBlock` from `AudioPlayHead` and passed to the chain as a plain value.
   Without one, Sync uses its own Tempo parameter.
-- `prepareToPlay` is the only place for allocation and buffer sizing.
-- Denormals are suppressed with `juce::ScopedNoDenormals` in every `processBlock`.
-- A module that is off is not processed. Its output is the dry signal, delayed by the module's
-  latency, so the dry and wet paths stay aligned when the module switches on.
+- `prepareToPlay` is the only place for allocation and buffer sizing. The vinyl engine follows the same rule: `prepare()`
+  allocates, and `setSettings()` and `process()` do not.
+- Denormals are suppressed with `juce::ScopedNoDenormals` in every `processBlock`, and in the vinyl engine's `process()`.
+- A module that is off is not processed. Its output is the dry signal, delayed by the module's latency, so the dry and wet paths
+  stay aligned when the module switches on.
+- MIDI learn and the meters talk to the interface through atomics. `processBlock` writes `learningIndex`, `controllerTargets` (one
+  slot per controller), `inputPeak`, `outputPeak` and `modulationRates`, and the editor's timer reads them. A controller message
+  sets its parameter with `setValueNotifyingHost`. The parameters it can reach are fixed in an array at construction.
+- The morph and the snapshot copies run on the message thread. They write the parameters from the stored snapshots. The audio
+  thread reads only the parameters, never the snapshots.
 
 ## Parameters and state
 
-- Phase 3b: `createLayout()` registers `inputGain`, `outputGain`, the twelve noise parameters, the ten
-  saturation parameters, the eleven digital degradation parameters, the five codec parameters, the eighteen
-  tape preamp, wear and mechanics parameters, and the thirteen wow and flutter, stereo and global parameters
-  (71 of 107, see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)). Phase 3c adds the two tape stop parameters (73), and phase 4a
-  adds the nine magnetic loss and five tape filter parameters (87 of 107), and phase 4b adds the twelve space parameters (99 of 107).
-Phase 4c adds the eight master, protection, dry/wet, bypass and magnitude parameters (107 of 107).
-- The earlier parameter IDs are not available, so the IDs are new. Sessions saved with the earlier
-  version need a mapping from the earlier IDs before they restore (see [NEXT_STEPS.md](NEXT_STEPS.md)).
-- State is saved as XML from `apvts.copyState()` (`copyXmlToBinary`) and restored with
-  `getXmlFromBinary` and `replaceState`. Preset versioning comes with the preset system.
+- Phase 3b: `createLayout()` registers `inputGain`, `outputGain`, the twelve noise parameters, the ten saturation parameters, the
+  eleven digital degradation parameters, the five codec parameters, the eighteen tape preamp, wear and mechanics parameters, and the
+  thirteen wow and flutter, stereo and global parameters (71 of 107, see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)). Phase 3c adds
+  the two tape stop parameters (73), phase 4a adds the nine magnetic loss and five tape filter parameters (87), phase 4b adds the
+  twelve space parameters (99), and phase 4c adds the eight master, protection, dry/wet, bypass and magnitude parameters (107).
+- Phase 5 adds the twelve vinyl parameters and the envelope follower amount: 120 in all.
+- The state is written as XML and read back from it. The root is `HORDAK_STATE`. It holds `PARAMETERS` (the APVTS state), two
+  `SNAPSHOT` elements for A and B (each with its own `PARAMETERS`), the active slot, and `MIDI_CC` with one `ASSIGN` element per
+  controller assignment. A file whose root is `PARAMETERS`, the form used before Phase 5, is read as parameters only. The new
+  parameters take their defaults, and both snapshots hold the loaded settings.
+- Restoring a snapshot, or the state, copies the tree before it is given to `replaceState`, so the stored snapshots never share
+  nodes with the live parameters.
+- `hordak::state::morphParameters` sets each parameter to the linear interpolation between the two snapshots. Discrete parameters
+  are rounded. The bypass is left out.
+- The earlier parameter IDs are not available, so the IDs are new. Sessions saved with the earlier version need a mapping from the
+  earlier IDs before they restore (see [NEXT_STEPS.md](NEXT_STEPS.md)).
 
 ## Processing components
 
@@ -118,7 +177,6 @@ Phase 4c adds the eight master, protection, dry/wet, bypass and magnitude parame
 | Input and output gain | `Source/DSP/GainStage.h`, `Source/DSP/SignalChain.*` | 2a (done) |
 | Noise generator | `Source/DSP/NoiseEngine.*` | 2b (done) |
 | Saturation (8 types, oversampled) | `Source/DSP/Saturation.*` | 2c (done) |
-| IN/OUT metering | `Source/UI/MeterComponent.*` (planned) | 5, not started |
 | Digital degradation and Codec | `Source/DSP/DigitalDegradation.*`, `Source/DSP/Codec.*` | 2d (done) |
 | Modulation/randomness source (SmoothRandom) | `Source/DSP/ModulationEngine.*` | 3a (done) |
 | Tape preamp | `Source/DSP/TapePreamp.*` | 3a (done) |
@@ -134,10 +192,13 @@ Phase 4c adds the eight master, protection, dry/wet, bypass and magnitude parame
 | Master section (drive, tone, cuts) | `Source/DSP/MasterSection.*` | 4c (done) |
 | Output protection | `Source/DSP/OutputProtection.*` | 4c (done) |
 | Dry/Wet, Bypass, Magnitude | `Source/DSP/SignalChain.*` | 4c (done) |
-| UI | `Source/UI/*` | 5 |
-| Presets | `Source/Presets/*` | not yet scheduled |
+| Vinyl section | `Source/DSP/VinylEngine.*`, `Source/DSP/VinylSettings.h` | 5 (done) |
+| Envelope follower | `Source/DSP/ModulationEngine.*` | 5 (done) |
+| Interface (tabs, pages, meters, bars, footer) | `Source/UI/*`, `Source/PluginEditor.*`, `Source/PluginProcessor.*` | 5 (done) |
+| Snapshots, morph and MIDI learn | `Source/Parameters/PluginState.*`, `Source/UI/SnapshotSlots.h`, `Source/PluginProcessor.*` | 5 (done) |
+| Presets (files) | `Source/Presets/*` | not yet scheduled |
 
-The tape stop is not a `ModuleBase`. Its switch restarts the tape instead of bypassing it, so the module runs whether the switch is on or off. The master section and output protection are not `ModuleBase`s either, because they have no ON switch.
+The tape stop is not a `ModuleBase`. Its switch restarts the tape instead of bypassing it, so the module runs whether the switch is on or off. The master section and output protection are not `ModuleBase`s either, because they have no ON switch. The vinyl engine is not a `ModuleBase` for the same reason: it is a section with its own settings and a fixed latency, and it has no ON switch. Its latency is 336 samples at 48 kHz (the wow and flutter's 240 plus the tape stop's 96), the same whatever the settings.
 
 The file layout follows the master specification. It is adjusted when a reason is recorded in
 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
