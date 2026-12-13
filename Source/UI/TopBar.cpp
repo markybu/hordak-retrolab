@@ -11,7 +11,7 @@ namespace hordak::ui
 TopBar::TopBar (HordakRetroLabProcessor& processor)
     : bypass ("BYPASS"),
       presets (processor),
-      factoryPresets (processor)
+      factoryPresets (processor.apvts)
 {
     title.setText ("HORDAK RETROLAB", juce::dontSendNotification);
     title.setJustificationType (juce::Justification::centred);

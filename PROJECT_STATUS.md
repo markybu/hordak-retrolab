@@ -1,6 +1,6 @@
 # HORDAK RETROLAB — Project Status
 
-Last updated: 2026-12-12.
+Last updated: 2026-12-13.
 
 ## Current phase
 
@@ -8,7 +8,7 @@ Last updated: 2026-12-12.
 
 The interface is Phase 5: all 120 parameters are registered, the window has three tabs (MODULES, TAPE, VINYL), a top bar, the IN and OUT meters, a global bar and a footer, with tooltips, zoom, the pulsing rings, MIDI learn, the A and B snapshots with a morph, and the envelope follower.
 
-The previous checkpoint is the Phase 6 commit (`29ddc9e`). This checkpoint adds the Windows and macOS builds on GitHub Actions: the commits `e275552`, `192055f` and `65b4af9`, plus the checkpoint commit with these notes. It is pushed to `origin/main` with the backup zip.
+The previous checkpoint is Phase 7 part 2 (`7a9a818`), the fixes from the owner's Windows test and the factory presets. This checkpoint, which follows it, lets the unit tests build the preset browser (it takes the parameters, not the processor) and adds a test for it. It is pushed to `origin/main` with the backup zip.
 
 Phase 5 is one commit, not the five checkpoints the brief planned. The changes depend on each other: the tabs need the vinyl panel, the panels need the new parameters, and the tests need both. Each intermediate state would fail to compile. The backup zip is the rollback point.
 
@@ -109,6 +109,8 @@ reference for names and values.
 | Local checkpoint, Phase 7 | GCC 13.3 and Clang 18.1 on Linux: builds up to date with no errors. HordakTests 227 suites, 0 failures on both. `ctest` 1 of 1 on both. Standalone app runs under Xvfb on both (still running after 15 seconds) |
 | Local checkpoint, Phase 7 part 2 | GCC 13.3 and Clang 18.1, Release: every target builds with 0 errors and 0 warnings. `HordakTests` 234 suites, 0 failures on both. `ctest` 1 of 1 on both. Standalone app runs under Xvfb on both (still running at 15 seconds, exit 124). The top bar, with the preset browser, was checked in a screenshot |
 | pluginval, Phase 7 part 2 | pluginval 2.0.0 at strictness 5 on the GCC build: 21 test cases, 0 failures, GUI tests included (the same count as in Phase 6) |
+| Local checkpoint, Phase 7 part 2, browser tests | GCC 13.3 and Clang 18.1, Release: 11 steps each, 0 errors, 0 warnings. `HordakTests` 235 suites, 0 failures on both, the browser's test among them. `ctest` 1 of 1 on both. Standalone app runs under Xvfb on both (still running at 15 seconds, exit 124) |
+| Sanitizers, Phase 7 part 2, final code | AddressSanitizer and UBSan (`-fsanitize=address,undefined`, no recovery) on all 50 project translation units of `HordakTests`, linked into the test binary: 235 suites, 0 failures, no sanitizer report, exit 0. LeakSanitizer used the suppression file for libfontconfig and libexpat (JUCE's font list), as in the earlier run |
 | Artifacts, Phase 7 | `HORDAK-RETROLAB-windows` (9.6 MB) and `HORDAK-RETROLAB-macos` (22.7 MB), kept 30 days, on the run page. Not downloaded here: this session's proxy blocks the file host |
 
 ## Not yet verified
@@ -120,8 +122,9 @@ reference for names and values.
   `HordakTests`, and there is no MIDI device here, so no controller has been tested. The morph's arithmetic is unit-tested
   (`TestMorph_Interpolates`), and the slot logic through `SnapshotSlots` (in `UiTests`).
 - **HiDPI:** the tabs were checked by test at 100 %, 125 %, 150 % and 200 % scale, with no overlap. Nothing was checked on a real HiDPI display.
-- **Sanitizers, Phase 5:** not run. The vinyl engine and the vinyl mode of the noise engine have not been through AddressSanitizer
-  or UBSan. The Phase 4c run predates them.
+- **Sanitizers, plugin files:** the code in the test binary (the DSP, the parameters, the shared interface and the preset browser)
+  is covered by the sanitizer runs in Verified. The files built only into the plugin (`PluginProcessor.cpp`, `PluginEditor.cpp`,
+  `PresetBrowser.cpp`, `TopBar.cpp`, `FooterBar.cpp`) have not been through AddressSanitizer or UBSan.
 - **Icons:** the window icon is set in code (`ComponentPeer::setIcon`, Standalone only), but it has not been seen on screen. The check
   that reads the Linux window's icon property was refused by a safety rule and was not retried another way. The Windows and macOS
   icon files are now made by the CI builds (see Verified), but nobody has looked at them in Explorer or Finder. The icon inside the Standalone `.exe` is not inspected. On macOS, JUCE also shows the logo as a small document icon

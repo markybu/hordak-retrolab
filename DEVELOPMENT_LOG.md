@@ -723,3 +723,21 @@ Layout:
   renamed to `presetName`, and the rerun is clean on both compilers.
 - pluginval 2.0.0 at strictness 5, on the GCC build: 21 test cases, 0 failures, GUI tests included. The same count as in Phase 6.
 - Not run: nothing on a Windows or macOS machine yet. The DAW check in Ableton Live 11 and 12 is still open.
+
+## 2026-12-13 — Phase 7 part 2, follow-up: the preset browser's tests
+
+- The factory preset browser took the processor, so the unit tests could not build it. It now takes the parameter tree
+  (`juce::AudioProcessorValueTreeState&`), and `TopBar` passes `processor.apvts`. The browser needs nothing else from the
+  processor. Its source moved from the plugin's list to the list shared with the tests in `CMakeLists.txt`. The plugin's
+  behaviour is the same.
+- Test added in `Tests/UiTests.cpp`: nothing is chosen at the start; back from nothing goes to the last preset; forward and back
+  wrap at both ends; `select` loads the preset, and the third preset (Violão) sets the low-pass to 14 kHz, which the test reads
+  back from the parameter; an index outside the list is ignored. `select` and `step` are public for this.
+- Fixed a comment in `Tests/UiTests.cpp`: it said 107 parameters, and the layout has 120.
+- Verification: GCC 13.3 and Clang 18.1, 11 build steps each (incremental), 0 warnings. `HordakTests`: 235 suites, 0 failures on
+  both. `ctest`: 1 of 1 on both. Standalone under Xvfb: exit 124 on both.
+- Sanitizers, on the final code: AddressSanitizer and UBSan on the 50 project translation units of `HordakTests`. 235 suites,
+  0 failures, no sanitizer report, exit 0. LeakSanitizer used the suppression file for libfontconfig and libexpat, as the earlier
+  run did. The compile commands were listed again with `ninja -t commands HordakTests`, because the list had changed.
+- Not run: pluginval, on this follow-up. The last run, on `7a9a818`, passed. Nothing has been run on a Windows or macOS machine;
+  the CI run for this commit is the next check of those builds.

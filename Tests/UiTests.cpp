@@ -1,4 +1,4 @@
-// Unit tests for the interface's data and logic (phase 5): the layout shows each of the 107 parameters once, every control
+// Unit tests for the interface's data and logic (phase 5): the layout shows each of the 120 parameters once, every control
 // has the parameter type it needs, the value text matches the screenshots, the A and B slots keep separate settings, and
 // the meters jump up and fall at their set rate. The window itself is checked by eye, against Docs/reference.
 
@@ -11,10 +11,12 @@
 
 #include "Parameters/ParameterIDs.h"
 #include "Parameters/ParameterLayout.h"
+#include "Presets/FactoryPresets.h"
 #include "UI/ControlFormat.h"
 #include "UI/ControlLayout.h"
 #include "UI/ControlPages.h"
 #include "UI/CustomKnob.h"
+#include "UI/FactoryPresetBrowser.h"
 #include "UI/MeterBallistics.h"
 #include "UI/SnapshotSlots.h"
 
@@ -375,6 +377,35 @@ public:
             expect (hordak::ui::CustomKnob::ringPulses (2.0), "2 Hz still pulses");
             expect (! hordak::ui::CustomKnob::ringPulses (2.5), "a faster ring stays steady");
             expect (! hordak::ui::CustomKnob::ringPulses (9.0), "the flutter default, 9 Hz, stays steady");
+        }
+
+        beginTest ("the preset browser steps through the presets, wraps at both ends, and ignores a bad index");
+        {
+            UiTestHost host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", hordak::params::createLayout());
+            hordak::ui::FactoryPresetBrowser browser (apvts);
+
+            const auto count = static_cast<int> (hordak::presets::factoryPresets().size());
+            expectEquals (browser.getSelectedIndex(), -1, "nothing is chosen when the browser opens");
+
+            browser.step (-1);
+            expectEquals (browser.getSelectedIndex(), count - 1, "back from nothing goes to the last preset");
+
+            browser.step (1);
+            expectEquals (browser.getSelectedIndex(), 0, "forward from the last preset wraps to the first");
+
+            browser.step (-1);
+            expectEquals (browser.getSelectedIndex(), count - 1, "back from the first wraps to the last");
+
+            // The third preset sets the low-pass to 14 kHz.
+            browser.select (2);
+            expectEquals (browser.getSelectedIndex(), 2, "select chooses the preset");
+            expectWithinAbsoluteError (apvts.getRawParameterValue (hordak::params::id::tapeFilterLowPass)->load(),
+                                       14000.0f, 1.0f, "the preset sets the low-pass");
+
+            browser.select (count);
+            browser.select (-1);
+            expectEquals (browser.getSelectedIndex(), 2, "an index outside the list is ignored");
         }
     }
 };

@@ -89,7 +89,7 @@ Hordak-RetroLab/
 │       ├── GlobalBar.h/.cpp        the seven global knobs
 │       ├── TopBar.h/.cpp           the top bar (plugin only): the Hordak Records logo, the title, A, B and BYPASS
 │       ├── PresetBrowser.h/.cpp    the A and B buttons (plugin only; they use the processor's snapshots)
-│       ├── FactoryPresetBrowser.h/.cpp  the factory preset list, with previous and next arrows (plugin only)
+│       ├── FactoryPresetBrowser.h/.cpp  the factory preset list, with previous and next arrows (takes the parameters, so the tests build it too)
 │       ├── FooterBar.h/.cpp        copy A → B and B → A, the morph slider, Clear MIDI Map, zoom and fit (plugin only)
 │       └── SnapshotSlots.h         the A and B slot logic, as a template with no JUCE dependency, so it is testable
 ├── Tests/

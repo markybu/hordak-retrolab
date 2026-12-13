@@ -1,5 +1,29 @@
 # Changelog
 
+## [Unreleased] — Phase 7 (part 2), follow-up: the preset browser's tests, 2026-12-13
+
+### Changed
+- The factory preset browser takes the parameter tree, not the processor, so the unit tests can build it. The plugin behaves the
+  same. The browser's source moved to the list shared with the tests in `CMakeLists.txt`.
+
+### Added
+- A test for the browser (`Tests/UiTests.cpp`): nothing is chosen when it opens; back from nothing goes to the last preset;
+  forward and back wrap at both ends; `select` loads the preset, and the low-pass it sets is read back from the parameter; an
+  index outside the list is ignored.
+
+### Fixed
+- A comment in `Tests/UiTests.cpp` said 107 parameters. The layout has 120.
+
+### Verified
+- GCC 13.3 and Clang 18.1, Release: every target builds with 0 errors and 0 warnings. `HordakTests`: 235 suites, 0 failures on
+  both. `ctest`: 1 of 1 passed on both.
+- The Standalone app runs under Xvfb on both (still running at 15 s, exit 124).
+- AddressSanitizer and UBSan on all 50 project translation units of `HordakTests`: 235 suites, 0 failures, no sanitizer report.
+
+### Not checked yet
+- pluginval was not run again for this follow-up. The last run, on `7a9a818`, passed 21 test cases.
+- Nothing has been run on a Windows or macOS machine yet. The DAW check in Ableton Live 11 and 12 is still open.
+
 ## [Unreleased] — Phase 7 (part 2): the owner's Windows test, factory presets, 2026-12-12
 
 ### Added

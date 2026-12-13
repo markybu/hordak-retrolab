@@ -5,8 +5,8 @@
 namespace hordak::ui
 {
 
-FactoryPresetBrowser::FactoryPresetBrowser (HordakRetroLabProcessor& owner)
-    : processor (owner)
+FactoryPresetBrowser::FactoryPresetBrowser (juce::AudioProcessorValueTreeState& parameters)
+    : apvts (parameters)
 {
     previousButton.setButtonText ("<");
     nextButton.setButtonText (">");
@@ -65,7 +65,7 @@ void FactoryPresetBrowser::select (int index)
         return;
 
     selected = index;
-    hordak::presets::applyPreset (processor.apvts, catalogue[static_cast<size_t> (index)]);
+    hordak::presets::applyPreset (apvts, catalogue[static_cast<size_t> (index)]);
     presetList.setSelectedId (index + 1, juce::dontSendNotification);
 }
 
