@@ -14,6 +14,7 @@
 #include "UI/ControlFormat.h"
 #include "UI/ControlLayout.h"
 #include "UI/ControlPages.h"
+#include "UI/CustomKnob.h"
 #include "UI/MeterBallistics.h"
 #include "UI/SnapshotSlots.h"
 
@@ -366,6 +367,14 @@ public:
 
             meter.update (-100.0f, 10.0f);
             expect (nearlyEqual (meter.getDb(), hordak::ui::MeterBallistics::silenceDb), "the reading stops at silence");
+        }
+
+        beginTest ("a modulation ring pulses only while its rate is 2 Hz or less");
+        {
+            expect (hordak::ui::CustomKnob::ringPulses (0.8), "a slow wow ring pulses");
+            expect (hordak::ui::CustomKnob::ringPulses (2.0), "2 Hz still pulses");
+            expect (! hordak::ui::CustomKnob::ringPulses (2.5), "a faster ring stays steady");
+            expect (! hordak::ui::CustomKnob::ringPulses (9.0), "the flutter default, 9 Hz, stays steady");
         }
     }
 };

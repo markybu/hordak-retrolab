@@ -216,7 +216,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (makePercentParameter (id::digitalAmount, "Digital Amount", 50.0f));
     layout.add (makeRangeParameter (id::digitalBits, "Digital Bits", 1.0f, 16.0f, 1.0f, 16.0f, "bit"));
     layout.add (makeRangeParameter (id::digitalRate, "Digital Sample Rate", 1.0f, 48.0f, 0.1f, 48.0f, "kHz"));
-    layout.add (makePercentParameter (id::digitalCrush, "Digital Crush", 0.0f));
+    // Crush starts at 100 % (Phase 7, was 0 %), so Bits works on its own. At 16 bits the module passes the signal unchanged.
+    layout.add (makePercentParameter (id::digitalCrush, "Digital Crush", 100.0f));
     layout.add (makePercentParameter (id::digitalJitter, "Digital Jitter", 0.0f));
     layout.add (makePercentParameter (id::digitalNoise, "Digital Noise", 0.0f));
     layout.add (makePercentParameter (id::digitalTone, "Digital Tone", 50.0f));
@@ -226,7 +227,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     // Codec (phase 2d).
     layout.add (makeToggleParameter (id::codecOn, "Codec On", false));
     layout.add (makePercentParameter (id::codecAmount, "Codec Amount", 50.0f));
-    layout.add (makePercentParameter (id::codecBandwidth, "Codec Bandwidth", 100.0f));
+    // Bandwidth starts at 60 % (Phase 7, was 100 %), so the codec is heard as soon as it is switched on.
+    layout.add (makePercentParameter (id::codecBandwidth, "Codec Bandwidth", 60.0f));
     layout.add (makePercentParameter (id::codecSmear, "Codec Smear", 0.0f));
     layout.add (makePercentParameter (id::codecMix, "Codec Mix", 100.0f));
 

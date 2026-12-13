@@ -62,6 +62,9 @@ void DigitalDegradation::updateDerived() noexcept
     const auto bitCount = juce::jlimit (1, 16, juce::roundToInt (settings.bits));
     levels = static_cast<float> (1 << (bitCount - 1));
 
+    // At 16 bits the rounding is below the output's resolution, so the module skips it and passes the signal unchanged.
+    crushActive = settings.crush > 0.0f && bitCount < 16;
+
     noiseAmplitude = 0.01f * settings.noise;
     stutterChance = 0.0005f * settings.artifacts;
     linearInterpolation = settings.interpolation == DigitalInterpolation::linear;
@@ -131,7 +134,7 @@ float DigitalDegradation::degrade (ChannelState& state, float x) noexcept
     }
 
     // 2. Bitcrusher: quantize to the chosen resolution, then blend it in by Crush.
-    if (settings.crush > 0.0f)
+    if (crushActive)
     {
         const auto quantized = std::round (value * levels) / levels;
         value += settings.crush * (quantized - value);

@@ -46,24 +46,30 @@ CustomKnob::~CustomKnob()
     stopTimer();
 }
 
+bool CustomKnob::ringPulses (double rateHz) noexcept
+{
+    return rateHz <= maxPulseRateHz;
+}
+
 void CustomKnob::setModulation (bool active, double rateHz)
 {
     modulationRateHz = rateHz;
 
-    if (active == modulated)
+    // A ring that pulses faster than about 2 Hz looks like flicker, so a faster one is drawn steady and the timer stops.
+    const auto pulsing = active && ringPulses (rateHz);
+
+    if (active == modulated && pulsing == modulatedPulsing)
         return;
 
     modulated = active;
+    modulatedPulsing = pulsing;
 
-    if (modulated)
-    {
+    if (modulatedPulsing)
         startTimerHz (30);
-    }
     else
-    {
         stopTimer();
-        repaint();
-    }
+
+    repaint();
 }
 
 void CustomKnob::timerCallback()
@@ -113,10 +119,16 @@ void CustomKnob::paint (juce::Graphics& g)
 
     if (modulated)
     {
-        const auto phase = std::sin (juce::MathConstants<double>::twoPi * modulationRateHz * juce::Time::getMillisecondCounterHiRes() * 0.001);
-        const auto pulse = static_cast<float> (0.5 + 0.5 * phase);
+        // A steady ring is drawn at a middle strength. A pulsing one fades in and out at its rate.
+        auto strength = 0.6f;
 
-        g.setColour (accentFor (page).withAlpha (0.2f + 0.8f * pulse));
+        if (modulatedPulsing)
+        {
+            const auto phase = std::sin (juce::MathConstants<double>::twoPi * modulationRateHz * juce::Time::getMillisecondCounterHiRes() * 0.001);
+            strength = 0.2f + 0.8f * static_cast<float> (0.5 + 0.5 * phase);
+        }
+
+        g.setColour (accentFor (page).withAlpha (strength));
         g.drawEllipse (dial.expanded (side * 0.07f), juce::jmax (1.5f, side * 0.03f));
     }
 

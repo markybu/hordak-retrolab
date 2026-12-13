@@ -4,7 +4,7 @@ Last updated: 2026-12-12.
 
 ## Current phase
 
-**Phase 7 — Windows and macOS builds: started.** The plugin builds on GitHub's runners for Windows (Visual Studio 2022, x64) and for macOS (universal, Xcode 16.4), and the unit tests pass on both. Both builds make the icon files. The Phase 6 checks (pluginval and the Steinberg VST3 validator) pass on Linux with GCC 13.3 and Clang 18.1, and the validator's one finding, the program name, is fixed. DAW loading in Ableton Live 11 and 12 is not done: the plugin has not been opened in a DAW yet.
+**Phase 7 — Windows and macOS builds: started.** The plugin builds on GitHub's runners for Windows (Visual Studio 2022, x64) and for macOS (universal, Xcode 16.4), and the unit tests pass on both. Both builds make the icon files. The Phase 6 checks (pluginval and the Steinberg VST3 validator) pass on Linux with GCC 13.3 and Clang 18.1, and the validator's one finding, the program name, is fixed. DAW loading in Ableton Live 11 and 12 is not done: the plugin has not been opened in a DAW yet. Part 2 answers the owner's first test on Windows: the flutter knob's ring no longer blinks, the digital and codec defaults are changed so that they are heard (Crush 100 %, Bandwidth 60 %), and a factory preset browser with eight presets is in the top bar.
 
 The interface is Phase 5: all 120 parameters are registered, the window has three tabs (MODULES, TAPE, VINYL), a top bar, the IN and OUT meters, a global bar and a footer, with tooltips, zoom, the pulsing rings, MIDI learn, the A and B snapshots with a morph, and the envelope follower.
 
@@ -107,6 +107,8 @@ reference for names and values.
 | GitHub Actions, macOS (universal, Xcode 16.4), Phase 7 | Release build passes for `arm64` and `x86_64`, with 0 warnings and 0 errors, in run `49008500594` (commit `192055f`). `ctest`: 1 of 1 passed. About 3 minutes. The first macOS run (`49007136959`) failed on a `size_t` call in the tests, fixed in `192055f` |
 | Icon files, Phase 7 | Windows: the file listing in run `49010396205` shows `Plugin.ico` (64,458 bytes) and `desktop.ini` in the VST3 bundle. macOS: `AppIcon.icns` is copied into the VST3 bundle and the Standalone app (run `49008500594`) |
 | Local checkpoint, Phase 7 | GCC 13.3 and Clang 18.1 on Linux: builds up to date with no errors. HordakTests 227 suites, 0 failures on both. `ctest` 1 of 1 on both. Standalone app runs under Xvfb on both (still running after 15 seconds) |
+| Local checkpoint, Phase 7 part 2 | GCC 13.3 and Clang 18.1, Release: every target builds with 0 errors and 0 warnings. `HordakTests` 234 suites, 0 failures on both. `ctest` 1 of 1 on both. Standalone app runs under Xvfb on both (still running at 15 seconds, exit 124). The top bar, with the preset browser, was checked in a screenshot |
+| pluginval, Phase 7 part 2 | pluginval 2.0.0 at strictness 5 on the GCC build: 21 test cases, 0 failures, GUI tests included (the same count as in Phase 6) |
 | Artifacts, Phase 7 | `HORDAK-RETROLAB-windows` (9.6 MB) and `HORDAK-RETROLAB-macos` (22.7 MB), kept 30 days, on the run page. Not downloaded here: this session's proxy blocks the file host |
 
 ## Not yet verified
@@ -165,6 +167,7 @@ reference for names and values.
    8× mode (more CPU) is worth it. Aliasing is reduced, not removed.
 8. **Digital and codec:** confirm the readings, the ranges and the Linear option after listening. Also decide
    whether the aliasing from the rate reduction stays. The digital module has no anti-alias filter yet, which keeps it.
+   Phase 7 changed two defaults: Crush starts at 100 % (was 0 %) and Bandwidth at 60 % (was 100 %). Either can be put back.
 9. **Tape preamp, mechanics and wear:** confirm the readings, the ranges (Preamp Drive 0 to 24 dB, Output ±24 dB) and
    the defaults after listening. The preamp has no oversampling, so some aliasing remains: decide whether that stays.
 10. **Phase 3b readings and choices:** confirm after listening.
@@ -230,6 +233,11 @@ reference for names and values.
      256 px; transparent background kept). Decide whether the icon should have a solid background, as macOS icons usually do.
    - Layout: tabs in the order MODULES, TAPE, VINYL; the global bar and the footer below the pages. Confirm.
 16. **CI and cost:** the Windows build runs on every push to `main`. The macOS build runs only when started by hand, because a private repository counts macOS minutes at ten times the rate. Decide whether macOS should also run on every push.
+
+17. **Factory presets:** the eight presets (Master, Guitarra, Violão, Baixo, Vocal, 50s, 60s and 70s analog tape) are starting
+    points, set by ear in `Source/Presets/FactoryPresets.cpp`. Listen, then say which values to change, and whether any preset
+    should be kept, renamed or added. Loading a preset puts every other sound control back at its default, including Input
+    Gain, Output Gain and the vinyl section, and leaves Bypass, Magnitude and Dry/Wet alone. Say if the gains should be kept.
 
 ## Build on Linux (Ubuntu 24.04, x86_64)
 

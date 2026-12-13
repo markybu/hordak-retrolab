@@ -10,7 +10,8 @@ namespace hordak::ui
 
 TopBar::TopBar (HordakRetroLabProcessor& processor)
     : bypass ("BYPASS"),
-      presets (processor)
+      presets (processor),
+      factoryPresets (processor)
 {
     title.setText ("HORDAK RETROLAB", juce::dontSendNotification);
     title.setJustificationType (juce::Justification::centred);
@@ -26,6 +27,7 @@ TopBar::TopBar (HordakRetroLabProcessor& processor)
     addAndMakeVisible (title);
     addAndMakeVisible (bypass);
     addAndMakeVisible (presets);
+    addAndMakeVisible (factoryPresets);
 }
 
 void TopBar::paint (juce::Graphics& g)
@@ -56,6 +58,8 @@ void TopBar::resized()
                           .reduced (0, juce::roundToInt (innerHeight * 0.1f)));
     presets.setBounds (area.removeFromRight (juce::roundToInt (width * 0.08f))
                            .reduced (juce::roundToInt (width * 0.004f), juce::roundToInt (innerHeight * 0.1f)));
+    factoryPresets.setBounds (area.removeFromRight (juce::roundToInt (width * 0.24f))
+                                  .reduced (juce::roundToInt (width * 0.004f), juce::roundToInt (innerHeight * 0.1f)));
     title.setBounds (area);
     title.setFont (juce::Font (juce::FontOptions (juce::jmax (14.0f, height * 0.316f)).withStyle ("Bold")));
 }

@@ -89,6 +89,7 @@ Hordak-RetroLab/
 │       ├── GlobalBar.h/.cpp        the seven global knobs
 │       ├── TopBar.h/.cpp           the top bar (plugin only): the Hordak Records logo, the title, A, B and BYPASS
 │       ├── PresetBrowser.h/.cpp    the A and B buttons (plugin only; they use the processor's snapshots)
+│       ├── FactoryPresetBrowser.h/.cpp  the factory preset list, with previous and next arrows (plugin only)
 │       ├── FooterBar.h/.cpp        copy A → B and B → A, the morph slider, Clear MIDI Map, zoom and fit (plugin only)
 │       └── SnapshotSlots.h         the A and B slot logic, as a template with no JUCE dependency, so it is testable
 ├── Tests/
@@ -106,6 +107,7 @@ Hordak-RetroLab/
 │   ├── PlaybackTests.cpp           HordakTests: wow and flutter, the stereo module, the global width, analog drift
 │   ├── VinylTests.cpp              HordakTests: the vinyl engine and the envelope follower (phase 5)
 │   ├── ParameterTests.cpp          HordakTests: the vinyl parameters, preset compatibility, the morph and the state (phase 5)
+│   ├── PresetTests.cpp             HordakTests: the factory presets (phase 7)
 │   └── UiTests.cpp                 HordakTests: the controls, the pages, the tabs at four scales, the snapshot slots (phase 5)
 ├── Resources/                      the Hordak Records logo (compiled into the plugin by juce_add_binary_data), and its icon sizes, 1024 and 256 px (ICON_BIG and ICON_SMALL)
 ├── Scripts/
@@ -118,7 +120,7 @@ Hordak-RetroLab/
 └── build/                          build output (git-ignored, left out of backups)
 ```
 
-Planned folder, created when its code exists: `Source/Presets/`.
+`Source/Presets/` holds the factory presets (phase 7): `FactoryPresets.h/.cpp`, with the eight presets and `applyPreset`, which loads one.
 
 Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and `hordak::ui`. The generated `JuceHeader.h` has
 `using namespace juce;`, so a bare `dsp` would clash with `juce::dsp`.
@@ -200,7 +202,8 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
 | Envelope follower | `Source/DSP/ModulationEngine.*` | 5 (done) |
 | Interface (tabs, pages, meters, bars, footer) | `Source/UI/*`, `Source/PluginEditor.*`, `Source/PluginProcessor.*` | 5 (done) |
 | Snapshots, morph and MIDI learn | `Source/Parameters/PluginState.*`, `Source/UI/SnapshotSlots.h`, `Source/PluginProcessor.*` | 5 (done) |
-| Presets (files) | `Source/Presets/*` | not yet scheduled |
+| Factory presets and their browser | `Source/Presets/FactoryPresets.*`, `Source/UI/FactoryPresetBrowser.*` | 7 (done) |
+| Presets saved to files | (none yet) | not yet scheduled |
 
 The tape stop is not a `ModuleBase`. Its switch restarts the tape instead of bypassing it, so the module runs whether the switch is on or off. The master section and output protection are not `ModuleBase`s either, because they have no ON switch. The vinyl engine is not a `ModuleBase` for the same reason: it is a section with its own settings and a fixed latency, and it has no ON switch. Its latency is 336 samples at 48 kHz (the wow and flutter's 240 plus the tape stop's 96), the same whatever the settings.
 

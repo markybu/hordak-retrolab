@@ -698,3 +698,28 @@ Layout:
 - Local checkpoint, on Linux with GCC 13.3 and Clang 18.1: both builds were up to date with no errors. The sources have not changed since `192055f`, the last commit that changed plugin or test code, and that build had 0 warnings and 0 errors on both compilers. HordakTests: 227 suites, 0 failures on both. `ctest`: 1 of 1 on both. The Standalone app ran under `xvfb-run -a timeout 15` and exited with 124 (still running after 15 seconds) on both.
 - Files changed: `.github/workflows/build.yml` (new), the eight test files with the `std::min` and `std::max` change, and the
   documents (README, PROJECT_STATUS, NEXT_STEPS, CHANGELOG, DEVELOPMENT_LOG, ARCHITECTURE).
+
+## 2026-12-12 — Phase 7 part 2: the owner's Windows test, factory presets
+
+- The owner tested the Windows build from part 1 and reported three things.
+  - **The flutter knob blinks** (TAPE tab). Cause: the knob's modulation ring pulsed at the modulation rate. The Flutter rate
+    is 9 Hz by default and the interface repaints at 30 Hz, so the pulse showed as blinking. Fix: `CustomKnob::ringPulses`. A
+    ring pulses only at 2 Hz or less. Above that it is drawn steady.
+  - **Digital and codec seem not to work.** Not a DSP fault. The digital Crush default was 0 %. At 0 % the rounding is off, so
+    Bits did nothing. The codec Bandwidth default was 100 %, which bypasses its lowpass, so Amount did nothing. Fix: Crush starts
+    at 100 % and Bandwidth at 60 %. At 16 bits the rounding is skipped, so the defaults still pass the signal unchanged. The DSP
+    test that asserted the old defaults now asserts the new ones. Both defaults change the proposals in `Docs/PARAMETERS.md`, and
+    the owner can revert them.
+  - **A preset browser** with Master, Guitarra, Violão, Baixo, Vocal, 50s, 60s and 70s analog tape. The values are starting
+    points, set by ear.
+- Naming: the A and B buttons are `PresetBrowser`, the snapshot switch. The new class is `FactoryPresetBrowser`, so the two stay apart.
+- Choice: loading a preset resets every other sound parameter, including Input Gain, Output Gain and the vinyl section. Bypass,
+  Magnitude and Dry/Wet are kept. PROJECT_STATUS.md, decision 17, asks the owner whether the gains should be kept.
+- Known limit, not changed: the browser shows the last preset it loaded. It does not follow knob changes or snapshot loads, and
+  it has no "modified" mark.
+- Verification: GCC 13.3 and Clang 18.1, 39 build steps each, 0 warnings. `HordakTests`: 234 suites, 0 failures on both. `ctest`:
+  1 of 1 on both. Standalone under Xvfb: exit 124 on both. The top bar was checked in a screenshot. Details in CHANGELOG.md.
+- The first GCC run gave one `-Wshadow` warning in `Tests/PresetTests.cpp`: a local named `name` shadowed `UnitTest::name`. It is
+  renamed to `presetName`, and the rerun is clean on both compilers.
+- pluginval 2.0.0 at strictness 5, on the GCC build: 21 test cases, 0 failures, GUI tests included. The same count as in Phase 6.
+- Not run: nothing on a Windows or macOS machine yet. The DAW check in Ableton Live 11 and 12 is still open.

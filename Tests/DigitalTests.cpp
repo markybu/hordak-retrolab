@@ -192,6 +192,23 @@ public:
             expectWithinAbsoluteError (largest, 0.0f, 1.0e-6f);
         }
 
+        beginTest ("at 16 bits the rounding is off, so Crush changes nothing");
+        {
+            auto settings = effectSettings();
+            settings.bits = 16.0f;
+            settings.crush = 1.0f;
+            settings.rateHz = 48000.0f;
+
+            const auto input = makeSine (1000.0, 0.5f);
+            const auto output = run (*makeModule (settings), input);
+            float largest = 0.0f;
+
+            for (size_t n = settleSamples; n < output.size(); ++n)   // after the 20 ms on-ramp
+                largest = juce::jmax (largest, std::abs (output[n] - input[n]));
+
+            expectWithinAbsoluteError (largest, 0.0f, 1.0e-6f);
+        }
+
         beginTest ("bit depth quantizes the signal to 2^bits steps");
         {
             auto settings = effectSettings();

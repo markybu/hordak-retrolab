@@ -73,6 +73,7 @@ private:
     float brightAmount = 0.0f;
     int toneMode = 0;                   // 0 flat, 1 dark, 2 bright
     bool linearInterpolation = false;
+    bool crushActive = false;           // Crush is above 0 and the bits are below 16, so the rounding is applied
 };
 
 } // namespace hordak::dsp

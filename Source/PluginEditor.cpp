@@ -92,7 +92,8 @@ void HordakRetroLabEditor::timerCallback()
     topBar.refresh();
     footer.refresh();
 
-    // The modulation rings pulse at the rates the DSP is using, and only while their depth is above zero.
+    // The modulation rings pulse at the rates the DSP is using, while their depth is above zero. A fast ring stays steady
+    // (CustomKnob::ringPulses).
     const auto wowRate = plugin.getModulationRateHz (HordakRetroLabProcessor::Modulation::wow);
     const auto flutterRate = plugin.getModulationRateHz (HordakRetroLabProcessor::Modulation::flutter);
     const auto driftRate = plugin.getModulationRateHz (HordakRetroLabProcessor::Modulation::drift);

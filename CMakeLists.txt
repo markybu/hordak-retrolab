@@ -49,11 +49,12 @@ set(HORDAK_DSP_SOURCES
 set(HORDAK_PARAMETER_SOURCES
     Source/Parameters/ParameterCache.cpp
     Source/Parameters/ParameterLayout.cpp
-    Source/Parameters/PluginState.cpp)
+    Source/Parameters/PluginState.cpp
+    Source/Presets/FactoryPresets.cpp)
 
 # Interface code that does not need the processor: the layout tables, the value text, the look and feel, the controls
-# and the pages. Compiled into the tests as well, so the tests build the real controls. PresetBrowser and FooterBar talk
-# to the processor, so they are listed with the plugin only.
+# and the pages. Compiled into the tests as well, so the tests build the real controls. PresetBrowser,
+# FactoryPresetBrowser and FooterBar talk to the processor, so they are listed with the plugin only.
 set(HORDAK_UI_SHARED_SOURCES
     Source/UI/ControlFormat.cpp
     Source/UI/ControlLayout.cpp
@@ -107,6 +108,7 @@ target_sources(HordakRetroLab
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
         Source/UI/PresetBrowser.cpp
+        Source/UI/FactoryPresetBrowser.cpp
         Source/UI/TopBar.cpp
         Source/UI/FooterBar.cpp
         ${HORDAK_DSP_SOURCES}
@@ -163,6 +165,7 @@ target_sources(HordakTests
         Tests/VinylTests.cpp
         Tests/UiTests.cpp
         Tests/ParameterTests.cpp
+        Tests/PresetTests.cpp
         ${HORDAK_DSP_SOURCES}
         ${HORDAK_PARAMETER_SOURCES}
         ${HORDAK_UI_SHARED_SOURCES})

@@ -1,7 +1,7 @@
 # Next Steps
 
-Resume from the last verified checkpoint: **Phase 7, part 1** (GitHub Actions builds for Windows and macOS), on top of the
-Phase 6 commit `29ddc9e` (see PROJECT_STATUS.md). The DAW check in Ableton Live 11 and 12 is still open. It is the next step,
+Resume from the last verified checkpoint: **Phase 7, part 2** (the fixes from the owner's Windows test, and the factory
+presets), on top of Phase 7 part 1 (the GitHub Actions builds for Windows and macOS; see CHANGELOG.md). The DAW check in Ableton Live 11 and 12 is still open. It is the next step,
 and it needs a Windows or macOS machine with the DAW.
 
 ## Parameter list
@@ -107,6 +107,9 @@ shown values and phase. Still open:
 
 ## Phase 7 — Release (started)
 
+- **Done (part 2):** the fixes from the owner's Windows test. The flutter knob's ring no longer blinks, and the digital and codec
+  modules have defaults that make them heard (Crush 100 %, Bandwidth 60 %). Also the factory preset browser, with eight presets.
+  See CHANGELOG.md.
 - **Done (part 1):** the GitHub Actions workflow (`.github/workflows/build.yml`). Windows builds on every push to `main` that
   changes code, and macOS builds on demand. Both build Release, run the unit tests and keep the plugin as a download. See
   DEVELOPMENT_LOG.md (2026-12-12, Phase 7).
@@ -132,6 +135,8 @@ shown values and phase. Still open:
 - **Magnetic loss and tape filter:** the owner listens and confirms (see PROJECT_STATUS.md, decision 12).
 - **Space:** the owner listens and confirms (see PROJECT_STATUS.md, decision 13).
 - **Master, protection, Dry/Wet, Bypass and Magnitude:** the owner listens and confirms (see PROJECT_STATUS.md, decision 14).
+- **Factory presets:** the owner listens and tunes the values in `Source/Presets/FactoryPresets.cpp`. They are starting points
+  (see PROJECT_STATUS.md, decision 17).
 - **Off-site copy:** done at the Phase 5 checkpoint: `main` is pushed to `origin` (`markybu/hordak-retrolab`), fast-forward only.
   Each checkpoint zip also goes to the owner as a file.
 - **Vinyl, envelope follower and morph:** the owner listens and confirms (see PROJECT_STATUS.md, decision 15).

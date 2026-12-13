@@ -115,7 +115,7 @@ Spec: "Module 04, Digital Degradation". The spec's Codec feature belongs here.
 | Amount | `digitalAmount` | float, % | 50 % | |
 | Bits | `digitalBits` | float, bit | 16 bit | Spec: 16, 12, 8, 6 bit and lower. Range 1 to 16 bit (proposed) |
 | Rate | `digitalRate` | float, kHz | 48.0 kHz | Spec: Sample Rate. Range 1 to 48 kHz (proposed) |
-| Crush | `digitalCrush` | float, % | 0 % | |
+| Crush | `digitalCrush` | float, % | 100 % | Phase 7: was 0 %, see the Phase 7 notes |
 | Jitter | `digitalJitter` | float, % | 0 % | |
 | Noise | `digitalNoise` | float, % | 0 % | Spec: Digital Noise |
 | Tone | `digitalTone` | float, % | 50 % | |
@@ -141,7 +141,7 @@ The spec has no separate CODEC module. It lists "Lo-Fi Codec-inspired degradatio
 |---|---|---|---|---|
 | Module ON | `codecOn` | bool | not clear | |
 | Amount | `codecAmount` | float, % | 50 % | |
-| Bandwidth | `codecBandwidth` | float, % | 100 % | |
+| Bandwidth | `codecBandwidth` | float, % | 60 % | Phase 7: was 100 %, see the Phase 7 notes |
 | Smear | `codecSmear` | float, % | 0 % | |
 | Mix | `codecMix` | float, % | 100 % | |
 
@@ -451,6 +451,17 @@ Registered in `ParameterLayout`: 1 parameter. Not on the screenshots. It sits in
 
 - **How it works:** the input level is followed with an attack of 5 ms and a release of 200 ms. The level is read in dB and mapped from −60 dB (0) to 0 dB (1). The wet signal and the noise amount are multiplied by (1 − depth × envelope). A louder input therefore ducks the wet signal and the noise, by up to the full depth.
 - **Fixed constants:** the 5 ms and 200 ms are not controls. Whether they should be is an owner decision.
+
+## Phase 7 notes (digital and codec defaults, modulation rings, factory presets)
+
+These come from the owner's first test on Windows.
+
+- **Crush starts at 100 % (was 0 %).** At 0 % the rounding is off, so Bits did nothing and the module seemed not to work. At 100 %, Bits works on its own.
+- **At 16 bits the rounding is skipped, whatever Crush is.** The default settings still pass the signal unchanged.
+- **Bandwidth starts at 60 % (was 100 %).** At 100 % the lowpass is bypassed, so Amount did nothing. At 60 % the codec is heard as soon as it is switched on.
+- **These two defaults are a change to the proposals above.** The owner can put either back in `Source/Parameters/ParameterLayout.cpp`.
+- **Modulation rings:** a ring pulses only while its modulation rate is 2 Hz or less. A faster ring, such as Flutter at its 9 Hz default, is drawn steady. Before, it pulsed at its own rate, so the Flutter knob seemed to blink.
+- **Factory presets:** a browser in the top bar lists eight presets: Master; Guitarra, Violão, Baixo and Vocal; and 50s, 60s and 70s analog tape. The values are in `Source/Presets/FactoryPresets.cpp`. Loading a preset sets its values and puts every other sound control back at its default. Bypass, Magnitude and Dry/Wet are kept. The values are starting points, set by ear, and nobody has listened to them yet.
 
 ## Choice options
 

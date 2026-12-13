@@ -951,7 +951,7 @@ public:
             expectWithinAbsoluteError (dig.amount, 0.5f, 1.0e-6f);
             expectWithinAbsoluteError (dig.bits, 16.0f, 1.0e-6f);
             expectWithinAbsoluteError (dig.rateHz, 48000.0f, 0.01f);
-            expectWithinAbsoluteError (dig.crush, 0.0f, 1.0e-6f);
+            expectWithinAbsoluteError (dig.crush, 1.0f, 1.0e-6f);   // Phase 7: starts at 100 %, so Bits works on its own
             expectWithinAbsoluteError (dig.jitter, 0.0f, 1.0e-6f);
             expectWithinAbsoluteError (dig.noise, 0.0f, 1.0e-6f);
             expectWithinAbsoluteError (dig.tone, 0.5f, 1.0e-6f);
@@ -961,7 +961,7 @@ public:
             const auto& codecSettings = settings.codec;
             expect (! codecSettings.enabled, "the codec should start off");
             expectWithinAbsoluteError (codecSettings.amount, 0.5f, 1.0e-6f);
-            expectWithinAbsoluteError (codecSettings.bandwidth, 1.0f, 1.0e-6f);
+            expectWithinAbsoluteError (codecSettings.bandwidth, 0.6f, 1.0e-6f);   // Phase 7: starts at 60 %, so the codec is heard when switched on
             expectWithinAbsoluteError (codecSettings.smear, 0.0f, 1.0e-6f);
             expectWithinAbsoluteError (codecSettings.mix, 1.0f, 1.0e-6f);
         }

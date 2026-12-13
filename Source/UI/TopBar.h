@@ -3,13 +3,15 @@
 #include <JuceHeader.h>
 
 #include "PluginProcessor.h"
+#include "FactoryPresetBrowser.h"
 #include "PresetBrowser.h"
 
 namespace hordak::ui
 {
 
 //==============================================================================
-// The strip across the top of the window: the Hordak Records logo, the name, the snapshot buttons A and B, and BYPASS.
+// The strip across the top of the window: the Hordak Records logo, the name, the factory presets, the snapshot buttons A and B,
+// and BYPASS.
 class TopBar final : public juce::Component
 {
 public:
@@ -26,6 +28,7 @@ private:
     juce::TextButton bypass;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> bypassAttachment;
     PresetBrowser presets;
+    FactoryPresetBrowser factoryPresets;
     juce::Image logo;   // the Hordak Records logo, decoded once when the bar is made
     juce::Rectangle<int> logoArea;
 

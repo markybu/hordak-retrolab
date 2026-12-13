@@ -1,5 +1,37 @@
 # Changelog
 
+## [Unreleased] — Phase 7 (part 2): the owner's Windows test, factory presets, 2026-12-12
+
+### Added
+- A factory preset browser in the top bar, between the title and the A and B buttons: previous and next arrows, and a list of
+  eight presets. The groups are Master (Master), Instruments (Guitarra, Violão, Baixo, Vocal) and Analog tape (50s, 60s and
+  70s analog tape). Loading a preset sets its values and puts every other sound control back at its default, including the
+  input and output gains and the vinyl section. Bypass, Magnitude and Dry/Wet are kept. The code is in
+  `Source/Presets/FactoryPresets.*` and `Source/UI/FactoryPresetBrowser.*`.
+- `Tests/PresetTests.cpp`: the order and groups, every value inside its parameter's range, loading (the defaults and the
+  performance controls), and each preset run through the signal chain (finite, neither silent nor loud).
+- Tests: at 16 bits Crush changes nothing (`Tests/DigitalTests.cpp`), and a modulation ring pulses only at 2 Hz or less
+  (`Tests/UiTests.cpp`).
+
+### Changed
+- The modulation ring of a knob pulses only while its rate is 2 Hz or less. The Flutter knob's ring (9 Hz by default) was
+  pulsing at its own rate, so the knob seemed to blink. The ring is steady above 2 Hz now.
+- The digital Crush starts at 100 % (was 0 %). At 0 %, Bits did nothing. This changes the proposal in `Docs/PARAMETERS.md`.
+- The codec Bandwidth starts at 60 % (was 100 %). At 100 %, the lowpass is bypassed and Amount did nothing. This changes the
+  proposal in `Docs/PARAMETERS.md`.
+- At 16 bits the digital rounding is skipped, so the default settings still pass the signal unchanged.
+
+### Verified
+- GCC 13.3 and Clang 18.1, Release: every target builds with 0 errors and 0 warnings. `HordakTests`: 234 suites, 0 failures on
+  both. `ctest`: 1 of 1 passed on both.
+- The Standalone app runs under Xvfb on both (still running at 15 s, exit 124). The top bar was checked in a screenshot.
+- pluginval 2.0.0 at strictness 5: 21 test cases, 0 failures, GUI tests included, on the GCC build.
+
+### Not checked yet
+- The factory presets are starting points, set by ear. Nobody has listened to them yet.
+- Nothing has been run on a Windows or macOS machine yet. The owner's Windows test is the next check. The DAW check in
+  Ableton Live 11 and 12 is still open.
+
 ## [Unreleased] — Phase 7 (part 1): Windows and macOS builds, 2026-12-12
 
 ### Added
