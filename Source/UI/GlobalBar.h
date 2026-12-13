@@ -27,6 +27,7 @@ public:
 
 private:
     std::vector<std::unique_ptr<CustomKnob>> knobs;
+    juce::Image faceplateTexture;   // the brushed metal, made for the bar's size
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GlobalBar)
 };

@@ -1,5 +1,28 @@
 # Changelog
 
+## [Unreleased] — Phase 7 (part 2), follow-up: the rack look of the modules, 2026-12-13
+
+### Changed
+- The module cards and the global bar look like 19-inch rack faceplates, for a more vintage look. Each has a metal face with a
+  brushed texture and a dark edge, and an ear at each side with a seam and two screws. The title sits to the right of the left
+  ear, and the rule under it stops before the right ear. The layout, the controls, the colours and the knobs are unchanged.
+
+### Added
+- `Source/UI/RackFaceplate.h/.cpp` (namespace `hordak::ui::rack`): the faceplate, the brushed texture (made for each size, with a
+  fixed seed, so it does not change between runs), the screws and the ear width. `ModuleCard` and `GlobalBar` use it.
+
+### Verified
+- GCC 13.3 and Clang 18.1, Release: 0 errors, 0 warnings (incremental build). `HordakTests`: 235 suites, 0 failures on both.
+  `ctest`: 1 of 1 on both.
+- The Standalone app runs under Xvfb on both (still running at 15 s, exit 124). The MODULES and TAPE pages were checked in
+  screenshots at 100 % zoom. The texture and the screws were made less strong after the first screenshots.
+
+### Not checked yet
+- Nothing has been seen on Windows or macOS. The owner should look at the faceplates on Windows and in the DAW.
+- A literal 1U layout was not made. A 1U strip is about 10.9 times as wide as it is tall; the cards are about 1.3 times as wide as
+  tall, so that would be a redesign of the layout.
+- Sanitizers and pluginval were not run for this change. The last runs are on `0eeaa86` and `7a9a818`.
+
 ## [Unreleased] — Phase 7 (part 2), follow-up: the preset browser's tests, 2026-12-13
 
 ### Changed

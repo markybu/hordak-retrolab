@@ -1,8 +1,12 @@
 # Next Steps
 
-Resume from the last verified checkpoint: **Phase 7, part 2** (the fixes from the owner's Windows test, and the factory
-presets), on top of Phase 7 part 1 (the GitHub Actions builds for Windows and macOS; see CHANGELOG.md). The DAW check in Ableton Live 11 and 12 is still open. It is the next step,
+Resume from the last verified checkpoint: **Phase 7, part 2, the rack look** (the module cards and the global bar drawn as rack
+faceplates), on top of the preset browser's tests, the factory presets, the owner's Windows test fixes, and Phase 7 part 1 (the
+GitHub Actions builds for Windows and macOS; see CHANGELOG.md). The DAW check in Ableton Live 11 and 12 is still open. It is the next step,
 and it needs a Windows or macOS machine with the DAW.
+
+Open for the owner, not done: a literal 1U layout (a strip about 10.9 times as wide as tall, against about 1.3 for the cards
+now), which would redesign every page, and tick marks around the knobs (the knob cells are too small for them yet).
 
 ## Parameter list
 

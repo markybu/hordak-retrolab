@@ -52,6 +52,7 @@ private:
     Page page;
     float pitchFraction = 0.2f;
     float headerHeight = 20.0f;
+    juce::Image faceplateTexture;   // the brushed metal, made for the card's size
 
     std::vector<RowSpec> rows;
     std::vector<std::unique_ptr<Control>> controls;

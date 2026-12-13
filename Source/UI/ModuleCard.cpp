@@ -1,6 +1,7 @@
 #include "ModuleCard.h"
 
 #include "HordakLookAndFeel.h"
+#include "RackFaceplate.h"
 
 namespace hordak::ui
 {
@@ -145,25 +146,22 @@ ModuleCard::~ModuleCard() = default;
 void ModuleCard::paint (juce::Graphics& g)
 {
     const auto bounds = getLocalBounds().toFloat();
-    const auto corner = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.03f;
-
-    g.setColour (cardFor (page));
-    g.fillRoundedRectangle (bounds, corner);
-
-    g.setColour (palette::panelEdge);
-    g.drawRoundedRectangle (bounds.reduced (0.5f), corner, 1.0f);
+    rack::paintFaceplate (g, bounds, cardFor (page), faceplateTexture);
 
     if (title.isNotEmpty())
     {
-        const auto inset = headerHeight * 0.55f;
+        // The title and its rule keep clear of the ears at each side, and of the ON switch at the right.
+        const auto ear = rack::earWidthFor (bounds.getWidth());
+        const auto left = ear + headerHeight * 0.45f;
+        const auto right = bounds.getWidth() - ear - headerHeight * 0.45f;
 
         g.setColour (palette::cream);
         g.setFont (juce::Font (juce::FontOptions (headerHeight * 0.42f).withStyle ("Bold")));
-        g.drawText (title.toUpperCase(), juce::Rectangle<float> (inset, 0.0f, bounds.getWidth() - inset * 3.0f, headerHeight),
+        g.drawText (title.toUpperCase(), juce::Rectangle<float> (left, 0.0f, bounds.getWidth() - ear - headerHeight * 1.2f - left, headerHeight),
                     juce::Justification::centredLeft, true);
 
         g.setColour (palette::divider);
-        g.drawLine (inset, headerHeight, bounds.getWidth() - inset, headerHeight, 1.0f);
+        g.drawLine (left, headerHeight, right, headerHeight, 1.0f);
     }
 }
 
@@ -172,13 +170,18 @@ void ModuleCard::resized()
     auto bounds = getLocalBounds().toFloat();
     headerHeight = juce::jmax (18.0f, bounds.getHeight() * 0.1f);
 
+    // The brushed metal is made for this size once, here, rather than on every paint.
+    faceplateTexture = rack::makeBrushedTexture (getWidth(), getHeight());
+
     auto header = bounds.removeFromTop (headerHeight);
 
     if (led != nullptr)
     {
+        // The ON switch sits just inside the right ear.
         const auto ledSize = headerHeight * 0.52f;
-        const auto ledBox = juce::Rectangle<float> (ledSize, ledSize).withCentre (juce::Point<float> (header.getRight() - headerHeight * 0.6f, header.getCentreY()));
-        led->setBounds (ledBox.toNearestInt());
+        const auto ledCentre = juce::Point<float> (header.getRight() - rack::earWidthFor (header.getWidth()) - headerHeight * 0.6f,
+                                                   header.getCentreY());
+        led->setBounds (juce::Rectangle<float> (ledSize, ledSize).withCentre (ledCentre).toNearestInt());
     }
 
     const auto body = bounds.reduced (bounds.getWidth() * 0.045f, bounds.getHeight() * 0.03f);

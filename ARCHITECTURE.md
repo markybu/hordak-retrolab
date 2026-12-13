@@ -81,6 +81,7 @@ Hordak-RetroLab/
 │       ├── ControlFormat.h/.cpp    the text shown for each value
 │       ├── ModuleCard.h/.cpp       one card: the title, the LED, a grid of controls
 │       ├── PanelBase.h/.cpp        a page's panel: its cards in proportion, dimmed when bypassed, the page background
+│       ├── RackFaceplate.h/.cpp    the rack look of the cards and the global bar: the metal, the brushed texture, the ears and screws
 │       ├── ModulesPanel.h          the MODULES page (a PanelBase)
 │       ├── TapePanel.h             the TAPE page (a PanelBase)
 │       ├── VinylPanel.h            the VINYL page (a PanelBase)
@@ -203,6 +204,7 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
 | Interface (tabs, pages, meters, bars, footer) | `Source/UI/*`, `Source/PluginEditor.*`, `Source/PluginProcessor.*` | 5 (done) |
 | Snapshots, morph and MIDI learn | `Source/Parameters/PluginState.*`, `Source/UI/SnapshotSlots.h`, `Source/PluginProcessor.*` | 5 (done) |
 | Factory presets and their browser | `Source/Presets/FactoryPresets.*`, `Source/UI/FactoryPresetBrowser.*` | 7 (done) |
+| Rack faceplates (cards and global bar) | `Source/UI/RackFaceplate.*`, `Source/UI/ModuleCard.*`, `Source/UI/GlobalBar.*` | 7 (done) |
 | Presets saved to files | (none yet) | not yet scheduled |
 
 The tape stop is not a `ModuleBase`. Its switch restarts the tape instead of bypassing it, so the module runs whether the switch is on or off. The master section and output protection are not `ModuleBase`s either, because they have no ON switch. The vinyl engine is not a `ModuleBase` for the same reason: it is a section with its own settings and a fixed latency, and it has no ON switch. Its latency is 336 samples at 48 kHz (the wow and flutter's 240 plus the tape stop's 96), the same whatever the settings.

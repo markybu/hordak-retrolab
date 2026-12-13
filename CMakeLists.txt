@@ -52,8 +52,8 @@ set(HORDAK_PARAMETER_SOURCES
     Source/Parameters/PluginState.cpp
     Source/Presets/FactoryPresets.cpp)
 
-# Interface code that does not need the processor: the layout tables, the value text, the look and feel, the controls
-# and the pages, and the factory preset browser (which takes the parameters, not the processor). Compiled into the tests as
+# Interface code that does not need the processor: the layout tables, the value text, the look and feel, the faceplates,
+# the controls and the pages, and the factory preset browser (which takes the parameters, not the processor). Compiled into the tests as
 # well, so the tests build the real controls. PresetBrowser, TopBar and FooterBar talk to the processor, so they are listed
 # with the plugin only.
 set(HORDAK_UI_SHARED_SOURCES
@@ -63,6 +63,7 @@ set(HORDAK_UI_SHARED_SOURCES
     Source/UI/CustomKnob.cpp
     Source/UI/ModuleCard.cpp
     Source/UI/PanelBase.cpp
+    Source/UI/RackFaceplate.cpp
     Source/UI/ControlPages.cpp
     Source/UI/FactoryPresetBrowser.cpp
     Source/UI/GlobalBar.cpp

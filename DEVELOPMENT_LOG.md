@@ -741,3 +741,24 @@ Layout:
   run did. The compile commands were listed again with `ninja -t commands HordakTests`, because the list had changed.
 - Not run: pluginval, on this follow-up. The last run, on `7a9a818`, passed. Nothing has been run on a Windows or macOS machine;
   the CI run for this commit is the next check of those builds.
+
+## 2026-12-13 — the rack look of the modules and the global bar
+
+- The owner asked for a more vintage interface, "as if each module were a 19U rack unit". I read it as the look of a 19-inch rack
+  faceplate, not as the proportion of a 1U strip. A 1U strip is 482.6 mm wide and 44.45 mm high, about 10.9 times as wide as
+  tall. The cards here are about 1.3 times as wide as tall, so a literal 1U layout would redesign every page. It is left as an
+  option in NEXT_STEPS.md.
+- What was done: `Source/UI/RackFaceplate.h/.cpp` paints the face (a vertical gradient in the card's colour, and a brushed
+  texture), the outline, the seams of the two ears, and two screws in each ear, at 12 % and 88 % of the height. `ModuleCard` and
+  `GlobalBar` call it. The texture is made in `resized()`, for the size of each card, with a fixed seed (7), so it is the same
+  every time. The ear is 3.3 % of the width. The title and the LED were moved clear of the ears; nothing else in the layout moved.
+- Tuning after the first screenshots: the texture was too strong (4 streaks per row, alpha 0.025 to 0.075), and the screws were
+  small. The streaks are now 3 per row, with alpha 0.02 to 0.06. The screws are 0.72 of the ear's width (was 0.6), at most 13 %
+  of the height (was 12 %).
+- Kept on purpose: the palette, the knobs, the layout, and the reference screenshots in `Docs/reference/`. Not done: tick marks
+  around the knobs. The knob cells are too small for them, and the top tick collides with the label. A warm tint of the metal was
+  considered and not added.
+- Verification: GCC 13.3 and Clang 18.1, Release: 0 errors and 0 warnings. `HordakTests`: 235 suites, 0 failures on both. `ctest`:
+  1 of 1 on both. The Standalone app runs under Xvfb on both (exit 124). The MODULES and TAPE pages were read in screenshots, and
+  zoomed crops of a card corner and the global bar were read too.
+- Not run: sanitizers, pluginval, Windows, macOS, and a DAW.

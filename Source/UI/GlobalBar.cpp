@@ -1,6 +1,7 @@
 #include "GlobalBar.h"
 
 #include "HordakLookAndFeel.h"
+#include "RackFaceplate.h"
 
 namespace hordak::ui
 {
@@ -18,22 +19,19 @@ GlobalBar::~GlobalBar() = default;
 
 void GlobalBar::paint (juce::Graphics& g)
 {
-    const auto bounds = getLocalBounds().toFloat();
-    const auto corner = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.08f;
-
-    g.setColour (cardFor (Page::modules));
-    g.fillRoundedRectangle (bounds, corner);
-
-    g.setColour (palette::panelEdge);
-    g.drawRoundedRectangle (bounds.reduced (0.5f), corner, 1.0f);
+    rack::paintFaceplate (g, getLocalBounds().toFloat(), cardFor (Page::modules), faceplateTexture);
 }
 
 void GlobalBar::resized()
 {
+    faceplateTexture = rack::makeBrushedTexture (getWidth(), getHeight());
+
     if (knobs.empty())
         return;
 
-    const auto area = getLocalBounds().reduced (juce::roundToInt (static_cast<float> (getWidth()) * 0.012f),
+    // The row sits inside the ears at each side, with the same margin as before.
+    const auto ear = juce::roundToInt (rack::earWidthFor (static_cast<float> (getWidth())));
+    const auto area = getLocalBounds().reduced (ear + juce::roundToInt (static_cast<float> (getWidth()) * 0.012f),
                                                 juce::roundToInt (static_cast<float> (getHeight()) * 0.06f));
     const auto slot = static_cast<float> (area.getWidth()) / static_cast<float> (knobs.size());
 
