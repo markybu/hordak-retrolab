@@ -6,15 +6,15 @@
 #include <memory>
 #include <vector>
 
-#include "CustomKnob.h"
 #include "ControlLayout.h"
+#include "CustomKnob.h"
 
 namespace hordak::ui
 {
 
 //==============================================================================
-// One card of a page: a title, the module's ON switch at the top right, and rows of controls. Each control is placed by
-// its row's layout, from the panel's proportions, so the card keeps its shape at any window size.
+// One module, as a unit of the rack: a 19-inch faceplate one rack unit high. At the left, the name and the ON switch; then the
+// module's controls in one row, each in its share of the width by its weight. The unit keeps its proportions at any window size.
 class ModuleCard final : public juce::Component
 {
 public:
@@ -24,14 +24,13 @@ public:
     void paint (juce::Graphics& g) override;
     void resized() override;
 
-    // Visits every knob of the card, for the rings and the tooltips.
+    // Visits every knob of the module, for the rings and the tooltips.
     void forEachKnob (const std::function<void (CustomKnob&)>& visit);
 
 private:
     struct Control
     {
         ControlSpec spec;
-        int row = 0;
 
         std::unique_ptr<CustomKnob> knob;
         std::unique_ptr<juce::ComboBox> combo;
@@ -45,17 +44,14 @@ private:
 
     class LedButton;
 
-    void layoutRow (int rowIndex, const RowSpec& row, juce::Rectangle<float> area);
-    void placeControl (Control& control, juce::Rectangle<float> cell);
+    void layoutControls (juce::Rectangle<int> area);
+    void placeControl (Control& control, juce::Rectangle<int> cell);
 
     juce::String title;
     Page page;
-    float pitchFraction = 0.2f;
-    float headerHeight = 20.0f;
-    juce::Image faceplateTexture;   // the brushed metal, made for the card's size
+    juce::Image faceplateTexture;   // the brushed metal, made for the unit's size
 
-    std::vector<RowSpec> rows;
-    std::vector<std::unique_ptr<Control>> controls;
+    std::vector<std::unique_ptr<Control>> controls;   // the row, from left to right
     std::unique_ptr<LedButton> led;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> ledAttachment;
 

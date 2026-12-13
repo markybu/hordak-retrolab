@@ -1,6 +1,7 @@
 #include "ControlPages.h"
 
 #include "HordakLookAndFeel.h"
+#include "RackLayout.h"
 
 namespace hordak::ui
 {
@@ -16,7 +17,7 @@ ControlPages::ControlPages (juce::AudioProcessorValueTreeState& apvts, MidiLearn
     tabs.addTab (tape.getPageTitle(), selectedTabFor (Page::tape), &tape, false);
     tabs.addTab (vinyl.getPageTitle(), selectedTabFor (Page::vinyl), &vinyl, false);
 
-    // The strip behind the tabs. The page behind the cards is painted by each page, so the tab's colour never shows there.
+    // The strip behind the tabs. The page behind the units is painted by each page, so the tab's colour never shows there.
     tabs.setColour (juce::TabbedComponent::backgroundColourId, palette::background);
     tabs.setOutline (0);
 
@@ -28,7 +29,8 @@ ControlPages::~ControlPages() = default;
 
 void ControlPages::resized()
 {
-    tabs.setTabBarDepth (juce::jmax (18, juce::roundToInt (static_cast<float> (getHeight()) * 0.045f)));
+    // The tab strip is as deep as the rack's proportions give at this width, the same at any height.
+    tabs.setTabBarDepth (rack::tabBarDepthFor (getWidth()));
     tabs.setBounds (getLocalBounds());
 }
 

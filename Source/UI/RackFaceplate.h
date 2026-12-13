@@ -6,10 +6,9 @@ namespace hordak::ui::rack
 {
 
 //==============================================================================
-// The faceplate of a 19-inch rack unit, drawn for the module cards and the bottom bar. The metal is brushed, and each side
-// has an ear: a seam, and two mounting screws, one near the top and one near the foot. The ears stand outside the content,
-// so no control sits on a screw. This is the look only. The layout is the caller's, and earWidthFor gives the space the
-// ears take.
+// The faceplate of a 19-inch rack unit, drawn for the module units, the global unit and the blank panels. The metal is brushed,
+// and each side has an ear: a seam, and two mounting screws. The ears stand outside the content, so no control sits on a screw.
+// This is the look only. The sizes are the caller's (RackLayout.h).
 
 // The width of one ear. On a 19-inch rack each ear is 0.625 inch out of 19 inches, so about 3.3 % of the width.
 float earWidthFor (float width) noexcept;
@@ -22,5 +21,22 @@ void paintFaceplate (juce::Graphics& g, juce::Rectangle<float> bounds, juce::Col
 
 // One mounting screw: a domed head with a slot across it, at the angle given in radians.
 void paintScrew (juce::Graphics& g, juce::Point<float> centre, float diameter, float slotAngle);
+
+//==============================================================================
+// A unit with no module in it: a plain faceplate, as a rack has where nothing is mounted.
+class BlankPanel final : public juce::Component
+{
+public:
+    explicit BlankPanel (juce::Colour metal);
+
+    void paint (juce::Graphics& g) override;
+    void resized() override;
+
+private:
+    juce::Colour metal;
+    juce::Image texture;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BlankPanel)
+};
 
 } // namespace hordak::ui::rack

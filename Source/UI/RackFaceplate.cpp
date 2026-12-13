@@ -10,6 +10,9 @@ namespace
 
 constexpr float earShare = 0.033f;   // an ear's width as a share of the faceplate's width
 
+// The screws sit at the mounting holes of a 1U panel: the two holes are centred on the unit, about a third and two thirds down.
+constexpr float screwShares[] { 0.357f, 0.643f };
+
 const juce::Colour edgeDark (0xff121209);
 const juce::Colour screwLight (0xffd9d4c3);
 const juce::Colour screwShadow (0xff4a483f);
@@ -87,12 +90,12 @@ void paintFaceplate (juce::Graphics& g, juce::Rectangle<float> bounds, juce::Col
     g.drawVerticalLine (leftSeam + 1, bounds.getY(), bounds.getBottom());
     g.drawVerticalLine (rightSeam - 1, bounds.getY(), bounds.getBottom());
 
-    // Two screws in each ear, near the top and near the foot, where a rack unit has its mounting holes.
+    // Two screws in each ear, at the mounting holes of the unit.
     const auto diameter = juce::jmin (ear * 0.72f, bounds.getHeight() * 0.13f);
     const auto earCentre = ear * 0.5f;
     int screw = 0;
 
-    for (const auto share : { 0.12f, 0.88f })
+    for (const auto share : screwShares)
     {
         const auto y = bounds.getY() + bounds.getHeight() * share;
 
@@ -124,6 +127,22 @@ void paintScrew (juce::Graphics& g, juce::Point<float> centre, float diameter, f
 
     g.setColour (slotDark);
     g.drawLine (slot, juce::jmax (0.8f, diameter * 0.16f));
+}
+
+//==============================================================================
+BlankPanel::BlankPanel (juce::Colour metalToUse)
+    : metal (metalToUse)
+{
+}
+
+void BlankPanel::paint (juce::Graphics& g)
+{
+    paintFaceplate (g, getLocalBounds().toFloat(), metal, texture);
+}
+
+void BlankPanel::resized()
+{
+    texture = makeBrushedTexture (getWidth(), getHeight());
 }
 
 } // namespace hordak::ui::rack

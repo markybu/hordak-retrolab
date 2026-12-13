@@ -1,12 +1,14 @@
 # Next Steps
 
-Resume from the last verified checkpoint: **Phase 7, part 2, the rack look** (the module cards and the global bar drawn as rack
-faceplates), on top of the preset browser's tests, the factory presets, the owner's Windows test fixes, and Phase 7 part 1 (the
+Resume from the last verified checkpoint: **Phase 7, part 2, the literal 1U layout** (the modules as rack units, eight to a page,
+with the meters at the sides and the global controls as a fixed unit), on top of the rack faceplates and the preset browser's tests, the factory presets, the owner's Windows test fixes, and Phase 7 part 1 (the
 GitHub Actions builds for Windows and macOS; see CHANGELOG.md). The DAW check in Ableton Live 11 and 12 is still open. It is the next step,
 and it needs a Windows or macOS machine with the DAW.
 
-Open for the owner, not done: a literal 1U layout (a strip about 10.9 times as wide as tall, against about 1.3 for the cards
-now), which would redesign every page, and tick marks around the knobs (the knob cells are too small for them yet).
+Open for the owner, not done: whether the window's height is acceptable. At 100 % it is 1043 px, which needs a screen about 1080 px
+high with no taskbar; the 125 % and 150 % zooms do not fit a 1080p screen. A 75 % zoom would need the minimum width (1100 px) lowered.
+Also open: tick marks around the knobs (the knob cells are too small for them yet), and whether the blank panels stay in the empty
+units (they are my choice, not asked for).
 
 ## Parameter list
 

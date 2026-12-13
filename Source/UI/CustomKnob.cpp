@@ -109,7 +109,7 @@ void CustomKnob::paint (juce::Graphics& g)
     // The layout was designed at 1200 px wide. The knob keeps its proportions as the window is zoomed or resized, and it
     // stops growing at a limit, so that a wide cell does not make its knob larger than the others.
     const auto scale = juce::jmax (0.6f, static_cast<float> (getTopLevelComponent()->getWidth()) / 1200.0f);
-    const auto labelHeight = juce::jmin (juce::jmax (11.0f, area.getHeight() * 0.14f), 14.0f * scale);
+    const auto labelHeight = juce::jmin (juce::jmax (11.0f, area.getHeight() * 0.17f), 14.0f * scale);
     const auto labelArea = area.removeFromTop (labelHeight);
     const auto valueArea = area.removeFromBottom (labelHeight);
 

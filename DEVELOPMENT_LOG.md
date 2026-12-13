@@ -762,3 +762,36 @@ Layout:
   1 of 1 on both. The Standalone app runs under Xvfb on both (exit 124). The MODULES and TAPE pages were read in screenshots, and
   zoomed crops of a card corner and the global bar were read too.
 - Not run: sanitizers, pluginval, Windows, macOS, and a DAW.
+
+## 2026-12-13 — the literal 1U strips
+
+- The owner asked for the 1U literal: each module is a hardware unit of 19 inches. The earlier entry above left this as an option.
+  This entry makes it.
+- The owner's choices, from the three questions: the window grows taller rather than the page scrolling ("Janela mais alta", not
+  the recommended scrolling); the meters stay at the sides (recommended); the global controls are a fixed unit at the bottom
+  (recommended).
+- The sizes are in `Source/UI/RackLayout.h`, from the window's width. A unit is 44.45 / 482.6 of the rack's width: about 98 px at the
+  1200 px design width. The rack is the window's width less two meter columns of 5.5 % each. The tab strip is 2.6 % of the rack's
+  width, and the page margin is 1.12 %. The global unit sits under the rack. The window's height is the sum of all the parts: 1043 px
+  at 1200 px wide.
+- The controls: a module's controls are one row across the unit, each taking its share by weight. The rows add up to at most 12
+  shares: NOISE and SPACE have 12 each, SATURATION and DIGITAL 10 each. At 1200 px that is about 73 px a share. SPACE's Type combo
+  weighs 2, up from 1, so it has the room a combo box needs.
+- The screws sit at the positions of the 1U mounting holes, at 0.357 and 0.643 of the height (they were at 12 % and 88 %).
+- Blank panels: the units a page has no module for are filled with a plain faceplate (`BlankPanel`). This is my choice, not the
+  owner's. It reads as a rack. It is easy to take out in the `PanelBase` constructor if the owner prefers empty space.
+- Knob labels: 17 % of the cell's height, was 14 %, still capped at 14 px at 100 %. A unit is short, so the label had to be a little
+  larger to read.
+- Edges: the cells of the controls, and the global knobs, take their edges from the rounded exact positions. Rounding each width on
+  its own let neighbours overlap by a pixel. The new unit test caught it in `GlobalBar`, which had the same fault and is fixed too.
+- `ControlLayout.cpp` is flatter: a module has one list of controls, not rows. The controls, their order, labels and formats were
+  checked against the previous commit (`fb21b58`), control by control. Only the SPACE weight changed.
+- The window's limits: the minimum is 1100 × 958 and the maximum 2400 × 2095, both from `rack::windowHeightFor`. The zoom buttons and
+  "Ajustar à janela" set the height from the rack at the new width. Before, they used a fixed 756 px height.
+- Owner-facing consequence: at 100 % the window is 1043 px high. The 125 % and 150 % zooms do not fit a 1080p screen. A 75 % zoom
+  would need the minimum width lowered, since 75 % of 1200 px is below 1100 px. Not changed; for the owner to decide.
+- Verification: GCC 13.3 and Clang 18.1, all targets: 0 errors and 0 warnings. `HordakTests`: 237 suites, 0 failures on both.
+  `ctest`: 1 of 1 on both. The Standalone app runs under Xvfb on both (exit 124). Screenshots at 100 % of the MODULES, TAPE and VINYL
+  pages were read, on a 1400 × 1150 virtual screen. The old 900 px one could not show the window.
+- Not run: sanitizers, pluginval, Windows, macOS, and a DAW. The push starts the Windows build on GitHub (about 17 minutes). The macOS
+  build runs only when started by hand.

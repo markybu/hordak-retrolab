@@ -1,5 +1,49 @@
 # Changelog
 
+## [Unreleased] — Phase 7 (part 2), follow-up: the modules are literal 1U rack units, 2026-12-13
+
+### Changed
+- Each module is one unit of a 19-inch rack: a strip 1.75 inch (44.45 mm) high over the rack's width (482.6 mm). The unit's height
+  follows the window's width. Each page has eight units. A module fills one, and the units left over are blank panels with the
+  same faceplate. MODULES has six modules and two blank panels, TAPE has eight modules, and VINYL has two modules and six blank
+  panels.
+- A module's name and its ON switch are in a column at the left, then a rule, then its controls in one row. Each control takes its
+  share of the row by its weight. SPACE's Type combo weighs 2 now (it weighed 1).
+- The IN and OUT meters are at the sides of the rack. The rack is the window's width less the two meter columns.
+- The global controls are one unit high, fixed under the rack, between the pages and the footer.
+- The window's height follows the rack: 1043 px at the 1200 px design width (was 756). The minimum size is 1100 × 958 (was
+  1100 × 696). The zoom buttons and "Ajustar à janela" set the height the same way.
+- The labels above the knobs are a little larger: 17 % of the cell's height (was 14 %). The cap is unchanged.
+- The screws sit at the positions of the rack's mounting holes, at 0.357 and 0.643 of the height (were 12 % and 88 %).
+- The top bar and the footer are the same size at the design width.
+
+### Added
+- `Source/UI/RackLayout.h` (namespace `hordak::ui::rack`, header only): the sizes of the rack from the window's width. The unit's
+  height, the meter columns, the tab strip, the margins, the gaps and the window's height.
+- `BlankPanel` in `Source/UI/RackFaceplate.h/.cpp`: a plain faceplate for the units with no module.
+- Tests in `Tests/UiTests.cpp`: each page has at most eight units, and each module's controls share at most twelve parts of its
+  row. A rack unit is 1.75 inch high at any width. Every module and the global bar keep their controls inside the unit and apart
+  from each other at 100 %, 125 % and 150 %. The tabs and the units of each page fit the window from 100 % to 200 %, and each page
+  has eight units.
+
+### Fixed
+- Neighbouring knobs could overlap by one pixel, because the width of each cell was rounded on its own. The module controls and the
+  global knobs now take their edges from their exact positions, so neighbours meet with no gap and no overlap.
+
+### Verified
+- GCC 13.3 and Clang 18.1, Release, all targets: 0 errors, 0 warnings. `HordakTests`: 237 suites, 0 failures on both. `ctest`: 1 of
+  1 on both.
+- The Standalone app runs under Xvfb on both (still running at 15 s, exit 124).
+- Screenshots at 100 % zoom on a 1400 × 1150 virtual screen (the 900 px screen used before cannot show the window): MODULES, TAPE and
+  VINYL were read.
+
+### Not checked yet
+- Nothing has been seen on Windows or macOS, or in a DAW. The Windows build runs on each push, and takes about 17 minutes.
+- The window is 1043 px high at 100 %, so it needs a screen about 1080 px high with no taskbar. The 125 % (1304 px) and 150 %
+  (1565 px) zooms do not fit a 1080p screen, and the minimum size (958 px high) does not fit a 768 px laptop screen. A 75 % zoom would
+  need the minimum width (1100 px) lowered. Not done.
+- Sanitizers and pluginval were not run for this checkpoint. The last runs are on `7a9a818` and `0eeaa86`.
+
 ## [Unreleased] — Phase 7 (part 2), follow-up: the rack look of the modules, 2026-12-13
 
 ### Changed

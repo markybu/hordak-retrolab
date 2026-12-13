@@ -9,13 +9,14 @@
 #include "ControlLayout.h"
 #include "CustomKnob.h"
 #include "ModuleCard.h"
+#include "RackFaceplate.h"
 
 namespace hordak::ui
 {
 
 //==============================================================================
-// The content of one page: its cards, in columns, placed from the page's proportions. The page is the only thing a
-// subclass sets; the cards and the colours come from the layout table and the palette, so nothing here is in pixels.
+// The content of one page: its modules, one to a unit of the rack, from the top, then blank panels for the units that are left.
+// The page is the only thing a subclass sets; the modules and the colours come from the layout table and the palette.
 class PanelBase : public juce::Component
 {
 public:
@@ -34,15 +35,11 @@ public:
     // Visits every knob of the page, for the rings and the tooltips.
     void forEachKnob (const std::function<void (CustomKnob&)>& visit);
 
-protected:
-    // The proportional layout of the cards: columns with a gap that grows with the width, and rows that share the height.
-    virtual void layoutContent (juce::Rectangle<int> area);
-
 private:
     Page page;
     juce::String pageTitle;
-    int columns;
     std::vector<std::unique_ptr<ModuleCard>> cards;
+    std::vector<std::unique_ptr<rack::BlankPanel>> blanks;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PanelBase)
 };

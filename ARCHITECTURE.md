@@ -77,11 +77,12 @@ Hordak-RetroLab/
 │       ├── HordakLookAndFeel.h/.cpp  the palette (copper for MODULES and TAPE, sepia for VINYL), knobs, buttons, tabs, combo boxes
 │       ├── CustomKnob.h/.cpp       a knob with its tooltip, the pulsing modulation ring and the MIDI learn menu;
 │       │                           MidiLearnTarget, the interface the knobs talk to
-│       ├── ControlLayout.h/.cpp    what each page shows: the panels, rows and controls (data only)
+│       ├── ControlLayout.h/.cpp    what each page shows: its modules, each with its controls in one row (data only)
 │       ├── ControlFormat.h/.cpp    the text shown for each value
-│       ├── ModuleCard.h/.cpp       one card: the title, the LED, a grid of controls
-│       ├── PanelBase.h/.cpp        a page's panel: its cards in proportion, dimmed when bypassed, the page background
-│       ├── RackFaceplate.h/.cpp    the rack look of the cards and the global bar: the metal, the brushed texture, the ears and screws
+│       ├── ModuleCard.h/.cpp       one module, a rack unit: its name and ON switch at the left, its controls in one row
+│       ├── PanelBase.h/.cpp        a page: its eight units (the modules, then blank panels), dimmed when bypassed, the page background
+│       ├── RackFaceplate.h/.cpp    the rack look of the units, the global bar and the blank panels: the metal, the brushed texture, the ears and screws
+│       ├── RackLayout.h            the rack's sizes, from the window width: a unit's height (1.75 inch), the meters, the tabs, the window height (header only)
 │       ├── ModulesPanel.h          the MODULES page (a PanelBase)
 │       ├── TapePanel.h             the TAPE page (a PanelBase)
 │       ├── VinylPanel.h            the VINYL page (a PanelBase)
@@ -129,14 +130,18 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
 ## Interface (phase 5)
 
 - `PluginEditor` sets the LookAndFeel on the window, so every child inherits it. It creates the tooltip window, the top bar, the
-  IN and OUT meters, the three pages, the global bar and the footer. It arranges them in proportion to the window: the top bar 9.5 %
-  of the height, the footer 3.3 %, the global bar 12.2 %, the meters 5.5 % of the width each, and the pages take the rest.
+  IN and OUT meters, the three pages, the global bar and the footer. It arranges them from the window's width (`RackLayout.h`): the top
+  bar 6 % of the width high, the footer 2.1 %, and the meters 5.5 % of the width each, at the sides. The rack is the width between
+  the meters. The global unit, one rack unit high, sits under the rack, and the pages take the rest above it. The window's height is
+  the one the rack needs at its width: 1043 px at the 1200 px design width.
 - In the Standalone app only, the timer also gives the window its icon (the 256 px logo) once the window exists. A plugin inside a
   host leaves the host's window alone.
 - A timer at 30 Hz pushes the meter peaks into the meters, sets the dim state of the pages from BYPASS, refreshes the top bar, the
   footer and the knobs' tooltips, and gives each modulated knob its pulse rate from the DSP.
-- Each page is a `PanelBase`, and its cards are laid out from fractions of its own size. The only fixed sizes are the minimum text
-  heights and the knob cap, and both scale with the window width (1200 px is the design width).
+- Each page is a `PanelBase` of eight rack units. A unit is 1.75 inch (44.45 mm) high over the 19-inch (482.6 mm) width of the rack,
+  so its height follows the rack's width. A module fills one unit, the units left over are blank panels, and a module's controls
+  share the unit's width by their weights. The only fixed sizes are the minimum text heights and the knob cap, and both scale with
+  the window width (1200 px is the design width).
 - The window keeps free resizing. The zoom buttons (100 %, 125 %, 150 %) set the size; "Ajustar à janela" keeps the width and sets
   the height from the layout's proportions.
 
@@ -204,7 +209,7 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
 | Interface (tabs, pages, meters, bars, footer) | `Source/UI/*`, `Source/PluginEditor.*`, `Source/PluginProcessor.*` | 5 (done) |
 | Snapshots, morph and MIDI learn | `Source/Parameters/PluginState.*`, `Source/UI/SnapshotSlots.h`, `Source/PluginProcessor.*` | 5 (done) |
 | Factory presets and their browser | `Source/Presets/FactoryPresets.*`, `Source/UI/FactoryPresetBrowser.*` | 7 (done) |
-| Rack faceplates (cards and global bar) | `Source/UI/RackFaceplate.*`, `Source/UI/ModuleCard.*`, `Source/UI/GlobalBar.*` | 7 (done) |
+| Rack units (1U modules, blank panels, global unit) | `Source/UI/RackLayout.h`, `Source/UI/RackFaceplate.*`, `Source/UI/ModuleCard.*`, `Source/UI/PanelBase.*`, `Source/UI/GlobalBar.*` | 7 (done) |
 | Presets saved to files | (none yet) | not yet scheduled |
 
 The tape stop is not a `ModuleBase`. Its switch restarts the tape instead of bypassing it, so the module runs whether the switch is on or off. The master section and output protection are not `ModuleBase`s either, because they have no ON switch. The vinyl engine is not a `ModuleBase` for the same reason: it is a section with its own settings and a fixed latency, and it has no ON switch. Its latency is 336 samples at 48 kHz (the wow and flutter's 240 plus the tape stop's 96), the same whatever the settings.

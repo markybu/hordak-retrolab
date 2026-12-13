@@ -1,5 +1,6 @@
 // Unit tests for the interface's data and logic (phase 5): the layout shows each of the 120 parameters once, every control
-// has the parameter type it needs, the value text matches the screenshots, the A and B slots keep separate settings, and
+// has the parameter type it needs, each module fits its rack unit, the value text matches the screenshots, the A and B slots
+// keep separate settings, and
 // the meters jump up and fall at their set rate. The window itself is checked by eye, against Docs/reference.
 
 #include <JuceHeader.h>
@@ -17,7 +18,10 @@
 #include "UI/ControlPages.h"
 #include "UI/CustomKnob.h"
 #include "UI/FactoryPresetBrowser.h"
+#include "UI/GlobalBar.h"
 #include "UI/MeterBallistics.h"
+#include "UI/ModuleCard.h"
+#include "UI/RackLayout.h"
 #include "UI/SnapshotSlots.h"
 
 namespace
@@ -74,9 +78,8 @@ std::vector<std::string> interfaceIds()
             if (panel.ledParameterId != nullptr)
                 ids.emplace_back (panel.ledParameterId);
 
-            for (const auto& row : panel.rows)
-                for (const auto& control : row.controls)
-                    ids.emplace_back (control.parameterId);
+            for (const auto& control : panel.controls)
+                ids.emplace_back (control.parameterId);
         }
     };
 
@@ -157,10 +160,9 @@ public:
                         expect (dynamic_cast<const juce::AudioParameterBool*> (apvts.getParameter (panel.ledParameterId)) != nullptr,
                                 juce::String (panel.ledParameterId) + " is a module switch");
 
-                    for (const auto& row : panel.rows)
-                        for (const auto& control : row.controls)
-                            expect (kindMatches (control, apvts.getParameter (control.parameterId)),
-                                    juce::String (control.parameterId) + " has the type of its control");
+                    for (const auto& control : panel.controls)
+                        expect (kindMatches (control, apvts.getParameter (control.parameterId)),
+                                juce::String (control.parameterId) + " has the type of its control");
                 }
             }
 
@@ -172,30 +174,82 @@ public:
                     "Bypass is a toggle");
         }
 
-        beginTest ("the pages have their panels: six on MODULES in three columns, eight on TAPE in four, two on VINYL in two");
+        beginTest ("the pages have their modules: six on MODULES, eight on TAPE, two on VINYL, and each fits its rack");
         {
             expectEquals (static_cast<int> (hordak::ui::panelsOf (Page::modules).size()), 6);
             expectEquals (static_cast<int> (hordak::ui::panelsOf (Page::tape).size()), 8);
             expectEquals (static_cast<int> (hordak::ui::panelsOf (Page::vinyl).size()), 2, "SURFACE and RECORD");
-            expectEquals (hordak::ui::columnsOf (Page::modules), 3);
-            expectEquals (hordak::ui::columnsOf (Page::tape), 4);
-            expectEquals (hordak::ui::columnsOf (Page::vinyl), 2);
             expectEquals (static_cast<int> (hordak::ui::globalControls().size()), 7);
 
             for (const auto page : { Page::modules, Page::tape, Page::vinyl })
+            {
+                // A page has eight units: each module takes one, and the units left over are blank panels.
+                expect (static_cast<int> (hordak::ui::panelsOf (page).size()) <= hordak::ui::rack::unitsPerPage,
+                        "a page has no more modules than units");
+
                 for (const auto& panel : hordak::ui::panelsOf (page))
                 {
-                    expect (! panel.rows.empty(), juce::String (panel.title) + " has rows");
+                    expect (! panel.controls.empty(), juce::String (panel.title) + " has controls");
 
-                    for (const auto& row : panel.rows)
+                    // A module's row is one unit wide, so its controls share at most twelve parts of it.
+                    int shares = 0;
+
+                    for (const auto& control : panel.controls)
                     {
-                        expect (! row.controls.empty(), juce::String (panel.title) + " has a row without controls");
-
-                        if (row.layout == hordak::ui::RowLayout::spread)
-                            for (const auto& control : row.controls)
-                                expect (control.weight > 0, juce::String (control.parameterId) + " has no weight");
+                        expect (control.weight > 0, juce::String (control.parameterId) + " has no weight");
+                        shares += control.weight;
                     }
+
+                    expect (shares <= 12, juce::String (panel.title) + " has more than twelve shares in its row");
                 }
+            }
+        }
+
+        beginTest ("a rack unit is 1.75 inch high on a 19-inch panel, at any width");
+        {
+            for (const int width : { 800, 1000, 1068, 1500 })
+                expectWithinAbsoluteError (static_cast<float> (hordak::ui::rack::unitHeightFor (width)) / static_cast<float> (width),
+                                           44.45f / 482.6f, 0.001f, "at " + juce::String (width) + " px wide");
+        }
+
+        beginTest ("each unit's controls lie inside it and do not overlap, at 100%, 125% and 150%");
+        {
+            UiTestHost host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", hordak::params::createLayout());
+            NoMidi midi;
+
+            const auto checkUnit = [this] (juce::Component& unit, const juce::String& unitName)
+            {
+                const auto area = unit.getLocalBounds();
+
+                for (int i = 0; i < unit.getNumChildComponents(); ++i)
+                {
+                    const auto bounds = unit.getChildComponent (i)->getBounds();
+                    expect (area.contains (bounds), unitName + ": a control lies outside the unit");
+
+                    for (int j = i + 1; j < unit.getNumChildComponents(); ++j)
+                        expect (! bounds.intersects (unit.getChildComponent (j)->getBounds()), unitName + ": two controls overlap");
+                }
+            };
+
+            for (const double scale : { 1.0, 1.25, 1.5 })
+            {
+                const auto rackWidth = hordak::ui::rack::rackWidthFor (juce::roundToInt (1200.0 * scale));
+                const auto unitHeight = hordak::ui::rack::unitHeightFor (rackWidth);
+                const auto label = " at " + juce::String (scale * 100.0) + " %";
+
+                for (const auto page : { Page::modules, Page::tape, Page::vinyl })
+                    for (const auto& spec : hordak::ui::panelsOf (page))
+                    {
+                        hordak::ui::ModuleCard card (apvts, spec, page, midi);
+                        card.setBounds (0, 0, rackWidth, unitHeight);
+                        checkUnit (card, juce::String (spec.title) + label);
+                    }
+
+                hordak::ui::GlobalBar bar (apvts, midi);
+                bar.setBounds (0, 0, rackWidth, unitHeight);
+                checkUnit (bar, "the global bar" + label);
+            }
         }
 
         beginTest ("the value text matches the screenshots");
@@ -331,15 +385,38 @@ public:
                 expectEquals (tabs.getCurrentTabIndex(), tab, "switching to tab " + juce::String (tab));
             }
 
-            // The tab strip and the page never overlap, from 100% up to the 200% zoom.
+            // The tab strip and the page never overlap, from 100% up to the 200% zoom. The page is as high as its eight units,
+            // and the units of the page on show lie inside it and do not overlap.
             for (const double scale : { 1.0, 1.25, 1.5, 2.0 })
             {
-                pages.setBounds (0, 0, juce::roundToInt (1200.0 * scale), juce::roundToInt (756.0 * scale));
+                const auto rackWidth = hordak::ui::rack::rackWidthFor (juce::roundToInt (1200.0 * scale));
+                const auto height = hordak::ui::rack::tabBarDepthFor (rackWidth) + 2 * hordak::ui::rack::pageMarginFor (rackWidth)
+                                    + hordak::ui::rack::unitsPerPage * hordak::ui::rack::unitHeightFor (rackWidth);
+                pages.setBounds (0, 0, rackWidth, height);
 
                 const auto bar = tabs.getTabbedButtonBar().getBounds();
                 const auto content = tabs.getCurrentContentComponent()->getBounds();
-                expect (content.getY() >= bar.getBottom(), "no overlap at " + juce::String (scale * 100.0) + " %");
+                const auto label = " at " + juce::String (scale * 100.0) + " %";
+                expect (content.getY() >= bar.getBottom(), "no overlap" + label);
+                expect (pages.getLocalBounds().contains (content), "the page is inside the window" + label);
+
+                const auto* page = tabs.getCurrentContentComponent();
+                expectEquals (page->getNumChildComponents(), hordak::ui::rack::unitsPerPage, "eight units on the page" + label);
+
+                for (int i = 0; i < page->getNumChildComponents(); ++i)
+                {
+                    const auto unit = page->getChildComponent (i)->getBounds();
+                    expect (page->getLocalBounds().contains (unit), "unit " + juce::String (i) + " lies inside the page" + label);
+
+                    for (int j = i + 1; j < page->getNumChildComponents(); ++j)
+                        expect (! unit.intersects (page->getChildComponent (j)->getBounds()),
+                                "units " + juce::String (i) + " and " + juce::String (j) + " overlap" + label);
+                }
             }
+
+            for (int tab = 0; tab < 3; ++tab)
+                expectEquals (tabs.getTabContentComponent (tab)->getNumChildComponents(), hordak::ui::rack::unitsPerPage,
+                              "tab " + juce::String (tab) + " has eight units");
 
             // Bypass dims all three pages together, and lifts them together.
             pages.setBypassed (true);

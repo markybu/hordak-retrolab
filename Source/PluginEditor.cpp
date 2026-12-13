@@ -1,12 +1,15 @@
 #include "PluginEditor.h"
 
 #include "Parameters/ParameterIDs.h"
+#include "UI/RackLayout.h"
 
 namespace
 {
-// The layout was designed at this size (Docs/reference/ui-*.png); every other size scales from it.
+namespace rack = hordak::ui::rack;
+
+// The layout was designed at this width (Docs/reference/ui-*.png); every other width scales from it. The height follows from
+// the rack at that width (rack::windowHeightFor), so a rack unit keeps its real proportion.
 constexpr int designWidth = 1200;
-constexpr int designHeight = 756;
 
 // The Standalone window's icon: the logo at 256 px, the same artwork as the top bar's logo, scaled down.
 juce::Image loadWindowIcon()
@@ -39,8 +42,8 @@ HordakRetroLabEditor::HordakRetroLabEditor (HordakRetroLabProcessor& audioProces
     addAndMakeVisible (footer);
 
     setResizable (true, true);
-    setResizeLimits (1100, 696, 2400, 1600);
-    setSize (designWidth, designHeight);
+    setResizeLimits (1100, rack::windowHeightFor (1100), 2400, rack::windowHeightFor (2400));
+    setSize (designWidth, rack::windowHeightFor (designWidth));
 
     startTimerHz (30);
 }
@@ -58,23 +61,32 @@ void HordakRetroLabEditor::paint (juce::Graphics& g)
 
 void HordakRetroLabEditor::resized()
 {
+    const auto width = getWidth();
+    const auto height = getHeight();
+
+    // The rack is the width between the two meter columns. Its units and the bottom unit are one rack unit high, as the layout
+    // is designed (RackLayout.h). When the window is shorter than that, every unit shrinks by the same amount.
+    const auto meterWidth = rack::meterWidthFor (width);
+    const auto rackWidth = rack::rackWidthFor (width);
+    const auto gap = rack::gapFor (width);
+    const auto margin = rack::pageMarginFor (rackWidth);
+    const auto tabDepth = rack::tabBarDepthFor (rackWidth);
+
+    const auto room = static_cast<float> (height - rack::topBarHeightFor (width) - rack::footerHeightFor (width) - 2 * gap - tabDepth - 2 * margin);
+    const auto unit = juce::roundToInt (juce::jmax (0.0f, juce::jmin (static_cast<float> (rack::unitHeightFor (rackWidth)),
+                                                                     room / static_cast<float> (rack::unitsPerPage + 1))));
+
     auto area = getLocalBounds();
-    const auto height = static_cast<float> (area.getHeight());
-    const auto width = static_cast<float> (area.getWidth());
+    topBar.setBounds (area.removeFromTop (rack::topBarHeightFor (width)));
 
-    auto topArea = area.removeFromTop (juce::roundToInt (height * 0.095f));
-    auto footerArea = area.removeFromBottom (juce::roundToInt (height * 0.033f));
-    auto globalArea = area.removeFromBottom (juce::roundToInt (height * 0.122f));
+    footer.setBounds (area.removeFromBottom (rack::footerHeightFor (width)).reduced (juce::roundToInt (static_cast<float> (width) * 0.012f), 0));
+    area.removeFromBottom (gap);
+    globals.setBounds (area.removeFromBottom (unit).reduced (meterWidth, 0));
+    area.removeFromBottom (gap);
 
-    topBar.setBounds (topArea);
-
-    const auto meterWidth = juce::roundToInt (width * 0.055f);
-    inMeter.setBounds (area.removeFromLeft (meterWidth).reduced (juce::roundToInt (width * 0.004f), 0));
-    outMeter.setBounds (area.removeFromRight (meterWidth).reduced (juce::roundToInt (width * 0.004f), 0));
+    inMeter.setBounds (area.removeFromLeft (meterWidth).reduced (juce::roundToInt (static_cast<float> (width) * 0.004f), 0));
+    outMeter.setBounds (area.removeFromRight (meterWidth).reduced (juce::roundToInt (static_cast<float> (width) * 0.004f), 0));
     pages.setBounds (area);
-
-    globals.setBounds (globalArea.reduced (juce::roundToInt (width * 0.012f), juce::roundToInt (height * 0.004f)));
-    footer.setBounds (footerArea.reduced (juce::roundToInt (width * 0.012f), 0));
 }
 
 void HordakRetroLabEditor::timerCallback()
@@ -122,14 +134,15 @@ void HordakRetroLabEditor::timerCallback()
 
 void HordakRetroLabEditor::zoomTo (int percent)
 {
-    const auto scale = static_cast<double> (percent) / 100.0;
-    setSize (juce::roundToInt (designWidth * scale), juce::roundToInt (designHeight * scale));
+    // The height follows the rack at the zoomed width, so every unit keeps its proportion at every zoom.
+    const auto width = juce::roundToInt (designWidth * static_cast<double> (percent) / 100.0);
+    setSize (width, rack::windowHeightFor (width));
 }
 
 void HordakRetroLabEditor::fitToWidth()
 {
-    // Keeps the width and sets the height to the layout's proportions.
-    setSize (getWidth(), juce::roundToInt (static_cast<double> (getWidth()) * designHeight / designWidth));
+    // Keeps the width and sets the height to the layout's proportions at that width.
+    setSize (getWidth(), rack::windowHeightFor (getWidth()));
 }
 
 void HordakRetroLabEditor::applyStandaloneWindowIcon()

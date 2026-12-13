@@ -1,19 +1,29 @@
 #include "PanelBase.h"
 
 #include "HordakLookAndFeel.h"
+#include "RackLayout.h"
 
 namespace hordak::ui
 {
 
 PanelBase::PanelBase (Page pageToShow, juce::String title, juce::AudioProcessorValueTreeState& apvts, MidiLearnTarget& midi)
     : page (pageToShow),
-      pageTitle (std::move (title)),
-      columns (columnsOf (pageToShow))
+      pageTitle (std::move (title))
 {
-    for (const auto& spec : panelsOf (pageToShow))
+    const auto& panels = panelsOf (pageToShow);
+    jassert (static_cast<int> (panels.size()) <= rack::unitsPerPage);
+
+    for (const auto& spec : panels)
     {
         cards.push_back (std::make_unique<ModuleCard> (apvts, spec, pageToShow, midi));
         addAndMakeVisible (*cards.back());
+    }
+
+    // The units that no module takes are blank panels, as a rack has where nothing is mounted.
+    for (auto unit = cards.size(); unit < static_cast<size_t> (rack::unitsPerPage); ++unit)
+    {
+        blanks.push_back (std::make_unique<rack::BlankPanel> (cardFor (pageToShow)));
+        addAndMakeVisible (*blanks.back());
     }
 }
 
@@ -21,37 +31,34 @@ PanelBase::~PanelBase() = default;
 
 void PanelBase::paint (juce::Graphics& g)
 {
-    // The page fills its tab, so the colour that a tab takes when it is selected never shows behind the cards.
+    // The page fills its tab, so the colour that a tab takes when it is selected never shows behind the units.
     g.fillAll (pageBackgroundFor (page));
 }
 
 void PanelBase::resized()
 {
-    layoutContent (getLocalBounds());
-}
+    const auto area = getLocalBounds();
+    const auto width = area.getWidth();
+    const auto margin = rack::pageMarginFor (width);
 
-void PanelBase::layoutContent (juce::Rectangle<int> area)
-{
-    if (cards.empty() || columns <= 0)
-        return;
+    // The units share the page's height. Each is as tall as the rack's proportion allows, and shorter only if the page is too
+    // short for that. The stack is centred when the page has room to spare.
+    const auto space = static_cast<float> (area.getHeight() - 2 * margin) / static_cast<float> (rack::unitsPerPage);
+    const auto unit = juce::jmax (0.0f, juce::jmin (static_cast<float> (rack::unitHeightFor (width)), space));
+    const auto stackHeight = unit * static_cast<float> (rack::unitsPerPage);
+    const auto stackTop = static_cast<float> (area.getY()) + (static_cast<float> (area.getHeight()) - stackHeight) * 0.5f;
 
-    const auto padded = area.reduced (juce::roundToInt (static_cast<float> (area.getWidth()) * 0.009f),
-                                      juce::roundToInt (static_cast<float> (area.getHeight()) * 0.012f));
-    const auto gap = juce::roundToInt (static_cast<float> (area.getWidth()) * 0.0093f);
-
-    const auto count = static_cast<int> (cards.size());
-    const auto rowCount = (count + columns - 1) / columns;
-    const auto cellWidth = (padded.getWidth() - gap * (columns - 1)) / columns;
-    const auto cellHeight = (padded.getHeight() - gap * (rowCount - 1)) / rowCount;
-
-    for (int i = 0; i < count; ++i)
+    for (int slot = 0; slot < rack::unitsPerPage; ++slot)
     {
-        const auto column = i % columns;
-        const auto row = i / columns;
+        // The edges are rounded from their exact positions, so neighbouring units meet with no gap between them.
+        const auto top = juce::roundToInt (stackTop + unit * static_cast<float> (slot));
+        const auto bottom = juce::roundToInt (stackTop + unit * static_cast<float> (slot + 1));
+        const auto bounds = juce::Rectangle<int> (area.getX(), top, width, bottom - top);
 
-        cards[static_cast<size_t> (i)]->setBounds (padded.getX() + column * (cellWidth + gap),
-                                                   padded.getY() + row * (cellHeight + gap),
-                                                   cellWidth, cellHeight);
+        if (slot < static_cast<int> (cards.size()))
+            cards[static_cast<size_t> (slot)]->setBounds (bounds);
+        else
+            blanks[static_cast<size_t> (slot - static_cast<int> (cards.size()))]->setBounds (bounds);
     }
 }
 

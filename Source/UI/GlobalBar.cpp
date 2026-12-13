@@ -35,9 +35,13 @@ void GlobalBar::resized()
                                                 juce::roundToInt (static_cast<float> (getHeight()) * 0.06f));
     const auto slot = static_cast<float> (area.getWidth()) / static_cast<float> (knobs.size());
 
+    // Each knob's edges are rounded from their exact positions, so that neighbouring knobs meet with no gap and no overlap.
     for (size_t i = 0; i < knobs.size(); ++i)
-        knobs[i]->setBounds (juce::Rectangle<float> (static_cast<float> (area.getX()) + slot * static_cast<float> (i),
-                                                     static_cast<float> (area.getY()), slot, static_cast<float> (area.getHeight())).toNearestInt());
+    {
+        const auto left = juce::roundToInt (static_cast<float> (area.getX()) + slot * static_cast<float> (i));
+        const auto right = juce::roundToInt (static_cast<float> (area.getX()) + slot * static_cast<float> (i + 1));
+        knobs[i]->setBounds (left, area.getY(), right - left, area.getHeight());
+    }
 }
 
 void GlobalBar::forEachKnob (const std::function<void (CustomKnob&)>& visit)
