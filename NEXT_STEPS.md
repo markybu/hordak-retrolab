@@ -154,7 +154,7 @@ shown values and phase. Still open:
 - **Icons:** the logo is the icon now (`ICON_BIG` and `ICON_SMALL`, and the Standalone window at run time). Not checked: the window icon
   on screen. The Windows and macOS icon files are made by the CI builds (checked in the logs, not opened). Whether the icon has a solid background is the owner's decision
   (PROJECT_STATUS.md, decision 15).
-- **Sanitizer run for Phase 5:** AddressSanitizer and UBSan on `VinylEngine` and the vinyl mode of `NoiseEngine`, as in Phase 4c.
+- **Sanitizer run for Phase 5:** done on 2026-12-14, with the VINYL machine: AddressSanitizer and UBSan on the test binary, which includes `VinylEngine` and the vinyl mode of `NoiseEngine` (see DEVELOPMENT_LOG.md).
 - **MIDI learn on a real device:** learn a knob on a MIDI device, and check that the assignment survives a save and a reload. This
   needs a machine with a MIDI device, so it is not done here.
 - **Processor logic tests:** the snapshot and MIDI logic lives in `PluginProcessor`, which `HordakTests` does not link. Move it into a

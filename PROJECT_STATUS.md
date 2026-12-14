@@ -116,6 +116,9 @@ reference for names and values.
 | Local checkpoint, literal 1U | GCC 13.3 and Clang 18.1, Release, all targets: 0 errors, 0 warnings. `HordakTests` 237 suites, 0 failures on both. `ctest` 1 of 1 on both. Standalone app under Xvfb on both (still running at 15 seconds, exit 124). MODULES, TAPE and VINYL checked in screenshots at 100 % zoom, on a 1400 × 1150 virtual screen |
 | Artifacts, Phase 7 | `HORDAK-RETROLAB-windows` (9.6 MB) and `HORDAK-RETROLAB-macos` (22.7 MB), kept 30 days, on the run page. Not downloaded here: this session's proxy blocks the file host |
 | Local checkpoint, VINYL machine | GCC 13.3 and Clang 18.1, Release, all targets: 0 errors, 0 warnings. `HordakTests` 241 suites, 0 failures on both. `ctest` 1 of 1 on both. Standalone app under Xvfb on both (exit 124 at 15 seconds). VINYL checked in screenshots at 100 % zoom, at rest and with Spin Down on |
+| Sanitizers, VINYL machine | AddressSanitizer and UBSan on all 52 project translation units of `HordakTests`, `MachinePanel.cpp` among them, linked into the test binary: 241 suites, 0 failures, exit 0, with `lsan_p7b.supp` (the libfontconfig leak, as before). The plugin-only files are not covered |
+| pluginval 2.0.0, strictness 5, VINYL machine | 21 of 21 test cases completed, SUCCESS. GUI tests included, under Xvfb, on the GCC VST3 build |
+| pluginval 2.0.0, strictness 10, VINYL machine | 31 of 31 completed, exit 0. Two tests skipped, as in Phase 6 |
 
 ## Not yet verified
 

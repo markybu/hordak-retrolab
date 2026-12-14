@@ -39,7 +39,8 @@
 - Nothing has been seen on Windows or macOS, or in a DAW.
 - The machine at 125 % and 150 % was checked by the layout tests only. The reels stopped by TAPE STOP were checked by the motion
   test only: that switch is on the TAPE page.
-- Sanitizers and pluginval were not run for this checkpoint. The last runs are on `7a9a818` and `0eeaa86`.
+- Sanitizers and pluginval were run on this code afterwards. The results are in DEVELOPMENT_LOG.md (2026-12-14, verification). The
+  files built only into the plugin were not built with sanitizers.
 
 ## [Unreleased] — Phase 7 (part 2), follow-up: the modules are literal 1U rack units, 2026-12-13
 

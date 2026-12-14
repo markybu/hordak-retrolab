@@ -823,3 +823,18 @@ Layout:
   `ctest`: 1 of 1 on both. The Standalone app runs under Xvfb on both (exit 124). Screenshots at 100 %: the VINYL page, and the page
   with Spin Down on.
 - Not run: sanitizers, pluginval, Windows, macOS, and a DAW.
+
+## 2026-12-14 — Verification: the VINYL machine, sanitizers and pluginval
+
+- Sanitizers: AddressSanitizer and UBSan (`-fsanitize=address,undefined`, no recovery, `-O1 -g`) on all 52 project translation units
+  of `HordakTests`, linked into the test binary. The compile commands were regenerated from the current build first, so
+  `MachinePanel.cpp` is in the run. Result: 241 suites, 0 failures, exit 0, with `lsan_p7b.supp` in place.
+- Without the suppression file, LeakSanitizer reports one leak: 8,839 bytes in 128 allocations, from libfontconfig and JUCE's font
+  list, the same as in the earlier runs. No project code is in the report.
+- Not covered: the files built only into the plugin (`PluginProcessor.cpp`, `PluginEditor.cpp`, `PresetBrowser.cpp`, `TopBar.cpp`,
+  `FooterBar.cpp`).
+- pluginval 2.0.0 on the GCC VST3 build, with its GUI tests, under `xvfb-run`:
+  - Strictness 5: 21 of 21 test cases completed, SUCCESS.
+  - Strictness 10: 31 of 31 completed, exit 0. Two tests were skipped, as in Phase 6: the embedded validator is not built in, and
+    one test that pluginval skips for VST3 by design (a block larger than the one prepared).
+- Not run: pluginval on Windows (the workflow does not run it yet), macOS, and a DAW.
