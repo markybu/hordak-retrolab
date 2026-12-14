@@ -76,6 +76,9 @@ void HordakRetroLabProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
 
     chain.setSettings (settings);
 
+    // The interface takes the tape stop's length from the host tempo, so the block publishes the tempo it sets.
+    hostTempoBpm.store (static_cast<float> (settings.hostTempoBpm), std::memory_order_relaxed);
+
     const auto rates = chain.getModulationRates();
     modulationRates[0].store (static_cast<float> (rates.wowHz));
     modulationRates[1].store (static_cast<float> (rates.flutterHz));
@@ -104,6 +107,11 @@ float HordakRetroLabProcessor::takeInputPeak() noexcept
 float HordakRetroLabProcessor::takeOutputPeak() noexcept
 {
     return outputPeak.exchange (0.0f, std::memory_order_relaxed);
+}
+
+float HordakRetroLabProcessor::getHostTempoBpm() const noexcept
+{
+    return hostTempoBpm.load (std::memory_order_relaxed);
 }
 
 float HordakRetroLabProcessor::getModulationRateHz (Modulation which) const noexcept

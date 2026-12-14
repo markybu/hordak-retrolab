@@ -56,6 +56,9 @@ public:
     enum class Modulation { wow, flutter, drift, warp };
     float getModulationRateHz (Modulation which) const noexcept;
 
+    // The host tempo in beats per minute, or 0 when the host gives none. The tape deck's stop takes its length from it.
+    float getHostTempoBpm() const noexcept;
+
     // MIDI learn. The next controller message after startMidiLearn is assigned to the parameter, and the parameter keeps
     // only that controller. A parameter with no controller returns -1 from getMidiController.
     void startMidiLearn (const juce::String& parameterId);
@@ -101,6 +104,7 @@ private:
 
     std::atomic<float> inputPeak { 0.0f };
     std::atomic<float> outputPeak { 0.0f };
+    std::atomic<float> hostTempoBpm { 0.0f };                   // the host tempo, or 0 when the host gives none
     std::atomic<float> modulationRates[4];                      // wow, flutter, drift, warp
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HordakRetroLabProcessor)

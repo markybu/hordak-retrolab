@@ -488,6 +488,18 @@ public:
 
             expect (largest < 1.0, "the read point was moved back while the restart was audible");
         }
+
+        beginTest ("tapeStopSeconds gives the length the stop takes: one bar at 120 BPM is 2 s, and the tempo limits are the stop's own");
+        {
+            expectWithinAbsoluteError (dsp::tapeStopSeconds (3, 120.0), 2.0, 1.0e-12, "one bar at 120 BPM");
+            expectWithinAbsoluteError (dsp::tapeStopSeconds (0, 120.0), 16.0, 1.0e-12, "eight bars at 120 BPM");
+            expectWithinAbsoluteError (dsp::tapeStopSeconds (5, 120.0), 0.5, 1.0e-12, "a quarter bar at 120 BPM");
+            expectWithinAbsoluteError (dsp::tapeStopSeconds (2, 60.0), 8.0, 1.0e-12, "two bars at the slowest tempo, 60 BPM");
+            expectWithinAbsoluteError (dsp::tapeStopSeconds (2, 1000.0), 1.6, 1.0e-12, "a tempo above 300 BPM is taken as 300");
+            expectWithinAbsoluteError (dsp::tapeStopSeconds (2, 0.0), 4.0, 1.0e-12, "no tempo from the host is 120 BPM");
+            expectWithinAbsoluteError (dsp::tapeStopSeconds (9, 120.0), 0.5, 1.0e-12, "a length past the last choice is the last one");
+            expectWithinAbsoluteError (dsp::tapeStopRestartSeconds, 0.5, 1.0e-12, "the restart takes half a second");
+        }
     }
 };
 

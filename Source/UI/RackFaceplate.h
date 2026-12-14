@@ -16,8 +16,9 @@ float earWidthFor (float width) noexcept;
 // The brushed texture of a faceplate of this size. It is made once per size, because a faceplate is painted often.
 juce::Image makeBrushedTexture (int width, int height);
 
-// Paints a faceplate in the metal colour given, with the texture (made for the same size), the seams and the screws.
-void paintFaceplate (juce::Graphics& g, juce::Rectangle<float> bounds, juce::Colour metal, const juce::Image& texture);
+// Paints a faceplate in the metal colour given, with the texture (made for the same size), the seams and the screws. A faceplate
+// of several units, such as the VINYL machine, has two screws in each ear for every unit, at that unit's mounting holes.
+void paintFaceplate (juce::Graphics& g, juce::Rectangle<float> bounds, juce::Colour metal, const juce::Image& texture, int units = 1);
 
 // One mounting screw: a domed head with a slot across it, at the angle given in radians.
 void paintScrew (juce::Graphics& g, juce::Point<float> centre, float diameter, float slotAngle);

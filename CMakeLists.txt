@@ -67,6 +67,7 @@ set(HORDAK_UI_SHARED_SOURCES
     Source/UI/ControlPages.cpp
     Source/UI/FactoryPresetBrowser.cpp
     Source/UI/GlobalBar.cpp
+    Source/UI/MachinePanel.cpp
     Source/UI/MeterComponent.cpp)
 
 # JUCE 9.0.5 (juce_LookAndFeel_V2.cpp) trips GCC 13's -Wdangling-reference. The code is JUCE's,

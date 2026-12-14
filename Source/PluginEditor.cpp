@@ -26,7 +26,7 @@ HordakRetroLabEditor::HordakRetroLabEditor (HordakRetroLabProcessor& audioProces
       topBar (audioProcessor),
       inMeter ("IN"),
       outMeter ("OUT"),
-      pages (audioProcessor.apvts, *this),
+      pages (audioProcessor.apvts, *this, [this] { return static_cast<double> (plugin.getHostTempoBpm()); }),
       globals (audioProcessor.apvts, *this),
       footer (audioProcessor,
               [this] (int percent) { zoomTo (percent); },

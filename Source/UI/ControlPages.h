@@ -17,7 +17,8 @@ namespace hordak::ui
 class ControlPages final : public juce::Component
 {
 public:
-    ControlPages (juce::AudioProcessorValueTreeState& apvts, MidiLearnTarget& midi);
+    // hostTempoBpm gives the host tempo for the VINYL page's tape deck (0 when the host gives none).
+    ControlPages (juce::AudioProcessorValueTreeState& apvts, MidiLearnTarget& midi, std::function<double()> hostTempoBpm);
     ~ControlPages() override;
 
     void resized() override;

@@ -795,3 +795,31 @@ Layout:
   pages were read, on a 1400 × 1150 virtual screen. The old 900 px one could not show the window.
 - Not run: sanitizers, pluginval, Windows, macOS, and a DAW. The push starts the Windows build on GitHub (about 17 minutes). The macOS
   build runs only when started by hand.
+
+## 2026-12-14 — the VINYL machine: tape deck and turntable
+
+- The owner asked for the six units under SURFACE and RECORD to hold a tape deck and a turntable that turn, in the style of a
+  multitrack recorder. The owner accepted the proposal in conversation ("topo, continue"). SURFACE and RECORD keep their units.
+  The rest is as proposed, with these choices:
+  - The tape deck takes 60 % of the width between the ears, and the turntable the rest. The proposal said about 64 %.
+  - No transport buttons on the deck. The counter resets on a click.
+  - The platter turns at the RECORD's RPM. Spin Down brakes it over 4 s (the DSP's two-bar stop at 120 BPM, on its cosine curve),
+    and releasing it restarts it in 0.5 s. The tonearm moves in 0.3 s (a time constant).
+  - The reels follow TAPE STOP: they stop over its length at the host tempo (120 BPM when the host gives none), and restart in
+    0.5 s, or in the stop's length when that is shorter.
+  - The counter counts the tape's travel while the tape moves. It keeps counting while the VINYL page is hidden, as the tape does.
+- The DSP refactor: `tapeStopSeconds` and `tapeStopRestartSeconds` are in `Source/DSP/TapeStop.h`, and `vinylSpinLengthIndex`,
+  `vinylSpinTempoBpm` and `vinylSpinTrigger` are in `Source/DSP/VinylSettings.h`. `TapeStop.cpp` and `VinylEngine.cpp` use them, and
+  the machine calls the same functions, so the two cannot drift apart. The tape stop's existing tests pass, and a new one checks the
+  lengths and the tempo limits.
+- The processor publishes the host tempo as an atomic (`hostTempoBpm`, read by `getHostTempoBpm()`). The UI reads it on its timer.
+- `paintFaceplate` takes the number of units. With one unit, as before, the blank panels are unchanged.
+- The motion is in `Source/UI/MachineMotion.h`, apart from the painting, so the tests check the speeds, the brake, the restart, the
+  tonearm, the counter and its reset without a window.
+- Found while building and testing: `setTooltip` is not on `juce::Component`, so the counter takes `juce::SettableTooltipClient`.
+  The RPM number crossed the spindle, so it moved above the spindle, with "RPM" below it. The counter stopped while its page was
+  hidden, and now it keeps time.
+- Verification: GCC 13.3 and Clang 18.1, Release, all targets: 0 errors, 0 warnings. `HordakTests`: 241 suites, 0 failures on both.
+  `ctest`: 1 of 1 on both. The Standalone app runs under Xvfb on both (exit 124). Screenshots at 100 %: the VINYL page, and the page
+  with Spin Down on.
+- Not run: sanitizers, pluginval, Windows, macOS, and a DAW.

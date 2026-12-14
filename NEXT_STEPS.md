@@ -1,13 +1,16 @@
 # Next Steps
 
-Resume from the last verified checkpoint: **Phase 7, part 2, the literal 1U layout** (the modules as rack units, eight to a page,
-with the meters at the sides and the global controls as a fixed unit), on top of the rack faceplates and the preset browser's tests, the factory presets, the owner's Windows test fixes, and Phase 7 part 1 (the
-GitHub Actions builds for Windows and macOS; see CHANGELOG.md). The DAW check in Ableton Live 11 and 12 is still open. It is the next step,
-and it needs a Windows or macOS machine with the DAW.
+Resume from the last verified checkpoint: **the VINYL machine** (the six units under SURFACE and RECORD as a tape deck and a turntable,
+moving with the RECORD and TAPE STOP switches). It is on top of the literal 1U layout (the modules as rack units, eight to a page,
+with the meters at the sides and the global controls as a fixed unit), the rack faceplates, the preset browser's tests, the factory
+presets, the owner's Windows test fixes, and Phase 7 part 1 (the GitHub Actions builds for Windows and macOS; see CHANGELOG.md).
+The DAW check in Ableton Live 11 and 12 is still open. It is the next step, and it needs a Windows or macOS machine with the DAW.
+The owner should also look at the VINYL machine on Windows.
 
 Open for the owner, not done: whether the window's height is acceptable. At 100 % it is 1043 px, which needs a screen about 1080 px
 high with no taskbar; the 125 % and 150 % zooms do not fit a 1080p screen. A 75 % zoom would need the minimum width (1100 px) lowered.
-Also open: tick marks around the knobs (the knob cells are too small for them yet), and whether the blank panels stay in the empty
+Also open: the VINYL machine's look on Windows (its titles, reels, tonearm and counter), and the 60 / 40 split between its tape deck
+and turntable. Also open: tick marks around the knobs (the knob cells are too small for them yet), and whether the blank panels stay in the empty
 units (they are my choice, not asked for).
 
 ## Parameter list
@@ -129,6 +132,7 @@ shown values and phase. Still open:
 
 ## Open items
 
+- **VINYL machine:** the owner looks at it on Windows and in a DAW. It was checked in screenshots at 100 % zoom only.
 - **Licence decision** (AGPLv3 or commercial JUCE) before any public release.
 - **Windows and macOS builds:** built on GitHub Actions (Phase 7). Not yet run on those machines.
 - **pluginval and the VST3 validator:** done on Linux in Phase 6 (see above). The DAW check is still open.

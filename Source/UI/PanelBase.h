@@ -15,12 +15,15 @@ namespace hordak::ui
 {
 
 //==============================================================================
-// The content of one page: its modules, one to a unit of the rack, from the top, then blank panels for the units that are left.
+// The content of one page: its modules, one to a unit of the rack, from the top, then blank panels for the units that are left,
+// or one component that spans them (the VINYL machine).
 // The page is the only thing a subclass sets; the modules and the colours come from the layout table and the palette.
 class PanelBase : public juce::Component
 {
 public:
-    PanelBase (Page pageToShow, juce::String pageTitle, juce::AudioProcessorValueTreeState& apvts, MidiLearnTarget& midi);
+    // remainder, when given, spans the units that no module takes, in place of the blank panels.
+    PanelBase (Page pageToShow, juce::String pageTitle, juce::AudioProcessorValueTreeState& apvts, MidiLearnTarget& midi,
+               std::unique_ptr<juce::Component> remainder = nullptr);
     ~PanelBase() override;
 
     Page getPage() const noexcept { return page; }
@@ -40,6 +43,7 @@ private:
     juce::String pageTitle;
     std::vector<std::unique_ptr<ModuleCard>> cards;
     std::vector<std::unique_ptr<rack::BlankPanel>> blanks;
+    std::unique_ptr<juce::Component> remainder;   // spans the units left over, or null when blank panels fill them
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PanelBase)
 };

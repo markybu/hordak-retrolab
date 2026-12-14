@@ -6,10 +6,10 @@
 namespace hordak::ui
 {
 
-ControlPages::ControlPages (juce::AudioProcessorValueTreeState& apvts, MidiLearnTarget& midi)
+ControlPages::ControlPages (juce::AudioProcessorValueTreeState& apvts, MidiLearnTarget& midi, std::function<double()> hostTempoBpm)
     : modules (apvts, midi),
       tape (apvts, midi),
-      vinyl (apvts, midi),
+      vinyl (apvts, midi, std::move (hostTempoBpm)),
       tabs (juce::TabbedButtonBar::TabsAtTop)
 {
     // A tab's colour is the one it shows when selected. The look and feel paints the idle tabs in the idle colour.

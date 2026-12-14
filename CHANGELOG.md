@@ -1,5 +1,46 @@
 # Changelog
 
+## [Unreleased] — Phase 7 (part 2), follow-up: the VINYL machine, 2026-12-14
+
+### Changed
+- The six units under SURFACE and RECORD on VINYL are one machine: a tape deck at the left and a turntable at the right, with
+  their titles above their windows. SURFACE and RECORD are unchanged. The blank panels on VINYL are gone; MODULES and TAPE keep theirs.
+- The turntable's platter turns at the RECORD's speed (33, 45 or 78 RPM, shown on the label). Spin Down brakes it over 4 s, on the
+  DSP's curve, and releasing it brings it back to speed in 0.5 s. The tonearm comes off the record when Spin Down is on, and goes
+  back on when it is off.
+- The tape deck's two reels turn, with the tape between them over a head block. TAPE STOP stops them over its length at the host
+  tempo (120 BPM when the host gives none), on the same curve. Releasing it restarts them in 0.5 s, or in the stop's length when
+  that is shorter.
+- The tape counter (minutes and seconds) runs while the tape moves. A click on it sets it to 0:00. The deck has no transport buttons:
+  the machine shows motion only.
+- The stop lengths and the restart time are in the DSP headers: `tapeStopSeconds` and `tapeStopRestartSeconds` in
+  `Source/DSP/TapeStop.h`, and the Spin Down stop in `Source/DSP/VinylSettings.h`. The DSP and the picture call the same functions,
+  so they cannot drift apart. The sound is unchanged.
+- `PanelBase` takes an optional component for the units after its modules. `paintFaceplate` takes the number of units, with the
+  screws for each.
+- The processor publishes the host tempo as an atomic (`getHostTempoBpm`) for the picture. Nothing on the audio thread changed.
+
+### Added
+- `Source/UI/MachineMotion.h` (namespace `hordak::ui::machine`, header only): the motion, kept apart from the painting so that the
+  tests can check it without a window.
+- `Source/UI/MachinePanel.h/.cpp`: the machine, with the tape deck (reels, head, counter) and the turntable (platter, tonearm).
+- Tests in `Tests/UiTests.cpp`: VINYL has SURFACE, RECORD and the machine at 100 %, 125 % and 150 %, and the machine's parts lie
+  inside and apart. The titles sit above the windows. The platter's speeds, the Spin Down brake and restart, the tape stop, the
+  counter and its reset. `Tests/TapeStopTests.cpp`: the stop lengths and the tempo limits.
+
+### Verified
+- GCC 13.3 and Clang 18.1, Release, all targets: 0 errors, 0 warnings. `HordakTests`: 241 suites, 0 failures on both. `ctest`: 1 of
+  1 on both.
+- The Standalone app runs under Xvfb on both (still running at 15 s, exit 124).
+- Screenshots at 100 % on a 1400 × 1150 virtual screen: the VINYL page, and the page with Spin Down on (the platter slowing, the
+  tonearm parked).
+
+### Not checked yet
+- Nothing has been seen on Windows or macOS, or in a DAW.
+- The machine at 125 % and 150 % was checked by the layout tests only. The reels stopped by TAPE STOP were checked by the motion
+  test only: that switch is on the TAPE page.
+- Sanitizers and pluginval were not run for this checkpoint. The last runs are on `7a9a818` and `0eeaa86`.
+
 ## [Unreleased] — Phase 7 (part 2), follow-up: the modules are literal 1U rack units, 2026-12-13
 
 ### Changed

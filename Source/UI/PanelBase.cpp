@@ -6,9 +6,11 @@
 namespace hordak::ui
 {
 
-PanelBase::PanelBase (Page pageToShow, juce::String title, juce::AudioProcessorValueTreeState& apvts, MidiLearnTarget& midi)
+PanelBase::PanelBase (Page pageToShow, juce::String title, juce::AudioProcessorValueTreeState& apvts, MidiLearnTarget& midi,
+                      std::unique_ptr<juce::Component> remainderToShow)
     : page (pageToShow),
-      pageTitle (std::move (title))
+      pageTitle (std::move (title)),
+      remainder (std::move (remainderToShow))
 {
     const auto& panels = panelsOf (pageToShow);
     jassert (static_cast<int> (panels.size()) <= rack::unitsPerPage);
@@ -19,11 +21,18 @@ PanelBase::PanelBase (Page pageToShow, juce::String title, juce::AudioProcessorV
         addAndMakeVisible (*cards.back());
     }
 
-    // The units that no module takes are blank panels, as a rack has where nothing is mounted.
-    for (auto unit = cards.size(); unit < static_cast<size_t> (rack::unitsPerPage); ++unit)
+    if (remainder != nullptr)
     {
-        blanks.push_back (std::make_unique<rack::BlankPanel> (cardFor (pageToShow)));
-        addAndMakeVisible (*blanks.back());
+        addAndMakeVisible (*remainder);
+    }
+    else
+    {
+        // The units that no module takes are blank panels, as a rack has where nothing is mounted.
+        for (auto unit = cards.size(); unit < static_cast<size_t> (rack::unitsPerPage); ++unit)
+        {
+            blanks.push_back (std::make_unique<rack::BlankPanel> (cardFor (pageToShow)));
+            addAndMakeVisible (*blanks.back());
+        }
     }
 }
 
@@ -57,8 +66,16 @@ void PanelBase::resized()
 
         if (slot < static_cast<int> (cards.size()))
             cards[static_cast<size_t> (slot)]->setBounds (bounds);
-        else
+        else if (remainder == nullptr)
             blanks[static_cast<size_t> (slot - static_cast<int> (cards.size()))]->setBounds (bounds);
+    }
+
+    if (remainder != nullptr)
+    {
+        // The component spans the units that no module takes, from the first of them to the foot of the last.
+        const auto top = juce::roundToInt (stackTop + unit * static_cast<float> (cards.size()));
+        const auto bottom = juce::roundToInt (stackTop + unit * static_cast<float> (rack::unitsPerPage));
+        remainder->setBounds (area.getX(), top, width, bottom - top);
     }
 }
 

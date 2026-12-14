@@ -1,14 +1,14 @@
 # HORDAK RETROLAB — Project Status
 
-Last updated: 2026-12-13.
+Last updated: 2026-12-14.
 
 ## Current phase
 
-**Phase 7 — Windows and macOS builds: started.** The plugin builds on GitHub's runners for Windows (Visual Studio 2022, x64) and for macOS (universal, Xcode 16.4), and the unit tests pass on both. Both builds make the icon files. The Phase 6 checks (pluginval and the Steinberg VST3 validator) pass on Linux with GCC 13.3 and Clang 18.1, and the validator's one finding, the program name, is fixed. DAW loading in Ableton Live 11 and 12 is not done: the plugin has not been opened in a DAW yet. Part 2 answers the owner's first test on Windows: the flutter knob's ring no longer blinks, the digital and codec defaults are changed so that they are heard (Crush 100 %, Bandwidth 60 %), and a factory preset browser with eight presets is in the top bar. The modules are now literal 1U rack units: each page is a rack of eight units, each 1.75 inch high over the rack's width, with the meters at the sides, the global controls as a fixed unit at the bottom, and blank panels for the units a page leaves empty.
+**Phase 7 — Windows and macOS builds: started.** The plugin builds on GitHub's runners for Windows (Visual Studio 2022, x64) and for macOS (universal, Xcode 16.4), and the unit tests pass on both. Both builds make the icon files. The Phase 6 checks (pluginval and the Steinberg VST3 validator) pass on Linux with GCC 13.3 and Clang 18.1, and the validator's one finding, the program name, is fixed. DAW loading in Ableton Live 11 and 12 is not done: the plugin has not been opened in a DAW yet. Part 2 answers the owner's first test on Windows: the flutter knob's ring no longer blinks, the digital and codec defaults are changed so that they are heard (Crush 100 %, Bandwidth 60 %), and a factory preset browser with eight presets is in the top bar. The modules are now literal 1U rack units: each page is a rack of eight units, each 1.75 inch high over the rack's width, with the meters at the sides, the global controls as a fixed unit at the bottom, and blank panels for the units a page leaves empty. The six lower units of VINYL are now one machine: a tape deck with its reels and a tape counter, and a turntable whose platter, tonearm and speed follow the RECORD and TAPE STOP switches. It is a picture only; the sound is unchanged.
 
 The interface is Phase 5: all 120 parameters are registered, the window has three tabs (MODULES, TAPE, VINYL), a top bar, the IN and OUT meters, a global bar and a footer, with tooltips, zoom, the pulsing rings, MIDI learn, the A and B snapshots with a morph, and the envelope follower.
 
-The previous checkpoint is `fb21b58`, which gives the module cards and the global bar the rack faceplates. Before that, `0eeaa86` lets the unit tests build the preset browser, and `7a9a818` holds the fixes from the owner's Windows test and the factory presets. This checkpoint makes the modules literal 1U units. The controls, their order, labels, formats and colours are the same, and the window is taller. It is pushed to `origin/main` with the backup zip.
+The previous checkpoint is `32501ba`, which makes the modules literal 1U units. Before that, `fb21b58` gives the module cards and the global bar the rack faceplates, `0eeaa86` lets the unit tests build the preset browser, and `7a9a818` holds the fixes from the owner's Windows test and the factory presets. This checkpoint makes the VINYL page's six lower units a machine. Nothing else on the pages changes.
 
 Phase 5 is one commit, not the five checkpoints the brief planned. The changes depend on each other: the tabs need the vinyl panel, the panels need the new parameters, and the tests need both. Each intermediate state would fail to compile. The backup zip is the rollback point.
 
@@ -115,6 +115,7 @@ reference for names and values.
 | Local checkpoint, rack faceplates | GCC 13.3 and Clang 18.1, Release: 0 errors, 0 warnings. `HordakTests` 235 suites, 0 failures on both. `ctest` 1 of 1 on both. Standalone app runs under Xvfb on both (still running at 15 seconds, exit 124). The MODULES and TAPE pages were checked in screenshots under Xvfb, at 100 % zoom |
 | Local checkpoint, literal 1U | GCC 13.3 and Clang 18.1, Release, all targets: 0 errors, 0 warnings. `HordakTests` 237 suites, 0 failures on both. `ctest` 1 of 1 on both. Standalone app under Xvfb on both (still running at 15 seconds, exit 124). MODULES, TAPE and VINYL checked in screenshots at 100 % zoom, on a 1400 × 1150 virtual screen |
 | Artifacts, Phase 7 | `HORDAK-RETROLAB-windows` (9.6 MB) and `HORDAK-RETROLAB-macos` (22.7 MB), kept 30 days, on the run page. Not downloaded here: this session's proxy blocks the file host |
+| Local checkpoint, VINYL machine | GCC 13.3 and Clang 18.1, Release, all targets: 0 errors, 0 warnings. `HordakTests` 241 suites, 0 failures on both. `ctest` 1 of 1 on both. Standalone app under Xvfb on both (exit 124 at 15 seconds). VINYL checked in screenshots at 100 % zoom, at rest and with Spin Down on |
 
 ## Not yet verified
 
@@ -132,6 +133,7 @@ reference for names and values.
 - **Literal 1U layout:** checked in Xvfb screenshots at 100 % zoom only. At 100 % the window is 1043 px high, so it needs a screen about
   1080 px high with no taskbar. The 125 % (1304 px) and 150 % (1565 px) zooms do not fit a 1080p screen, and the minimum size
   (1100 × 958) does not fit a 768 px laptop screen. The owner has not seen it on Windows or in a DAW.
+- **VINYL machine:** checked in Xvfb screenshots at 100 % zoom only, and by the layout tests at 125 % and 150 %. The reels stopped by TAPE STOP were checked by the motion test, not on screen. Nobody has seen it on Windows or in a DAW. It is a picture of the DSP's curves and does not change the sound.
 - **Icons:** the window icon is set in code (`ComponentPeer::setIcon`, Standalone only), but it has not been seen on screen. The check
   that reads the Linux window's icon property was refused by a safety rule and was not retried another way. The Windows and macOS
   icon files are now made by the CI builds (see Verified), but nobody has looked at them in Explorer or Finder. The icon inside the Standalone `.exe` is not inspected. On macOS, JUCE also shows the logo as a small document icon
@@ -248,6 +250,11 @@ reference for names and values.
     points, set by ear in `Source/Presets/FactoryPresets.cpp`. Listen, then say which values to change, and whether any preset
     should be kept, renamed or added. Loading a preset puts every other sound control back at its default, including Input
     Gain, Output Gain and the vinyl section, and leaves Bypass, Magnitude and Dry/Wet alone. Say if the gains should be kept.
+18. **VINYL machine (tape deck and turntable):** confirm the look on Windows and in the DAW, and say what to change. Choices made, to confirm:
+    - The tape deck takes 60 % of the width between the ears, and the turntable the rest. The proposal said about 64 %.
+    - The deck has no transport buttons, and the counter resets on a click. Decide whether transport buttons are wanted.
+    - The platter follows the RECORD's speed and Spin Down, with the DSP's times (a 4 s brake, a 0.5 s restart). The reels follow TAPE STOP at the host tempo. The motion shows the DSP's curves; it does not change the sound.
+    - The counter keeps counting while the VINYL page is hidden, as the tape does.
 
 ## Build on Linux (Ubuntu 24.04, x86_64)
 

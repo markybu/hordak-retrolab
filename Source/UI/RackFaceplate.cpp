@@ -53,7 +53,7 @@ juce::Image makeBrushedTexture (int width, int height)
     return texture;
 }
 
-void paintFaceplate (juce::Graphics& g, juce::Rectangle<float> bounds, juce::Colour metal, const juce::Image& texture)
+void paintFaceplate (juce::Graphics& g, juce::Rectangle<float> bounds, juce::Colour metal, const juce::Image& texture, int units)
 {
     const auto ear = earWidthFor (bounds.getWidth());
 
@@ -90,19 +90,24 @@ void paintFaceplate (juce::Graphics& g, juce::Rectangle<float> bounds, juce::Col
     g.drawVerticalLine (leftSeam + 1, bounds.getY(), bounds.getBottom());
     g.drawVerticalLine (rightSeam - 1, bounds.getY(), bounds.getBottom());
 
-    // Two screws in each ear, at the mounting holes of the unit.
-    const auto diameter = juce::jmin (ear * 0.72f, bounds.getHeight() * 0.13f);
+    // Two screws in each ear for every unit, at the mounting holes of that unit.
+    const auto unitCount = juce::jmax (1, units);
+    const auto unitHeight = bounds.getHeight() / static_cast<float> (unitCount);
+    const auto diameter = juce::jmin (ear * 0.72f, unitHeight * 0.13f);
     const auto earCentre = ear * 0.5f;
     int screw = 0;
 
-    for (const auto share : screwShares)
+    for (int unit = 0; unit < unitCount; ++unit)
     {
-        const auto y = bounds.getY() + bounds.getHeight() * share;
-
-        for (const auto x : { bounds.getX() + earCentre, bounds.getRight() - earCentre })
+        for (const auto share : screwShares)
         {
-            paintScrew (g, juce::Point<float> (x, y), diameter, 0.6f + 0.9f * static_cast<float> (screw));
-            ++screw;
+            const auto y = bounds.getY() + unitHeight * (static_cast<float> (unit) + share);
+
+            for (const auto x : { bounds.getX() + earCentre, bounds.getRight() - earCentre })
+            {
+                paintScrew (g, juce::Point<float> (x, y), diameter, 0.6f + 0.9f * static_cast<float> (screw));
+                ++screw;
+            }
         }
     }
 }

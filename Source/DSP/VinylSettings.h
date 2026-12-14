@@ -9,6 +9,12 @@ namespace hordak::dsp
 // The turntable speeds the vinyl section offers, in the order of the vinylRPM choices.
 inline constexpr std::array<int, 3> vinylRpmChoices { 33, 45, 78 };
 
+// The spin-down is a tape stop of index 2 (two bars) at 120 BPM, so it takes 4 s, and its restart takes 0.5 s (TapeStop.h).
+// The turntable on the screen takes the same times. At or above the trigger, the turntable stops.
+inline constexpr int vinylSpinLengthIndex = 2;
+inline constexpr double vinylSpinTempoBpm = 120.0;
+inline constexpr float vinylSpinTrigger = 0.5f;
+
 // The vinyl section (phase 5): the surface, the record and the playback. Each field matches one parameter, named in
 // brackets. The units are the parameter's own: fractions from 0 to 1, a year, an RPM value and decibels.
 struct VinylSettings

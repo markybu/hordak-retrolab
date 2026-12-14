@@ -10,6 +10,9 @@ namespace hordak::dsp
 // The choices of the Length control, in the order of the master specification. The names are in ParameterLayout.cpp.
 inline constexpr int tapeStopLengthCount = 6;
 
+// A restart takes this long, or the length of the stop when that is shorter. VinylEngine's spin-down restarts the same way.
+inline constexpr double tapeStopRestartSeconds = 0.5;
+
 //==============================================================================
 // Plain values for the tape stop. SignalChain fills the tempo from the host, or 120 BPM when the host gives none.
 struct TapeStopSettings
@@ -18,6 +21,11 @@ struct TapeStopSettings
     int lengthIndex = 3;        // 0 to 5: 8, 4, 2, 1, 1/2 and 1/4 bars
     double tempoBpm = 120.0;    // the tempo that sets the length of the stop, in bars
 };
+
+// The length of a stop, in seconds, for a length choice and a tempo. It is the figure TapeStop takes when a stop starts: the
+// tempo is kept between 60 and 300 BPM, and a tempo of zero or less (the host gives none) is taken as 120 BPM. The interface
+// uses it too, so the reels and the turntable stop in the time the sound does.
+double tapeStopSeconds (int lengthIndex, double tempoBpm) noexcept;
 
 //==============================================================================
 // Tape stop: the playback slows to a halt and the pitch falls with it, then the tape restarts.

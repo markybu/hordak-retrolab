@@ -14,11 +14,6 @@ namespace
     constexpr double warpRateHz = 0.4;
     constexpr float warpRandomness = 0.5f;
 
-    // Spin-down: index 2 of the TapeStop lengths is two bars. At 120 BPM that is 4 s, and the restart takes 0.5 s.
-    constexpr int spinLengthIndex = 2;
-    constexpr double spinTempoBpm = 120.0;
-    constexpr float spinTrigger = 0.5f;
-
     constexpr float maxCrosstalk = 0.2f;            // at stereo 1, each channel takes this much of the other
 
     constexpr double wearTopHz = 20000.0;           // the high cut at no wear, and at full wear it is a quarter of that
@@ -159,7 +154,7 @@ void VinylEngine::reset() noexcept
 void VinylEngine::setSettings (const VinylSettings& newSettings) noexcept
 {
     settings = newSettings;
-    spinEngaged = newSettings.spinDown >= spinTrigger;
+    spinEngaged = newSettings.spinDown >= vinylSpinTrigger;
 
     inputGain.setGainDb (newSettings.inputGainDb);
     outputGain.setGainDb (newSettings.outputGainDb);
@@ -177,8 +172,8 @@ void VinylEngine::setSettings (const VinylSettings& newSettings) noexcept
     // Spin-down: the trigger rising starts the stop, and falling starts the restart. TapeStop sees the change of state.
     TapeStopSettings tape;
     tape.engaged = spinEngaged;
-    tape.lengthIndex = spinLengthIndex;
-    tape.tempoBpm = spinTempoBpm;
+    tape.lengthIndex = vinylSpinLengthIndex;
+    tape.tempoBpm = vinylSpinTempoBpm;
     spin.setSettings (tape);
 
     // Surface: mechanical noise, and half of the wear. Hum: electrical noise. Crackle: dust for the density and the

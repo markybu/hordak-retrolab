@@ -31,7 +31,7 @@ INPUT GAIN → VINYL → PREAMP → NOISE (Pre) → MECHANICS → WOW/FLUTTER �
 - The envelope follower (phase 5) reads the input level, with an attack of 5 ms and a release of 200 ms. It ducks the wet share of
   the Dry/Wet mix and the noise amount by (1 − depth × envelope). At depth 0 nothing changes.
 
-## Current state (Phase 5)
+## Current state (Phase 7)
 
 ```
 Hordak-RetroLab/
@@ -49,13 +49,13 @@ Hordak-RetroLab/
 │   │   ├── NoiseEngine.h/.cpp      noise generator: nine types, generated internally (a ModuleBase); the vinyl crackle and surface types
 │   │   ├── VinylEngine.h/.cpp      the vinyl section: surface, crackle, hum, warp, spin-down, year and RPM bandwidth, groove
 │   │   │                           crosstalk, gains (phase 5; not a ModuleBase)
-│   │   ├── VinylSettings.h         the vinyl settings as plain values, with their defaults and the RPM choices
+│   │   ├── VinylSettings.h         the vinyl settings as plain values, with their defaults, the RPM choices and the Spin Down stop (`vinylSpinLengthIndex`, `vinylSpinTempoBpm`, `vinylSpinTrigger`)
 │   │   ├── TapePreamp.h/.cpp       tape preamp: soft curve, Tone, Saturation, Noise (a ModuleBase)
 │   │   ├── TapeMechanics.h/.cpp    motor rumble and clicks (a ModuleBase)
 │   │   ├── WowFlutter.h/.cpp       wow and flutter: a swinging delay line, synced to the tempo (a ModuleBase)
 │   │   ├── StereoWidth.h/.cpp      mid/side width (a ModuleBase), and StereoImage, the same without an ON switch
 │   │   ├── TapeWear.h/.cpp         level wander, dropouts, frequency loss, tape age (a ModuleBase)
-│   │   ├── TapeStop.h/.cpp         the tape stop: a ring buffer read at the tape speed (not a ModuleBase)
+│   │   ├── TapeStop.h/.cpp         the tape stop: a ring buffer read at the tape speed (not a ModuleBase); `tapeStopSeconds` and `tapeStopRestartSeconds`, which the machine shares
 │   │   ├── Saturation.h/.cpp       saturation: eight curves at 4× oversampling (a ModuleBase)
 │   │   ├── DigitalDegradation.h/.cpp  sample-rate reduction, bit depth, jitter, hiss (a ModuleBase)
 │   │   ├── Codec.h/.cpp            bandwidth lowpass and allpass smear (a ModuleBase)
@@ -80,12 +80,14 @@ Hordak-RetroLab/
 │       ├── ControlLayout.h/.cpp    what each page shows: its modules, each with its controls in one row (data only)
 │       ├── ControlFormat.h/.cpp    the text shown for each value
 │       ├── ModuleCard.h/.cpp       one module, a rack unit: its name and ON switch at the left, its controls in one row
-│       ├── PanelBase.h/.cpp        a page: its eight units (the modules, then blank panels), dimmed when bypassed, the page background
-│       ├── RackFaceplate.h/.cpp    the rack look of the units, the global bar and the blank panels: the metal, the brushed texture, the ears and screws
+│       ├── PanelBase.h/.cpp        a page: its eight units (the modules, then blank panels, or a component that fills the units left over), dimmed when bypassed, the page background
+│       ├── RackFaceplate.h/.cpp    the rack look of the units, the global bar and the blank panels: the metal, the brushed texture, the ears and screws, for one unit or a block of units
 │       ├── RackLayout.h            the rack's sizes, from the window width: a unit's height (1.75 inch), the meters, the tabs, the window height (header only)
 │       ├── ModulesPanel.h          the MODULES page (a PanelBase)
 │       ├── TapePanel.h             the TAPE page (a PanelBase)
-│       ├── VinylPanel.h            the VINYL page (a PanelBase)
+│       ├── VinylPanel.h            the VINYL page (a PanelBase), with the machine in its six lower units
+│       ├── MachinePanel.h/.cpp     the VINYL machine: the tape deck (reels, head, counter) and the turntable (platter, tonearm)
+│       ├── MachineMotion.h         the machine's motion, apart from the painting (header only)
 │       ├── ControlPages.h/.cpp     the three pages in a juce::TabbedComponent
 │       ├── MeterComponent.h/.cpp   the IN and OUT meters; MeterBallistics.h, the fall of the peaks
 │       ├── GlobalBar.h/.cpp        the seven global knobs
@@ -144,6 +146,7 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
   the window width (1200 px is the design width).
 - The window keeps free resizing. The zoom buttons (100 %, 125 %, 150 %) set the size; "Ajustar à janela" keeps the width and sets
   the height from the layout's proportions.
+- The VINYL page's six units under SURFACE and RECORD are one machine (`MachinePanel`): a tape deck at the left (60 % of the width between the ears) and a turntable at the right. It shows motion only. On each tick it reads the RECORD's RPM and Spin Down, the TAPE STOP switch and its length, and the host tempo. It turns its parts on the DSP's curves and times: the platter's brake takes the Spin Down stop (`vinylSpinLengthIndex` at `vinylSpinTempoBpm`, 4 s), the restart takes `tapeStopRestartSeconds` (0.5 s), and the reels stop over `tapeStopSeconds` at the host tempo (120 BPM when none). The tonearm moves with a time constant of 0.3 s. The counter counts the tape's travel, and a click on it sets it to zero. The motion is in `MachineMotion.h`, apart from the painting, so the tests can check it. The machine keeps its time while its page is hidden.
 
 ## Threading and real-time rules
 
@@ -157,6 +160,7 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
 - Denormals are suppressed with `juce::ScopedNoDenormals` in every `processBlock`, and in the vinyl engine's `process()`.
 - A module that is off is not processed. Its output is the dry signal, delayed by the module's latency, so the dry and wet paths
   stay aligned when the module switches on.
+- The host tempo is also published as an atomic (`hostTempoBpm`, read by `getHostTempoBpm()`) for the machine's picture. Nothing on the audio thread reads it.
 - MIDI learn and the meters talk to the interface through atomics. `processBlock` writes `learningIndex`, `controllerTargets` (one
   slot per controller), `inputPeak`, `outputPeak` and `modulationRates`, and the editor's timer reads them. A controller message
   sets its parameter with `setValueNotifyingHost`. The parameters it can reach are fixed in an array at construction.
@@ -210,6 +214,7 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
 | Snapshots, morph and MIDI learn | `Source/Parameters/PluginState.*`, `Source/UI/SnapshotSlots.h`, `Source/PluginProcessor.*` | 5 (done) |
 | Factory presets and their browser | `Source/Presets/FactoryPresets.*`, `Source/UI/FactoryPresetBrowser.*` | 7 (done) |
 | Rack units (1U modules, blank panels, global unit) | `Source/UI/RackLayout.h`, `Source/UI/RackFaceplate.*`, `Source/UI/ModuleCard.*`, `Source/UI/PanelBase.*`, `Source/UI/GlobalBar.*` | 7 (done) |
+| VINYL machine (tape deck, turntable) | `Source/UI/MachinePanel.*`, `Source/UI/MachineMotion.h` | 7 (done) |
 | Presets saved to files | (none yet) | not yet scheduled |
 
 The tape stop is not a `ModuleBase`. Its switch restarts the tape instead of bypassing it, so the module runs whether the switch is on or off. The master section and output protection are not `ModuleBase`s either, because they have no ON switch. The vinyl engine is not a `ModuleBase` for the same reason: it is a section with its own settings and a fixed latency, and it has no ON switch. Its latency is 336 samples at 48 kHz (the wow and flutter's 240 plus the tape stop's 96), the same whatever the settings.

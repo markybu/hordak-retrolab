@@ -5,6 +5,7 @@
 
 #include <JuceHeader.h>
 
+#include <array>
 #include <cmath>
 #include <set>
 #include <string>
@@ -19,6 +20,7 @@
 #include "UI/CustomKnob.h"
 #include "UI/FactoryPresetBrowser.h"
 #include "UI/GlobalBar.h"
+#include "UI/MachinePanel.h"
 #include "UI/MeterBallistics.h"
 #include "UI/ModuleCard.h"
 #include "UI/RackLayout.h"
@@ -115,6 +117,23 @@ bool kindMatches (const ControlSpec& control, const juce::RangedAudioParameter* 
     }
 
     return false;
+}
+
+// The page on each tab, in the order of the tabs.
+Page pageOfTab (int tab)
+{
+    const std::array<Page, 3> tabPages { Page::modules, Page::tape, Page::vinyl };
+    return tabPages[static_cast<size_t> (tab)];
+}
+
+// The children a page holds. Each module is a unit, and each unit left over holds a blank panel, except on VINYL, where the
+// machine spans the six units left over as one component.
+int childrenOn (Page page)
+{
+    if (page == Page::vinyl)
+        return static_cast<int> (hordak::ui::panelsOf (page).size()) + 1;
+
+    return hordak::ui::rack::unitsPerPage;
 }
 
 bool nearlyEqual (float a, float b)
@@ -367,7 +386,7 @@ public:
             juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", hordak::params::createLayout());
             NoMidi midi;
 
-            hordak::ui::ControlPages pages (apvts, midi);
+            hordak::ui::ControlPages pages (apvts, midi, [] { return 0.0; });
             auto& tabs = pages.getTabs();
 
             juce::StringArray expectedNames;
@@ -415,8 +434,8 @@ public:
             }
 
             for (int tab = 0; tab < 3; ++tab)
-                expectEquals (tabs.getTabContentComponent (tab)->getNumChildComponents(), hordak::ui::rack::unitsPerPage,
-                              "tab " + juce::String (tab) + " has eight units");
+                expectEquals (tabs.getTabContentComponent (tab)->getNumChildComponents(), childrenOn (pageOfTab (tab)),
+                              "tab " + juce::String (tab) + " has its units");
 
             // Bypass dims all three pages together, and lifts them together.
             pages.setBypassed (true);
@@ -426,6 +445,177 @@ public:
             pages.setBypassed (false);
             for (int tab = 0; tab < 3; ++tab)
                 expect (tabs.getTabContentComponent (tab)->getAlpha() > 0.99f, "tab " + juce::String (tab) + " is lit");
+        }
+
+        beginTest ("VINYL keeps SURFACE and RECORD, and the machine fills the six units under them, at 100%, 125% and 150%");
+        {
+            UiTestHost host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", hordak::params::createLayout());
+            NoMidi midi;
+
+            hordak::ui::ControlPages pages (apvts, midi, [] { return 0.0; });
+            auto& tabs = pages.getTabs();
+            tabs.setCurrentTabIndex (2);
+
+            for (const double scale : { 1.0, 1.25, 1.5 })
+            {
+                const auto rackWidth = hordak::ui::rack::rackWidthFor (juce::roundToInt (1200.0 * scale));
+                const auto unitHeight = hordak::ui::rack::unitHeightFor (rackWidth);
+                const auto margin = hordak::ui::rack::pageMarginFor (rackWidth);
+                const auto label = " at " + juce::String (scale * 100.0) + " %";
+
+                pages.setBounds (0, 0, rackWidth,
+                                 hordak::ui::rack::tabBarDepthFor (rackWidth) + 2 * margin + hordak::ui::rack::unitsPerPage * unitHeight);
+
+                const auto* page = tabs.getCurrentContentComponent();
+                expectEquals (page->getNumChildComponents(), 3, "SURFACE, RECORD and the machine" + label);
+
+                const auto* panel = dynamic_cast<const hordak::ui::MachinePanel*> (page->getChildComponent (2));
+                expect (panel != nullptr, "the third unit of VINYL is the machine" + label);
+
+                if (panel == nullptr)
+                    continue;
+
+                // The machine is six units high, and it begins under RECORD.
+                const auto difference = panel->getHeight() - hordak::ui::machine::unitsHeld * unitHeight;
+                expect (difference >= -1 && difference <= 1, "the machine is six units high" + label);
+                expect (panel->getY() >= page->getChildComponent (1)->getBottom(), "the machine lies under RECORD" + label);
+                expect (page->getLocalBounds().contains (panel->getBounds()), "the machine lies inside the page" + label);
+
+                for (int i = 0; i < panel->getNumChildComponents(); ++i)
+                {
+                    const auto part = panel->getChildComponent (i)->getBounds();
+                    expect (panel->getLocalBounds().contains (part), "a part of the machine lies outside it" + label);
+
+                    for (int j = i + 1; j < panel->getNumChildComponents(); ++j)
+                        expect (! part.intersects (panel->getChildComponent (j)->getBounds()), "two parts of the machine overlap" + label);
+                }
+            }
+        }
+
+        beginTest ("the tape deck and the turntable lie in the machine, with the titles above their windows, at 100%, 125% and 150%");
+        {
+            for (const double scale : { 1.0, 1.25, 1.5 })
+            {
+                const auto rackWidth = hordak::ui::rack::rackWidthFor (juce::roundToInt (1200.0 * scale));
+                const auto unitHeight = hordak::ui::rack::unitHeightFor (rackWidth);
+                const juce::Rectangle<int> machineArea (0, 0, rackWidth, hordak::ui::machine::unitsHeld * unitHeight);
+                const auto layout = hordak::ui::machine::layoutFor (machineArea);
+                const auto ear = static_cast<int> (hordak::ui::rack::earWidthFor (static_cast<float> (rackWidth)));
+                const auto label = " at " + juce::String (scale * 100.0) + " %";
+
+                expect (machineArea.contains (layout.deckTitle) && machineArea.contains (layout.tableTitle), "the titles lie in the machine" + label);
+                expect (machineArea.contains (layout.deckWindow) && machineArea.contains (layout.tableWindow), "the windows lie in the machine" + label);
+                expect (layout.deckWindow.contains (layout.counter) && layout.deckWindow.contains (layout.reels),
+                        "the counter and the reels lie in the tape deck" + label);
+                expect (layout.deckWindow.getRight() <= layout.divider && layout.divider < layout.tableWindow.getX(),
+                        "the divider lies between the two sections" + label);
+                expect (! layout.counter.intersects (layout.reels) && ! layout.reels.intersects (layout.tableWindow)
+                            && ! layout.counter.intersects (layout.tableWindow),
+                        "the parts of the machine do not overlap" + label);
+                expect (layout.deckTitle.getBottom() <= layout.deckWindow.getY() && layout.tableTitle.getBottom() <= layout.tableWindow.getY(),
+                        "each title lies above its window" + label);
+                expect (layout.deckWindow.getY() == layout.tableWindow.getY() && layout.deckWindow.getBottom() == layout.tableWindow.getBottom(),
+                        "the two windows share their top and foot" + label);
+                expect (layout.deckWindow.getX() >= ear && layout.tableWindow.getRight() <= rackWidth - ear,
+                        "the machine keeps clear of the ears, where the screws are" + label);
+            }
+        }
+
+        beginTest ("the turntable turns at its speed, brakes over 4 s with Spin Down and restarts in half a second; the reels follow TAPE STOP");
+        {
+            namespace machine = hordak::ui::machine;
+
+            // At 33 RPM the platter turns 33 times in a minute, and at 78 RPM it turns 78 times. The label shows the speed.
+            machine::Inputs playing;
+
+            machine::Motion turn;
+            turn.update (playing, 0.0);
+            turn.update (playing, 1.0);
+            expectWithinAbsoluteError (machine::wrapPi (turn.readout().platterAngle), machine::wrapPi (machine::twoPi * 33.0 / 60.0),
+                                       1.0e-9, "33 RPM turns 33 times in 60 s");
+
+            machine::Inputs seventyEight = playing;
+            seventyEight.rpm = 78;
+
+            machine::Motion fast;
+            fast.update (seventyEight, 0.0);
+            fast.update (seventyEight, 1.0);
+            expectEquals (fast.readout().rpm, 78, "the label shows 78 RPM");
+            expectWithinAbsoluteError (machine::wrapPi (fast.readout().platterAngle), machine::wrapPi (machine::twoPi * 78.0 / 60.0),
+                                       1.0e-9, "78 RPM turns 78 times in 60 s");
+
+            // Spin Down: the platter brakes over 4 s on the cosine curve, so it turns two seconds' worth, then stands still.
+            machine::Inputs braking = playing;
+            braking.spinDown = true;
+
+            machine::Motion spin;
+            spin.update (playing, 0.0);
+            const auto before = spin.readout().platterAngle;
+            spin.update (braking, 0.0);
+
+            for (int step = 0; step < 400; ++step)
+                spin.update (braking, 0.01);
+
+            const auto stopped = spin.readout().platterAngle;
+            expectWithinAbsoluteError (machine::wrapPi (stopped - before - machine::twoPi * 0.55 * 2.0), 0.0, 0.01,
+                                       "the platter turns two seconds' worth while it brakes over four");
+            expectWithinAbsoluteError (spin.readout().armPosition, 0.0, 1.0e-4, "the tonearm is back on its rest");
+
+            spin.update (braking, 1.0);
+            expectWithinAbsoluteError (spin.readout().platterAngle, stopped, 1.0e-9, "the platter stands still once it has stopped");
+
+            // Released: the platter comes back to speed in half a second, so it turns a quarter second's worth in that time.
+            spin.update (playing, 0.0);
+            const auto restartFrom = spin.readout().platterAngle;
+
+            for (int step = 0; step < 50; ++step)
+                spin.update (playing, 0.01);
+
+            expectWithinAbsoluteError (machine::wrapPi (spin.readout().platterAngle - restartFrom - machine::twoPi * 0.55 * 0.25), 0.0, 0.01,
+                                       "the restart takes half a second");
+
+            for (int step = 0; step < 300; ++step)
+                spin.update (playing, 0.01);
+
+            expectWithinAbsoluteError (spin.readout().armPosition, 1.0, 1.0e-4, "the tonearm is back on the record");
+
+            // TAPE STOP: the tape runs for three seconds, then stops over one bar, which at 120 BPM is 2 s. The counter counts
+            // the tape's travel, so it reads three seconds, then one more while the tape stops, and then it stays.
+            machine::Motion tape;
+            tape.update (playing, 0.0);
+            tape.update (playing, 3.0);
+            expectWithinAbsoluteError (tape.readout().counterSeconds, 3.0, 1.0e-9, "the counter runs with the tape");
+
+            machine::Inputs tapeStopped = playing;
+            tapeStopped.tapeStop = true;
+            tapeStopped.tapeStopLength = 3;      // one bar
+            tapeStopped.hostTempoBpm = 120.0;    // so the stop is 2 s
+
+            tape.update (tapeStopped, 0.0);
+
+            for (int step = 0; step < 200; ++step)
+                tape.update (tapeStopped, 0.01);
+
+            expectWithinAbsoluteError (tape.readout().counterSeconds, 4.0, 0.01, "the counter takes the tape's travel while it stops");
+
+            for (int step = 0; step < 100; ++step)
+                tape.update (tapeStopped, 0.01);
+
+            expectWithinAbsoluteError (tape.readout().counterSeconds, 4.0, 0.01, "the counter stays while the tape is stopped");
+
+            // A reset shows at once, even with the tape stopped, and the counter starts again from zero.
+            tape.resetCounter();
+            expect (tape.update (tapeStopped, 0.0), "a reset is shown at once");
+            expectWithinAbsoluteError (tape.readout().counterSeconds, 0.0, 1.0e-9, "the counter is back at zero");
+
+            // A machine that starts with Spin Down on is stopped from the first moment, with no ramp, and its tonearm is parked.
+            machine::Motion startsStopped;
+            startsStopped.update (braking, 0.0);
+            const auto restAngle = startsStopped.readout().platterAngle;
+            startsStopped.update (braking, 1.0);
+            expectWithinAbsoluteError (startsStopped.readout().platterAngle, restAngle, 1.0e-9, "a machine that starts stopped does not turn");
+            expectWithinAbsoluteError (startsStopped.readout().armPosition, 0.0, 1.0e-9, "and its tonearm starts parked");
         }
 
         beginTest ("the meter jumps up at once and falls at its set rate, to silence");

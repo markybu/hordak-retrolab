@@ -14,7 +14,6 @@ namespace
     constexpr double maxTempoBpm = 300.0;
     constexpr double fallbackTempoBpm = 120.0;       // SignalChain sends this when the host gives no tempo
     constexpr double longestBars = 8.0;              // the longest stop, at the slowest tempo, sets the buffer size
-    constexpr double maxRestartSeconds = 0.5;        // the restart takes this long, or the stop's length if that is shorter
     constexpr double fadeBelowSpeed = 0.1;           // the output is faded only when the speed is below this
     constexpr double crossfadeSeconds = 0.02;        // the read point's jump is crossfaded over this time
     constexpr double spareSeconds = 1.0;             // the read point is moved back this far from the buffer's reach
@@ -62,6 +61,14 @@ namespace
     }
 }
 
+double tapeStopSeconds (int lengthIndex, double tempoBpm) noexcept
+{
+    const auto index = juce::jlimit (0, tapeStopLengthCount - 1, lengthIndex);
+    const auto tempo = tempoBpm > 0.0 ? juce::jlimit (minTempoBpm, maxTempoBpm, tempoBpm) : fallbackTempoBpm;
+
+    return lengthBars[index] * beatsPerBar * 60.0 / tempo;
+}
+
 void TapeStop::prepare (double newSampleRate, int, int newNumChannels)
 {
     sampleRate = newSampleRate;
@@ -73,10 +80,10 @@ void TapeStop::prepare (double newSampleRate, int, int newNumChannels)
     // The read point is about half the stop's length behind the input when the stop ends, and a restart adds a little
     // more. The ring holds that, a spare second, and room for the crossfade, so the read point never reaches the write point.
     const double longestStop = longestBars * beatsPerBar * 60.0 / minTempoBpm;
-    const auto restartSamples = std::ceil (maxRestartSeconds * sampleRate);
+    const auto restartSamples = std::ceil (tapeStopRestartSeconds * sampleRate);
     const auto crossfadeSamples = std::ceil (crossfadeSeconds * sampleRate);
 
-    capacity = static_cast<int> (std::ceil (sampleRate * (0.5 * longestStop + maxRestartSeconds + spareSeconds))) + 64;
+    capacity = static_cast<int> (std::ceil (sampleRate * (0.5 * longestStop + tapeStopRestartSeconds + spareSeconds))) + 64;
     relocateAt = static_cast<double> (capacity) - restartSamples - crossfadeSamples - 32.0;
 
     // A restart adds at most half its length to the lag, so a restart that starts here stays below relocateAt.
@@ -122,17 +129,13 @@ void TapeStop::setSettings (const TapeStopSettings& newSettings) noexcept
 
     if (engaged)
     {
-        const auto index = juce::jlimit (0, tapeStopLengthCount - 1, newSettings.lengthIndex);
-        const auto tempo = newSettings.tempoBpm > 0.0 ? juce::jlimit (minTempoBpm, maxTempoBpm, newSettings.tempoBpm)
-                                                       : fallbackTempoBpm;
-
         // The length is taken now, so a tempo change during the stop does not change its speed curve.
-        stopSeconds = lengthBars[index] * beatsPerBar * 60.0 / tempo;
+        stopSeconds = tapeStopSeconds (newSettings.lengthIndex, newSettings.tempoBpm);
         startRamp (0.0, stopSeconds);
     }
     else
     {
-        startRamp (1.0, juce::jmin (maxRestartSeconds, stopSeconds));
+        startRamp (1.0, juce::jmin (tapeStopRestartSeconds, stopSeconds));
     }
 }
 
