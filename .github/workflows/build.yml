@@ -140,7 +140,10 @@ jobs:
 
           function Test-Task([string]$Name) {
             & schtasks.exe /Query /TN $Name *> $null
-            return ($LASTEXITCODE -eq 0)
+            $found = ($LASTEXITCODE -eq 0)
+            # schtasks returns 1 for a missing task, and GitHub fails the step on a non-zero $LASTEXITCODE when it ends.
+            $global:LASTEXITCODE = 0
+            return $found
           }
 
           # Install everything (the "full" type), silently.
@@ -182,6 +185,7 @@ jobs:
             Start-Sleep -Seconds 2
           }
           "uninstalled: plugin, app, shortcuts, scheduled tasks and Installed apps entry are gone"
+          exit 0
 
   macos:
     name: macOS (universal, Xcode)
