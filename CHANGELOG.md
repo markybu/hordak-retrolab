@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased] — Phase 7, follow-up: the Windows installer, 2026-12-15
+
+### Added
+- A Windows installer (`Installer/HordakRetroLab.iss`, Inno Setup 6). It installs the VST3 plugin into the system VST3 folder, always,
+  and the Standalone app, optionally, with a Start menu entry. The uninstaller is listed in Installed apps. The Windows CI job builds
+  it as `HORDAK-RETROLAB-<version>-setup.exe`, with the version from CMakeLists.txt, and tests a silent install and uninstall.
+- The installer is not signed yet, so Windows shows an unknown-publisher warning.
+
 ## [Unreleased] — Phase 7, follow-up: pluginval on Windows, 2026-12-14
 
 ### Added

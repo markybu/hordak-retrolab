@@ -5,6 +5,7 @@
 #
 # Windows runs on every push to main that changes code (documentation-only pushes are skipped), and on demand.
 # The Windows job also checks the plugin with pluginval (a host-compatibility checker) and keeps its logs.
+# It also builds the installer (setup.exe, with an uninstaller) and tests a silent install and uninstall.
 # macOS runs on demand only: open the Actions tab, choose this workflow and press "Run workflow". On a private
 # repository GitHub counts macOS minutes at ten times the rate of Linux, so macOS is not run on every push.
 #
@@ -87,6 +88,73 @@ jobs:
             build/HordakRetroLab_artefacts/Release/Standalone/HORDAK RETROLAB.exe
           if-no-files-found: error
           retention-days: 30
+
+      - name: Install Inno Setup, which builds the installer
+        run: choco install innosetup --no-progress -y
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          # The version comes from CMakeLists.txt, so the installer and the plugin always agree.
+          $version = [regex]::Match((Get-Content "CMakeLists.txt" -Raw), 'project\(HordakRetroLab VERSION ([0-9.]+)').Groups[1].Value
+          if (-not $version) { throw "Could not read the version from CMakeLists.txt" }
+          $iscc = Get-ChildItem -Path "${env:ProgramFiles(x86)}\Inno Setup*" -Filter "ISCC.exe" -Recurse | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe (Inno Setup) was not found" }
+          $out = (New-Item -ItemType Directory -Force -Path "build/installer").FullName
+          $vst = (Resolve-Path -LiteralPath "build/HordakRetroLab_artefacts/Release/VST3/HORDAK RETROLAB.vst3").Path
+          $app = (Resolve-Path -LiteralPath "build/HordakRetroLab_artefacts/Release/Standalone/HORDAK RETROLAB.exe").Path
+          $iss = (Resolve-Path -LiteralPath "Installer/HordakRetroLab.iss").Path
+          $isccArgs = "/DMyAppVersion=$version `"/DPluginSource=$vst`" `"/DStandaloneSource=$app`" `"/DOutputDir=$out`" `"$iss`""
+          $build = Start-Process -FilePath $iscc.FullName -ArgumentList $isccArgs -Wait -PassThru -NoNewWindow
+          if ($build.ExitCode -ne 0) { throw "Inno Setup failed (exit code $($build.ExitCode))" }
+
+      - name: Keep the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: HORDAK-RETROLAB-windows-setup
+          path: build/installer/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Test the installer silently (install, check, uninstall, check)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $version = [regex]::Match((Get-Content "CMakeLists.txt" -Raw), 'project\(HordakRetroLab VERSION ([0-9.]+)').Groups[1].Value
+          $setup = (Resolve-Path -LiteralPath "build/installer/HORDAK-RETROLAB-$version-setup.exe").Path
+          $vst = Join-Path $env:CommonProgramFiles "VST3\HORDAK RETROLAB.vst3"
+          $appDir = Join-Path $env:ProgramFiles "HORDAK RETROLAB"
+          $shortcuts = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\HORDAK RETROLAB"
+          $key = "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{BFDC4983-EFB7-45C7-A8BE-293B5F930317}_is1"
+          $folders = @($vst, $appDir, $shortcuts)
+
+          # Install everything (the "full" type), silently.
+          $install = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /TYPE=full" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "install failed (exit code $($install.ExitCode))" }
+          $expected = @(
+            (Join-Path $vst "Contents\x86_64-win\HORDAK RETROLAB.vst3"),
+            (Join-Path $appDir "HORDAK RETROLAB.exe"),
+            (Join-Path $appDir "unins000.exe"),
+            (Join-Path $shortcuts "HORDAK RETROLAB.lnk")
+          )
+          foreach ($path in $expected) {
+            if (-not (Test-Path -LiteralPath $path)) { throw "missing after install: $path" }
+            "installed: $path"
+          }
+          if (-not (Test-Path -LiteralPath $key)) { throw "no entry in Installed apps after install" }
+          "Installed apps entry: present"
+
+          # Uninstall silently, with the uninstaller that the install left in the app folder.
+          $uninstall = Start-Process -FilePath (Join-Path $appDir "unins000.exe") -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
+          if ($uninstall.ExitCode -ne 0) { throw "uninstall failed (exit code $($uninstall.ExitCode))" }
+          # The uninstaller can return before it has finished deleting, so wait for everything to go.
+          $deadline = (Get-Date).AddSeconds(120)
+          while ((@($folders | Where-Object { Test-Path -LiteralPath $_ }).Count -gt 0) -or (Test-Path -LiteralPath $key)) {
+            if ((Get-Date) -gt $deadline) { throw "still installed 120 seconds after the uninstall" }
+            Start-Sleep -Seconds 2
+          }
+          "uninstalled: plugin, app, shortcuts and Installed apps entry are gone"
 
   macos:
     name: macOS (universal, Xcode)

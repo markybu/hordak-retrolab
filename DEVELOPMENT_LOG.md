@@ -875,3 +875,21 @@ Layout:
   VST3 validator support.
 - The same run: `ctest` 1 of 1 passed, and the log has 0 `warning C` and 0 `error C`.
 - Not done here: pluginval on macOS, and the DAW check in Ableton Live.
+
+## 2026-12-15 — The Windows installer
+
+- The script is `Installer/HordakRetroLab.iss` (Inno Setup 6). Its AppId is fixed, so a newer installer replaces an older one in place.
+- The plugin goes into `{commoncf64}\VST3\HORDAK RETROLAB.vst3` (always). The Standalone app and its Start menu entry go into
+  `{autopf}\HORDAK RETROLAB` (optional, the "standalone" component). The uninstaller is written to that folder and listed in Installed
+  apps. Install and uninstall need administrator rights, because the VST3 folder is in Program Files (`PrivilegesRequired=admin`).
+- The Windows job reads the version from CMakeLists.txt (0.2.0), installs Inno Setup with Chocolatey, and builds
+  `HORDAK-RETROLAB-0.2.0-setup.exe` (uploaded as `HORDAK-RETROLAB-windows-setup`). Then it runs the installer silently
+  (`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /TYPE=full`), checks the plugin, the app, the Start menu shortcut and the Installed
+  apps entry, runs the uninstaller silently, and waits up to 120 seconds for everything to go.
+- Not checked yet: the wizard by hand on a Windows desktop, and an install while a DAW has the plugin open (files in use). The
+  installer is not signed.
+- Automatic updates from GitHub: not built. The repository is private, and GitHub does not let a download without a login fetch
+  release files from a private repository. The owner chooses between: (1) a read-only token kept on the owner's own machine, which
+  keeps the repository private and serves only the owner; (2) a public channel for installers only, which distributes the plugin and
+  so depends on the licence decision (LICENSES.md); (3) no automatic updates for now. Also open: whether an update installs by itself
+  or only asks.

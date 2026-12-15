@@ -140,6 +140,8 @@ reference for names and values.
   (1100 × 958) does not fit a 768 px laptop screen. The owner has not seen it on Windows or in a DAW.
 - **VINYL machine:** checked in Xvfb screenshots at 100 % zoom only, and by the layout tests at 125 % and 150 %. The reels stopped by TAPE STOP were checked by the motion test, not on screen. Nobody has seen it on Windows or in a DAW. It is a picture of the DSP's curves and does not change the sound.
 - **pluginval on macOS:** not done. The macOS job runs on demand and has no pluginval step yet (see DEVELOPMENT_LOG.md, 2026-12-14).
+- **Installer:** built and tested silently in the CI only. Not run by hand on a Windows desktop, not tested with a DAW open, and not
+  signed, so Windows shows an unknown-publisher warning.
 - **Icons:** the window icon is set in code (`ComponentPeer::setIcon`, Standalone only), but it has not been seen on screen. The check
   that reads the Linux window's icon property was refused by a safety rule and was not retried another way. The Windows and macOS
   icon files are now made by the CI builds (see Verified), but nobody has looked at them in Explorer or Finder. The icon inside the Standalone `.exe` is not inspected. On macOS, JUCE also shows the logo as a small document icon

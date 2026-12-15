@@ -129,14 +129,17 @@ shown values and phase. Still open:
   2. pluginval on the Windows and macOS builds. Phase 6 ran pluginval on Linux only. The Windows job runs it (strictness 10,
      GUI tests included, pinned to `v2.0.0-beta3`), and it passed in CI on 2026-12-15 (run 49450285101). macOS is not done: its job
      runs on demand, so its step waits for a macOS run.
-  3. Packaging: a Windows installer, and a signed and notarised macOS build. This needs signing certificates the project does
-     not have yet.
+  3. Packaging: a Windows installer, built and silently tested in the CI (`Installer/HordakRetroLab.iss`, see DEVELOPMENT_LOG.md,
+     2026-12-15), and a signed and notarised macOS build. Signing needs certificates the project does not have yet. Automatic updates
+     from GitHub wait for the owner's choice (DEVELOPMENT_LOG.md, 2026-12-15).
   4. Decide whether macOS should also build on every push (PROJECT_STATUS.md, decision 16).
 
 ## Open items
 
 - **VINYL machine:** the owner looks at it on Windows and in a DAW. It was checked in screenshots at 100 % zoom only.
 - **Licence decision** (AGPLv3 or commercial JUCE) before any public release.
+- **Automatic updates from GitHub:** not built. The owner chooses how (a token on the owner's machine, a public installer channel,
+  or none), and whether an update installs by itself or only asks. See DEVELOPMENT_LOG.md, 2026-12-15.
 - **Windows and macOS builds:** built on GitHub Actions (Phase 7). Not yet run on those machines.
 - **pluginval and the VST3 validator:** done on Linux in Phase 6 (see above), and in the Windows CI on 2026-12-15, where the VST3
   validator test also passed. The DAW check is still open.
