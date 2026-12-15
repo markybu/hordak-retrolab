@@ -866,3 +866,12 @@ Layout:
   Editor Automation had started when the step ended, so its result is unknown.
 - The fix waits for the process with `Start-Process -Wait -PassThru` and reads its exit code. The result of that run is recorded in
   the next entry.
+
+## 2026-12-15 — Verification: pluginval on the Windows CI
+
+- Run 49450285101 (commit `1a7601d`) succeeded. The pluginval step ran `validate` at strictness 10 with GUI tests, on the VST3 the CI
+  built: SUCCESS, 32 test groups completed, 1 skipped (the plugin-format test, as on Linux), 0 failed.
+- The VST3 validator test ran on Windows and exited with code 0. On Linux it was skipped, since the local pluginval build has no
+  VST3 validator support.
+- The same run: `ctest` 1 of 1 passed, and the log has 0 `warning C` and 0 `error C`.
+- Not done here: pluginval on macOS, and the DAW check in Ableton Live.

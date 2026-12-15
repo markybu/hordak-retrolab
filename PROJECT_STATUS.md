@@ -8,7 +8,7 @@ Last updated: 2026-12-14.
 
 The interface is Phase 5: all 120 parameters are registered, the window has three tabs (MODULES, TAPE, VINYL), a top bar, the IN and OUT meters, a global bar and a footer, with tooltips, zoom, the pulsing rings, MIDI learn, the A and B snapshots with a morph, and the envelope follower.
 
-The last checkpoint with code is `23c6012`, which makes the VINYL page's six lower units a machine; its verification record is `8df0714`. Before them, `32501ba` makes the modules literal 1U units, `fb21b58` gives the module cards and the global bar the rack faceplates, `0eeaa86` lets the unit tests build the preset browser, and `7a9a818` holds the fixes from the owner's Windows test and the factory presets. The change after `8df0714` adds pluginval to the Windows CI (`.github/workflows/build.yml`). Its first run is pending. Nothing on the pages changes.
+The last checkpoint with code is `1a7601d`, which makes the Windows CI run pluginval on the built VST3. The step was added in `78a85aa`; its first run failed on how the exit code was read, and `1a7601d` fixes that, and its run passed. Before those, `23c6012` makes the VINYL page's six lower units a machine, with its verification record in `8df0714`. `32501ba` makes the modules literal 1U units, `fb21b58` gives the module cards and the global bar the rack faceplates, `0eeaa86` lets the unit tests build the preset browser, and `7a9a818` holds the fixes from the owner's Windows test and the factory presets. Nothing on the pages changes.
 
 Phase 5 is one commit, not the five checkpoints the brief planned. The changes depend on each other: the tabs need the vinyl panel, the panels need the new parameters, and the tests need both. Each intermediate state would fail to compile. The backup zip is the rollback point.
 
@@ -119,6 +119,8 @@ reference for names and values.
 | Sanitizers, VINYL machine | AddressSanitizer and UBSan on all 52 project translation units of `HordakTests`, `MachinePanel.cpp` among them, linked into the test binary: 241 suites, 0 failures, exit 0, with `lsan_p7b.supp` (the libfontconfig leak, as before). The plugin-only files are not covered |
 | pluginval 2.0.0, strictness 5, VINYL machine | 21 of 21 test cases completed, SUCCESS. GUI tests included, under Xvfb, on the GCC VST3 build |
 | pluginval 2.0.0, strictness 10, VINYL machine | 31 of 31 completed, exit 0. Two tests skipped, as in Phase 6 |
+| pluginval v2.0.0-beta3, strictness 10, Windows CI (commit `1a7601d`, run 49450285101) | SUCCESS, GUI tests included, on the VST3 the CI builds. 32 test groups completed, 1 skipped (the plugin-format test, as on Linux), 0 failed. The VST3 validator test ran here and exited 0; on Linux it was skipped |
+| Windows CI, commit `1a7601d` | Run 49450285101: success. 0 `warning C` and 0 `error C` in the log. `ctest` 1 of 1 passed |
 
 ## Not yet verified
 
@@ -137,8 +139,7 @@ reference for names and values.
   1080 px high with no taskbar. The 125 % (1304 px) and 150 % (1565 px) zooms do not fit a 1080p screen, and the minimum size
   (1100 × 958) does not fit a 768 px laptop screen. The owner has not seen it on Windows or in a DAW.
 - **VINYL machine:** checked in Xvfb screenshots at 100 % zoom only, and by the layout tests at 125 % and 150 %. The reels stopped by TAPE STOP were checked by the motion test, not on screen. Nobody has seen it on Windows or in a DAW. It is a picture of the DSP's curves and does not change the sound.
-- **pluginval on Windows:** added to the CI on 2026-12-14, pinned to `v2.0.0-beta3` at strictness 10, with GUI tests. The first run of
-  that change is pending, so nothing has been validated on Windows yet.
+- **pluginval on macOS:** not done. The macOS job runs on demand and has no pluginval step yet (see DEVELOPMENT_LOG.md, 2026-12-14).
 - **Icons:** the window icon is set in code (`ComponentPeer::setIcon`, Standalone only), but it has not been seen on screen. The check
   that reads the Linux window's icon property was refused by a safety rule and was not retried another way. The Windows and macOS
   icon files are now made by the CI builds (see Verified), but nobody has looked at them in Explorer or Finder. The icon inside the Standalone `.exe` is not inspected. On macOS, JUCE also shows the logo as a small document icon
