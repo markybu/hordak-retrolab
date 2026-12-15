@@ -61,8 +61,10 @@ jobs:
           if (-not $exe) { throw "pluginval.exe was not found in the $tag download" }
           $logs = (New-Item -ItemType Directory -Force -Path "build/pluginval-logs").FullName
           $vst3 = (Resolve-Path -LiteralPath "build/HordakRetroLab_artefacts/Release/VST3/HORDAK RETROLAB.vst3").Path
-          & $exe validate --strictness-level 10 --output-dir $logs $vst3
-          if ($LASTEXITCODE -ne 0) { throw "pluginval found failures (exit code $LASTEXITCODE)" }
+          # pluginval.exe is a Windows GUI program, so "&" returns before it finishes. Start-Process -Wait gives the real exit code.
+          $pvArgs = "validate --strictness-level 10 --output-dir `"$logs`" `"$vst3`""
+          $run = Start-Process -FilePath $exe -ArgumentList $pvArgs -Wait -PassThru -NoNewWindow
+          if ($run.ExitCode -ne 0) { throw "pluginval found failures (exit code $($run.ExitCode))" }
 
       - name: Keep the pluginval logs
         if: always()

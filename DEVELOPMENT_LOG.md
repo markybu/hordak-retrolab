@@ -859,4 +859,10 @@ Layout:
   on both. Standalone exit 124 on both.
 - Not done: pluginval on macOS. The macOS job runs only on demand, and an untested step there would cost macOS minutes to check. The
   owner decides this (PROJECT_STATUS.md, decision 16).
-- Pending: the first Windows run of this change. Its result is recorded in the next entry.
+- The first Windows run of this change (run 49448198104, commit 78a85aa) failed in the pluginval step. Cause: pluginval.exe is a GUI
+  program (`juce_add_gui_app` in its CMakeLists.txt), so PowerShell's `&` returned before pluginval finished. `$LASTEXITCODE` was
+  empty, and the step threw. The tests shown as completed in that log passed: Audio processing, Non-releasing audio processing,
+  Plugin state, Plugin state restoration, Discrete parameter state restoration, Automation, Editor, and Open editor whilst processing.
+  Editor Automation had started when the step ended, so its result is unknown.
+- The fix waits for the process with `Start-Process -Wait -PassThru` and reads its exit code. The result of that run is recorded in
+  the next entry.
