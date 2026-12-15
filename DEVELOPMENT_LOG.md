@@ -929,3 +929,19 @@ Layout:
   run only.
 - Open for the owner: whether an update installs by itself at the next check (as now) or only asks first. The token needs an expiry
   date, set when it is created. When it expires, the log shows the refusal, and a new token is saved with "Configurar token de atualizacao".
+
+## 2026-12-15 — Verification: the updater on the Windows CI
+
+- Run 49502946363 (commit `a00c645`) failed in one step: the installer test. Everything before the end of that step passed: the install,
+  the files and shortcuts, both scheduled tasks, the self-test (11 checks), the dry run that downloaded this run's artifact and unpacked
+  it, and the uninstall with the tasks gone. The step then ended with exit code 1: its last native command, `schtasks` for the two tasks
+  that had just been removed, had left `$LASTEXITCODE` at 1.
+- Fix, commit `ed572f3`: `Test-Task` clears `$LASTEXITCODE` after each check, and the step ends with `exit 0`.
+- Run 49506258359 (commit `ed572f3`) succeeded. Windows job: 0 `warning C`, 0 `error C`, `ctest` 1 of 1, and pluginval passed. The
+  installer built as `HORDAK-RETROLAB-0.2.0.15-setup.exe` (8,721,453 bytes). The silent install put the plugin, the Standalone app with
+  its Start menu entry, the updater with its two Start menu entries, and the uninstaller in place, with the Installed apps entry and both
+  scheduled tasks. The self-test passed 11 of 11 checks, and the silent uninstall removed everything.
+- The local check of the updater (brackets and characters) is not a parser. This CI run is the first time the script ran under Windows
+  PowerShell 5.1, and it passed its self-test.
+- Not done here: a real GitHub token typed on the owner's PC, an update from an older build, the scheduled tasks firing on their
+  triggers, a DAW with the plugin open during an update, the wizard run by hand, macOS, and signing.
