@@ -88,4 +88,6 @@ The plugin is then in `build\HordakRetroLab_artefacts\Release\VST3`. Not checked
 
 ## Licence
 
-See [LICENSES.md](LICENSES.md). JUCE is dual-licensed (AGPLv3 or a commercial JUCE licence). The project's own licence has not been chosen yet. JUCE 9's terms, checked on 2026-12-12, give a free Starter tier up to USD 20,000 of revenue or funding in 12 months, and plugin sales count towards it. Read LICENSES.md before the plugin is sold.
+HORDAK RETROLAB is licensed under the GNU Affero General Public License, version 3 (AGPL-3.0). The full text is in [LICENSE](LICENSE). Copyright (C) 2026 Hordak.
+
+JUCE is used under its AGPLv3 option, so the source of any build must stay available under AGPL-3.0 to the people who receive it. See [LICENSES.md](LICENSES.md) for the dependencies and the JUCE 9 terms (checked on 2026-12-12). A closed-source or sold version would likely need the commercial JUCE licence, so read those terms first.

@@ -15,8 +15,10 @@ shipping a commercial product.
   - If the plugin is distributed closed-source, or under terms that AGPLv3 does not allow, a
     commercial JUCE licence is likely required. The thresholds and conditions are in the JUCE 9
     licence. Check them before release.
-- **Open decision for the owner:** which licence this project ships under (AGPLv3 or commercial
-  JUCE). No release exists yet, so development can continue.
+- **Decision (2026-12-15):** the owner chose AGPLv3 for this project, so JUCE is used under its AGPLv3
+  option. The project is licensed under AGPL-3.0, version 3 (see `LICENSE`). The commercial JUCE licence is not used.
+  As read on 2026-12-15, the JUCE 9 page presents AGPLv3 as a route separate from the commercial tiers, so their
+  revenue caps do not apply to it. The page does not restate the AGPLv3 terms. Check the page before any sale.
 
 ### The JUCE 9 terms, as of 2026-12-12
 
@@ -76,6 +78,6 @@ Sources: the JUCE 9.0.5 repository's `LICENSE.md` and `README.md`; the JUCE 9 En
 
 ## HORDAK RETROLAB source code
 
-- Licence: **not yet chosen** (see the open decision above).
+- Licence: **AGPL-3.0, version 3** (see `LICENSE`), chosen by the owner on 2026-12-15.
 - All DSP and UI code in `Source/` is original. It does not copy code, samples, presets or
   artwork from XLN Audio RC-20 Retro Color or Arturia Tape MELLO-FI.

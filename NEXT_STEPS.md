@@ -139,10 +139,10 @@ shown values and phase. Still open:
 ## Open items
 
 - **VINYL machine:** the owner looks at it on Windows and in a DAW. It was checked in screenshots at 100 % zoom only.
-- **Licence decision** (AGPLv3 or commercial JUCE) before any public release.
+- **Licence:** decided on 2026-12-15, AGPL-3.0 (version 3; see `LICENSE`). Publishing builds is a separate decision.
 - **Automatic updates from GitHub:** built for the owner's token, not yet run on the owner's PC. Create the fine-grained token (see
   Installer/README.md) and save it with "Configurar token de atualizacao". Open: whether an update installs by itself or only asks,
-  and the token's expiry date. A public installer channel waits for the licence decision. See DEVELOPMENT_LOG.md, 2026-12-15.
+  and the token's expiry date. A public installer channel waits for the owner's go-ahead; the licence is decided. See DEVELOPMENT_LOG.md, 2026-12-15.
 - **Windows and macOS builds:** built on GitHub Actions (Phase 7). Not yet run on those machines.
 - **pluginval and the VST3 validator:** done on Linux in Phase 6 (see above), and in the Windows CI on 2026-12-15, where the VST3
   validator test also passed. The DAW check is still open.
@@ -169,4 +169,5 @@ shown values and phase. Still open:
   needs a machine with a MIDI device, so it is not done here.
 - **Processor logic tests:** the snapshot and MIDI logic lives in `PluginProcessor`, which `HordakTests` does not link. Move it into a
   class that the tests can reach (still open: not done in Phase 6).
-- **Licence:** before the plugin is sold, read the JUCE 9 terms in LICENSES.md and decide the project licence.
+- **Licence:** AGPL-3.0 chosen on 2026-12-15. Before a closed-source or sold version, read the JUCE 9 terms in LICENSES.md:
+  that version would likely need the commercial JUCE licence.

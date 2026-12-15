@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased] — Licence: AGPL-3.0, 2026-12-15
+
+### Added
+- `LICENSE`: the GNU Affero General Public License, version 3, for HORDAK RETROLAB. The Windows installer also puts it in the install folder as `LICENSE.txt`.
+
+### Changed
+- JUCE is used under its AGPLv3 option. The project's licence was "not yet chosen" before this entry; see `LICENSES.md`.
+
 ## [Unreleased] — Phase 7, follow-up: the Windows installer and its updates, 2026-12-15
 
 ### Added

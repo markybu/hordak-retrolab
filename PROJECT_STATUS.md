@@ -173,7 +173,7 @@ reference for names and values.
 
 ## Owner decisions still open
 
-1. **Project licence:** AGPLv3 or a commercial JUCE licence. See [LICENSES.md](LICENSES.md).
+1. **Project licence: decided on 2026-12-15, AGPL-3.0, version 3.** See `LICENSE` and [LICENSES.md](LICENSES.md). JUCE is used under its AGPLv3 option.
 2. **Parameter IDs and ranges:** the values in `Docs/PARAMETERS.md` are proposed. Confirm them, or
    send the earlier architecture document so the earlier IDs can be kept. Sessions saved with the
    earlier version do not restore their values until one of these happens.
@@ -265,7 +265,7 @@ reference for names and values.
     - The deck has no transport buttons, and the counter resets on a click. Decide whether transport buttons are wanted.
     - The platter follows the RECORD's speed and Spin Down, with the DSP's times (a 4 s brake, a 0.5 s restart). The reels follow TAPE STOP at the host tempo. The motion shows the DSP's curves; it does not change the sound.
     - The counter keeps counting while the VINYL page is hidden, as the tape does.
-19. **Automatic updates (Windows installer):** the owner chose option 1 on 2026-12-15, "por enquanto" (for now): a read-only GitHub token for the owner only, stored encrypted for the Windows user. The repository stays private. Still open: whether an update installs by itself at the next check or only asks, and the token's expiry date. A public installer channel waits for item 1 (the licence).
+19. **Automatic updates (Windows installer):** the owner chose option 1 on 2026-12-15, "por enquanto" (for now): a read-only GitHub token for the owner only, stored encrypted for the Windows user. The repository stays private. Still open: whether an update installs by itself at the next check or only asks, and the token's expiry date. A public installer channel waits for the owner's decision to publish builds. The licence itself is decided (item 1).
 
 ## Build on Linux (Ubuntu 24.04, x86_64)
 

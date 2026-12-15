@@ -15,6 +15,7 @@ The installer puts:
 
 - the VST3 plugin in `C:\Program Files\Common Files\VST3\HORDAK RETROLAB.vst3` (always);
 - the Standalone app in `C:\Program Files\HORDAK RETROLAB`, with a Start menu entry (on the "Plugin and Standalone app" choice);
+- the licence text, `LICENSE.txt` (AGPL-3.0), in `C:\Program Files\HORDAK RETROLAB` (always);
 - the updater, with two Start menu entries: "Verificar atualizacoes do HORDAK RETROLAB" and "Configurar token de atualizacao";
 - two scheduled tasks: "HORDAK RETROLAB update (logon)" and "HORDAK RETROLAB update (every 6 hours)".
 
@@ -48,4 +49,4 @@ Use Settings > Apps > HORDAK RETROLAB > Uninstall, or the "Uninstall HORDAK RETR
 ## Not done yet
 
 - Signing: the installer is not signed, so Windows warns about the publisher.
-- A public download: the repository is private, so only a token owner can download the builds. Sending the plugin to other people needs the licence decision first (see `LICENSES.md`) and a public release channel.
+- A public download: the repository is public now, but the builds are Actions artifacts, and downloading them needs a GitHub login with access. Public builds need a release channel, which the owner has not chosen yet. The licence is AGPL-3.0 (see `LICENSE`).

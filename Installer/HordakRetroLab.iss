@@ -10,6 +10,7 @@
 ;   - the Standalone app, into Program Files\HORDAK RETROLAB, with a Start menu entry. Optional.
 ;   - HordakUpdate.ps1, the updater (see Installer/README.md). Always. It adds two scheduled tasks,
 ;     at logon and every 6 hours, that install newer builds from GitHub once a token is saved.
+;   - LICENSE.txt, the GNU AGPL v3 licence text, in the install folder. Always.
 ; The uninstaller is added to "Installed apps" (Settings > Apps), and it can also be run from
 ; the install folder. It removes the scheduled tasks, the Start menu entries and the saved token.
 
@@ -65,6 +66,7 @@ Name: "standalone"; Description: "Standalone app, which runs without a DAW"; Typ
 Source: "{#PluginSource}\*"; DestDir: "{commoncf64}\VST3\{#MyAppName}.vst3"; Components: plugin; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#StandaloneSource}"; DestDir: "{app}"; Components: standalone; Flags: ignoreversion
 Source: "HordakUpdate.ps1"; DestDir: "{app}"; Components: plugin; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Components: standalone

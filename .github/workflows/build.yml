@@ -154,6 +154,7 @@ jobs:
             (Join-Path $appDir "HORDAK RETROLAB.exe"),
             (Join-Path $appDir "unins000.exe"),
             (Join-Path $appDir "HordakUpdate.ps1"),
+            (Join-Path $appDir "LICENSE.txt"),
             (Join-Path $shortcuts "HORDAK RETROLAB.lnk"),
             (Join-Path $shortcuts "Verificar atualizacoes do HORDAK RETROLAB.lnk"),
             (Join-Path $shortcuts "Configurar token de atualizacao.lnk")

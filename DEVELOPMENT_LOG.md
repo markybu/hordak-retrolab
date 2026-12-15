@@ -945,3 +945,12 @@ Layout:
   PowerShell 5.1, and it passed its self-test.
 - Not done here: a real GitHub token typed on the owner's PC, an update from an older build, the scheduled tasks firing on their
   triggers, a DAW with the plugin open during an update, the wizard run by hand, macOS, and signing.
+
+## 2026-12-15 — The licence: AGPL-3.0
+
+- The owner chose AGPLv3 for the project, the free route. `LICENSE` is the AGPL-3.0 text, version 3, with no "or later" clause.
+- Where the text came from: `gh api licenses/agpl-3.0` is refused in this session (only repository-scoped endpoints), and gnu.org is blocked by the agent proxy. The file is the copy that JUCE 9.0.5 ships in `modules/juce_gui_extra/native/typescript/webview-interop/LICENSE-AGPL.md`, with its Markdown headings and bullets removed (37 lines). Its words match the SPDX list's AGPL-3.0-only text (npm package `spdx-license-list` 6.12.0), which writes the FSF links as `http`; `LICENSE` keeps the `https` links of the JUCE copy. SHA-256 of `LICENSE`: `be5e3feaa6f99aa7b9ee26d10a9ca8c86304439c6177aae7b38b01a9f606191c`.
+- Not checked: a byte-for-byte match with the FSF file at gnu.org. Open `https://www.gnu.org/licenses/agpl-3.0.txt` in a browser to compare, if wanted.
+- The Windows installer puts `LICENSE.txt` in the install folder, always, and the CI test expects it. AGPL-3.0 asks that the licence text travel with the program.
+- The copyright line in the README is `Copyright (C) 2026 Hordak` (the plugin's company name). The owner's legal name is not in the repository; confirm the holder before a public release.
+- As read on 2026-12-15, the JUCE 9 page presents AGPLv3 as a route separate from the commercial tiers, so their revenue caps do not apply to it. The page does not restate the AGPLv3 terms. Check the page before any sale.
