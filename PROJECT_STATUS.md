@@ -1,6 +1,6 @@
 # HORDAK RETROLAB — Project Status
 
-Last updated: 2026-12-14.
+Last updated: 2026-12-15.
 
 ## Current phase
 
@@ -8,7 +8,7 @@ Last updated: 2026-12-14.
 
 The interface is Phase 5: all 120 parameters are registered, the window has three tabs (MODULES, TAPE, VINYL), a top bar, the IN and OUT meters, a global bar and a footer, with tooltips, zoom, the pulsing rings, MIDI learn, the A and B snapshots with a morph, and the envelope follower.
 
-The last checkpoint with code is `1a7601d`, which makes the Windows CI run pluginval on the built VST3. The step was added in `78a85aa`; its first run failed on how the exit code was read, and `1a7601d` fixes that, and its run passed. Before those, `23c6012` makes the VINYL page's six lower units a machine, with its verification record in `8df0714`. `32501ba` makes the modules literal 1U units, `fb21b58` gives the module cards and the global bar the rack faceplates, `0eeaa86` lets the unit tests build the preset browser, and `7a9a818` holds the fixes from the owner's Windows test and the factory presets. Nothing on the pages changes.
+The last checkpoint with code adds automatic updates to the Windows installer: the commit that adds `Installer/HordakUpdate.ps1`, which two scheduled tasks run (see DEVELOPMENT_LOG.md, 2026-12-15). Before it, `96a1f4e` adds the installer, `c9e2f36` records that pluginval passed in CI, `1a7601d` fixes the pluginval step (its first run, `49448198104`, failed on how the exit code was read), and `78a85aa` adds that step. Before those, `23c6012` makes the VINYL page's six lower units a machine, with its verification record in `8df0714`. `32501ba` makes the modules literal 1U units, `fb21b58` gives the module cards and the global bar the rack faceplates, `0eeaa86` lets the unit tests build the preset browser, and `7a9a818` holds the fixes from the owner's Windows test and the factory presets. Nothing on the pages changes.
 
 Phase 5 is one commit, not the five checkpoints the brief planned. The changes depend on each other: the tabs need the vinyl panel, the panels need the new parameters, and the tests need both. Each intermediate state would fail to compile. The backup zip is the rollback point.
 
@@ -121,6 +121,8 @@ reference for names and values.
 | pluginval 2.0.0, strictness 10, VINYL machine | 31 of 31 completed, exit 0. Two tests skipped, as in Phase 6 |
 | pluginval v2.0.0-beta3, strictness 10, Windows CI (commit `1a7601d`, run 49450285101) | SUCCESS, GUI tests included, on the VST3 the CI builds. 32 test groups completed, 1 skipped (the plugin-format test, as on Linux), 0 failed. The VST3 validator test ran here and exited 0; on Linux it was skipped |
 | Windows CI, commit `1a7601d` | Run 49450285101: success. 0 `warning C` and 0 `error C` in the log. `ctest` 1 of 1 passed |
+| Windows installer, commit `96a1f4e` | Run 49452330658: success. The installer built, and the silent install, the file and Installed apps checks, and the silent uninstall all passed |
+| Local checkpoint, updater | GCC 13.3 and Clang 18.1: `ninja` had no work to do (the C++ is unchanged since the last full build, which had 0 warnings and 0 errors). `ctest` 1 of 1 on both. Standalone under Xvfb on both (exit 124). The workflow file parses as YAML, and the updater script has no non-ASCII bytes and balanced brackets (`pwsh` is not installed here, so the script is not run) |
 
 ## Not yet verified
 
@@ -140,8 +142,7 @@ reference for names and values.
   (1100 × 958) does not fit a 768 px laptop screen. The owner has not seen it on Windows or in a DAW.
 - **VINYL machine:** checked in Xvfb screenshots at 100 % zoom only, and by the layout tests at 125 % and 150 %. The reels stopped by TAPE STOP were checked by the motion test, not on screen. Nobody has seen it on Windows or in a DAW. It is a picture of the DSP's curves and does not change the sound.
 - **pluginval on macOS:** not done. The macOS job runs on demand and has no pluginval step yet (see DEVELOPMENT_LOG.md, 2026-12-14).
-- **Installer:** built and tested silently in the CI only. Not run by hand on a Windows desktop, not tested with a DAW open, and not
-  signed, so Windows shows an unknown-publisher warning.
+- **Installer and updates:** built and tested silently in the CI only. The updater has not run on a Windows desktop: a real token, a real update and the tasks' triggers are not tested. Not tested with a DAW open, and not signed, so Windows shows an unknown-publisher warning.
 - **Icons:** the window icon is set in code (`ComponentPeer::setIcon`, Standalone only), but it has not been seen on screen. The check
   that reads the Linux window's icon property was refused by a safety rule and was not retried another way. The Windows and macOS
   icon files are now made by the CI builds (see Verified), but nobody has looked at them in Explorer or Finder. The icon inside the Standalone `.exe` is not inspected. On macOS, JUCE also shows the logo as a small document icon
@@ -263,6 +264,7 @@ reference for names and values.
     - The deck has no transport buttons, and the counter resets on a click. Decide whether transport buttons are wanted.
     - The platter follows the RECORD's speed and Spin Down, with the DSP's times (a 4 s brake, a 0.5 s restart). The reels follow TAPE STOP at the host tempo. The motion shows the DSP's curves; it does not change the sound.
     - The counter keeps counting while the VINYL page is hidden, as the tape does.
+19. **Automatic updates (Windows installer):** the owner chose option 1 on 2026-12-15, "por enquanto" (for now): a read-only GitHub token for the owner only, stored encrypted for the Windows user. The repository stays private. Still open: whether an update installs by itself at the next check or only asks, and the token's expiry date. A public installer channel waits for item 1 (the licence).
 
 ## Build on Linux (Ubuntu 24.04, x86_64)
 

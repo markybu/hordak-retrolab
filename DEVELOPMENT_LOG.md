@@ -893,3 +893,39 @@ Layout:
   keeps the repository private and serves only the owner; (2) a public channel for installers only, which distributes the plugin and
   so depends on the licence decision (LICENSES.md); (3) no automatic updates for now. Also open: whether an update installs by itself
   or only asks.
+
+## 2026-12-15 — Automatic updates, with the owner's token
+
+- The owner chose option 1 of the entry above, "por enquanto" (for now): a read-only token for the owner only, kept on the owner's
+  own machine. The repository stays private, and this route does not send the plugin to anyone else.
+- `Installer/HordakUpdate.ps1` is installed next to the Standalone app. It runs with Windows PowerShell 5.1, which every Windows 10 and
+  11 PC has, so nothing extra is installed. Its modes: `-RegisterTasks` and `-UnregisterTasks` (the installer runs them), `-Silent` (the
+  two scheduled tasks run it), `-Interactive` (Start menu: "Verificar atualizacoes do HORDAK RETROLAB"), `-SetToken` (Start menu:
+  "Configurar token de atualizacao"), and `-SelfTest`.
+- How an update is found: the newest successful run of `build.yml` on `main`. If its run number is greater than the build number of the
+  installed version, the updater downloads that run's artifact `HORDAK-RETROLAB-windows-setup` (an expired artifact is skipped), unpacks
+  it, and runs the installer silently with the components the PC has now (`plugin`, or `plugin,standalone`).
+- The version carries the run number: `0.2.0.<GITHUB_RUN_NUMBER>`. Each run number is greater than the last, so the check compares numbers.
+- Before it installs, the updater opens the plugin's DLL and the Standalone `.exe` with no sharing. If another program has either file open
+  (a DAW with the plugin loaded, or the app running), it skips the update, logs that, and tries again at the next check. The installer
+  has `CloseApplications=no`, so Inno Setup never closes a DAW.
+- The token: a fine-grained GitHub token for `markybu/hordak-retrolab` only, with Actions read-only. It is typed into a hidden prompt,
+  checked with one API call (reading the workflow), and saved with `ConvertFrom-SecureString` (DPAPI, no key) to
+  `%LOCALAPPDATA%\HORDAK RETROLAB\github-token.dat`. Only this Windows user can read it. The script never prints it, and it is not in
+  the repository, the zips or the log.
+- Downloads: GitHub answers the artifact address with a redirect to a short-lived address. The updater reads that redirect with
+  auto-redirect off, then fetches the file from the redirect address without the token, so the token never goes to the storage host.
+- Uninstall: the uninstaller runs `-UnregisterTasks`, then removes the token, the update log and the download folder. The folder
+  `%LOCALAPPDATA%\HORDAK RETROLAB` is removed only if it is empty, so any other file there stays.
+- CI, Windows job: `actions: read` is granted, and the installer's build number is the run number. After the silent install it checks
+  the two scheduled tasks and runs the installed copy's `-SelfTest` with Windows PowerShell 5.1. The self-test saves a fake token in a
+  temporary folder and reads it back. Its dry run lists this run's artifacts with the job's own token, downloads the installer and
+  unpacks it, without installing it. The uninstall check also waits for the tasks to go.
+- Checks on this machine before the commit: the workflow parses as YAML; the updater has no non-ASCII bytes and balanced brackets (a
+  rough script check, since `pwsh` is not installed here); GCC and Clang: `ninja` had no work to do, 0 warnings, 0 errors, `ctest` 1 of
+  1, Standalone exit 124.
+- Not verified: the updater has not run on the owner's PC. Not tested here or in CI: typing a real token at the prompt, the DPAPI round
+  trip of a real token file, an update from an older build, and the scheduled tasks firing. The CI run covers the self-test and the dry
+  run only.
+- Open for the owner: whether an update installs by itself at the next check (as now) or only asks first. The token needs an expiry
+  date, set when it is created. When it expires, the log shows the refusal, and a new token is saved with "Configurar token de atualizacao".

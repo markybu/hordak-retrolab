@@ -3,7 +3,8 @@
 Resume from the last verified checkpoint: **the VINYL machine** (the six units under SURFACE and RECORD as a tape deck and a turntable,
 moving with the RECORD and TAPE STOP switches). It is on top of the literal 1U layout (the modules as rack units, eight to a page,
 with the meters at the sides and the global controls as a fixed unit), the rack faceplates, the preset browser's tests, the factory
-presets, the owner's Windows test fixes, and Phase 7 part 1 (the GitHub Actions builds for Windows and macOS; see CHANGELOG.md).
+presets, the owner's Windows test fixes, Phase 7 part 1 (the GitHub Actions builds for Windows and macOS), and the Windows installer
+with its updater (see CHANGELOG.md).
 The DAW check in Ableton Live 11 and 12 is still open. It is the next step, and it needs a Windows or macOS machine with the DAW.
 The owner should also look at the VINYL machine on Windows. pluginval runs on the Windows build in CI (item 2 below), and it passed
 there on 2026-12-15 (see DEVELOPMENT_LOG.md).
@@ -131,15 +132,17 @@ shown values and phase. Still open:
      runs on demand, so its step waits for a macOS run.
   3. Packaging: a Windows installer, built and silently tested in the CI (`Installer/HordakRetroLab.iss`, see DEVELOPMENT_LOG.md,
      2026-12-15), and a signed and notarised macOS build. Signing needs certificates the project does not have yet. Automatic updates
-     from GitHub wait for the owner's choice (DEVELOPMENT_LOG.md, 2026-12-15).
+     are built for the owner's token (`Installer/HordakUpdate.ps1`, DEVELOPMENT_LOG.md, 2026-12-15). The owner sets the token on the PC
+     and checks one real update.
   4. Decide whether macOS should also build on every push (PROJECT_STATUS.md, decision 16).
 
 ## Open items
 
 - **VINYL machine:** the owner looks at it on Windows and in a DAW. It was checked in screenshots at 100 % zoom only.
 - **Licence decision** (AGPLv3 or commercial JUCE) before any public release.
-- **Automatic updates from GitHub:** not built. The owner chooses how (a token on the owner's machine, a public installer channel,
-  or none), and whether an update installs by itself or only asks. See DEVELOPMENT_LOG.md, 2026-12-15.
+- **Automatic updates from GitHub:** built for the owner's token, not yet run on the owner's PC. Create the fine-grained token (see
+  Installer/README.md) and save it with "Configurar token de atualizacao". Open: whether an update installs by itself or only asks,
+  and the token's expiry date. A public installer channel waits for the licence decision. See DEVELOPMENT_LOG.md, 2026-12-15.
 - **Windows and macOS builds:** built on GitHub Actions (Phase 7). Not yet run on those machines.
 - **pluginval and the VST3 validator:** done on Linux in Phase 6 (see above), and in the Windows CI on 2026-12-15, where the VST3
   validator test also passed. The DAW check is still open.
