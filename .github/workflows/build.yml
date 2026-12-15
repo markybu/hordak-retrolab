@@ -5,6 +5,7 @@
 #
 # Windows runs on every push to main that changes code (documentation-only pushes are skipped), and on demand.
 # The Windows job also checks the plugin with pluginval (a host-compatibility checker) and keeps its logs.
+# The macOS job does the same when it is started by hand.
 # It also builds the installer (setup.exe, with an uninstaller) and tests a silent install and uninstall.
 # The installer's automatic updates read the newest successful run of this job and its artifact, so keep the
 # artifact name HORDAK-RETROLAB-windows-setup (see Installer/HordakUpdate.ps1).
@@ -205,6 +206,30 @@ jobs:
 
       - name: Unit tests
         run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Validate the plugin with pluginval (strictness 10, GUI tests included)
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The same pinned tag as the Windows job, so both checks use the same pluginval.
+          tag="v2.0.0-beta3"
+          curl -fsSL -o "$RUNNER_TEMP/pluginval.zip" "https://github.com/tracktion/pluginval/releases/download/$tag/pluginval_macOS.zip"
+          rm -rf "$RUNNER_TEMP/pluginval"
+          unzip -q "$RUNNER_TEMP/pluginval.zip" -d "$RUNNER_TEMP/pluginval"
+          exe="$(find "$RUNNER_TEMP/pluginval" -type f -path '*Contents/MacOS/pluginval' | sed -n '1p')"
+          if [ -z "$exe" ]; then echo "pluginval was not found in the $tag download"; exit 1; fi
+          chmod +x "$exe"
+          mkdir -p build/pluginval-logs
+          "$exe" validate --strictness-level 10 --output-dir "$PWD/build/pluginval-logs" "$PWD/build/HordakRetroLab_artefacts/Release/VST3/HORDAK RETROLAB.vst3"
+
+      - name: Keep the pluginval logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pluginval-logs-macos
+          path: build/pluginval-logs
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: List the plugin files, including the icon
         run: find "build/HordakRetroLab_artefacts/Release/VST3/HORDAK RETROLAB.vst3" -type f -exec ls -l {} +
