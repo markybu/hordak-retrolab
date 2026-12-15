@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased] — Phase 7, follow-up: pluginval on Windows, 2026-12-14
+
+### Added
+- The Windows build is checked with pluginval, a host-compatibility checker, on every push to `main` that changes code. After the
+  unit tests, the job runs `validate` at strictness 10, with its GUI tests, on the built VST3 bundle. A failure fails the run. The
+  logs are kept as a download (`pluginval-logs-windows`, 30 days).
+- pluginval is pinned to its release tag `v2.0.0-beta3`, the newest tag with a Windows download. The plugin's code is not changed.
+
 ## [Unreleased] — Phase 7 (part 2), follow-up: the VINYL machine, 2026-12-14
 
 ### Changed

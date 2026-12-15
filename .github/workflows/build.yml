@@ -4,6 +4,7 @@
 # "Artifacts" at the bottom of the run page, and GitHub keeps them for 30 days.
 #
 # Windows runs on every push to main that changes code (documentation-only pushes are skipped), and on demand.
+# The Windows job also checks the plugin with pluginval (a host-compatibility checker) and keeps its logs.
 # macOS runs on demand only: open the Actions tab, choose this workflow and press "Run workflow". On a private
 # repository GitHub counts macOS minutes at ten times the rate of Linux, so macOS is not run on every push.
 #
@@ -43,6 +44,34 @@ jobs:
 
       - name: Unit tests
         run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Validate the plugin with pluginval (strictness 10, GUI tests included)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ProgressPreference = "SilentlyContinue"
+          # A release tag, not "latest", so the download changes only when this line does.
+          # v2.0.0-beta3 is the newest tag with the Windows asset and the command-line flags used here.
+          $tag = "v2.0.0-beta3"
+          $zip = Join-Path $env:RUNNER_TEMP "pluginval.zip"
+          $dir = Join-Path $env:RUNNER_TEMP "pluginval"
+          Invoke-WebRequest -Uri "https://github.com/tracktion/pluginval/releases/download/$tag/pluginval_Windows.zip" -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $dir -Force
+          $exe = (Get-ChildItem -Path $dir -Recurse -Filter "pluginval.exe" | Select-Object -First 1).FullName
+          if (-not $exe) { throw "pluginval.exe was not found in the $tag download" }
+          $logs = (New-Item -ItemType Directory -Force -Path "build/pluginval-logs").FullName
+          $vst3 = (Resolve-Path -LiteralPath "build/HordakRetroLab_artefacts/Release/VST3/HORDAK RETROLAB.vst3").Path
+          & $exe validate --strictness-level 10 --output-dir $logs $vst3
+          if ($LASTEXITCODE -ne 0) { throw "pluginval found failures (exit code $LASTEXITCODE)" }
+
+      - name: Keep the pluginval logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pluginval-logs-windows
+          path: build/pluginval-logs
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: List the plugin files, including the icon
         run: Get-ChildItem -Recurse -Path "build/HordakRetroLab_artefacts/Release/VST3/HORDAK RETROLAB.vst3" | ForEach-Object { "{0,10} {1}" -f $_.Length, $_.FullName }

@@ -838,3 +838,25 @@ Layout:
   - Strictness 10: 31 of 31 completed, exit 0. Two tests were skipped, as in Phase 6: the embedded validator is not built in, and
     one test that pluginval skips for VST3 by design (a block larger than the one prepared).
 - Not run: pluginval on Windows (the workflow does not run it yet), macOS, and a DAW.
+
+## 2026-12-14 — pluginval on the Windows build
+
+- The change is in `.github/workflows/build.yml`, the Windows job only. After the unit tests, a PowerShell step downloads
+  `pluginval_Windows.zip` from the GitHub release tag `v2.0.0-beta3`, and runs `pluginval.exe validate --strictness-level 10
+  --output-dir build/pluginval-logs` on the built `HORDAK RETROLAB.vst3`. A non-zero exit code fails the job. A last step keeps the
+  logs with `if: always()`. The macOS job is not changed (see below).
+- Why this tag: the `tracktion/pluginval` repository has tags up to `v2.0.0-beta3`, and the final `v2.0.0` tag does not exist yet.
+  Its release job uploads `pluginval_Windows.zip` for every `v*` tag. At that tag the command line has `validate`,
+  `--strictness-level`, `--skip-gui-tests` and `--output-dir`, and a failure gives a non-zero exit code (`source/SettingsParser.cpp`
+  and `source/CommandLine.cpp` in that tag). The binary used in Phase 6 is 2.0.0 built from that repository's `main` against
+  JUCE 9.0.4, so it is not the same build as the one CI downloads.
+- GUI tests are on. pluginval's own CI runs its `validate` calls on its runners without `--skip-gui-tests`.
+- Checked here before the push, with the same command on the GCC VST3 under `xvfb-run`: strictness 10, 31 of 31 completed, 2 skipped
+  (the embedded validator, and the VST3 test that skips a block larger than the one prepared), exit 0. A plugin path that does not
+  exist exits 1 and prints `FAILURE`, so the step's check works.
+- The checkpoint checks ran again. GCC 13.3 and Clang 18.1, Release: no source changed since the last full build, so ninja had
+  nothing to rebuild (0 warnings, 0 errors on the last full build). `HordakTests` 241 suites and 0 failures on both. `ctest` 1 of 1
+  on both. Standalone exit 124 on both.
+- Not done: pluginval on macOS. The macOS job runs only on demand, and an untested step there would cost macOS minutes to check. The
+  owner decides this (PROJECT_STATUS.md, decision 16).
+- Pending: the first Windows run of this change. Its result is recorded in the next entry.

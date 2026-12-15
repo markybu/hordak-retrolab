@@ -8,7 +8,7 @@ Last updated: 2026-12-14.
 
 The interface is Phase 5: all 120 parameters are registered, the window has three tabs (MODULES, TAPE, VINYL), a top bar, the IN and OUT meters, a global bar and a footer, with tooltips, zoom, the pulsing rings, MIDI learn, the A and B snapshots with a morph, and the envelope follower.
 
-The previous checkpoint is `32501ba`, which makes the modules literal 1U units. Before that, `fb21b58` gives the module cards and the global bar the rack faceplates, `0eeaa86` lets the unit tests build the preset browser, and `7a9a818` holds the fixes from the owner's Windows test and the factory presets. This checkpoint makes the VINYL page's six lower units a machine. Nothing else on the pages changes.
+The last checkpoint with code is `23c6012`, which makes the VINYL page's six lower units a machine; its verification record is `8df0714`. Before them, `32501ba` makes the modules literal 1U units, `fb21b58` gives the module cards and the global bar the rack faceplates, `0eeaa86` lets the unit tests build the preset browser, and `7a9a818` holds the fixes from the owner's Windows test and the factory presets. The change after `8df0714` adds pluginval to the Windows CI (`.github/workflows/build.yml`). Its first run is pending. Nothing on the pages changes.
 
 Phase 5 is one commit, not the five checkpoints the brief planned. The changes depend on each other: the tabs need the vinyl panel, the panels need the new parameters, and the tests need both. Each intermediate state would fail to compile. The backup zip is the rollback point.
 
@@ -137,6 +137,8 @@ reference for names and values.
   1080 px high with no taskbar. The 125 % (1304 px) and 150 % (1565 px) zooms do not fit a 1080p screen, and the minimum size
   (1100 × 958) does not fit a 768 px laptop screen. The owner has not seen it on Windows or in a DAW.
 - **VINYL machine:** checked in Xvfb screenshots at 100 % zoom only, and by the layout tests at 125 % and 150 %. The reels stopped by TAPE STOP were checked by the motion test, not on screen. Nobody has seen it on Windows or in a DAW. It is a picture of the DSP's curves and does not change the sound.
+- **pluginval on Windows:** added to the CI on 2026-12-14, pinned to `v2.0.0-beta3` at strictness 10, with GUI tests. The first run of
+  that change is pending, so nothing has been validated on Windows yet.
 - **Icons:** the window icon is set in code (`ComponentPeer::setIcon`, Standalone only), but it has not been seen on screen. The check
   that reads the Linux window's icon property was refused by a safety rule and was not retried another way. The Windows and macOS
   icon files are now made by the CI builds (see Verified), but nobody has looked at them in Explorer or Finder. The icon inside the Standalone `.exe` is not inspected. On macOS, JUCE also shows the logo as a small document icon

@@ -5,7 +5,8 @@ moving with the RECORD and TAPE STOP switches). It is on top of the literal 1U l
 with the meters at the sides and the global controls as a fixed unit), the rack faceplates, the preset browser's tests, the factory
 presets, the owner's Windows test fixes, and Phase 7 part 1 (the GitHub Actions builds for Windows and macOS; see CHANGELOG.md).
 The DAW check in Ableton Live 11 and 12 is still open. It is the next step, and it needs a Windows or macOS machine with the DAW.
-The owner should also look at the VINYL machine on Windows.
+The owner should also look at the VINYL machine on Windows. pluginval now runs on the Windows build in CI (item 2 below); its
+first run is pending, see DEVELOPMENT_LOG.md (2026-12-14).
 
 Open for the owner, not done: whether the window's height is acceptable. At 100 % it is 1043 px, which needs a screen about 1080 px
 high with no taskbar; the 125 % and 150 % zooms do not fit a 1080p screen. A 75 % zoom would need the minimum width (1100 px) lowered.
@@ -125,7 +126,9 @@ shown values and phase. Still open:
 - **Next, in this order:**
   1. The DAW check. Install the Windows build on a Windows machine with Ableton Live 11 or 12, and check that the plugin loads,
      its window opens and its controls respond. Record the result here.
-  2. pluginval on the Windows and macOS builds. Phase 6 ran pluginval on Linux only, and the workflow does not run it yet.
+  2. pluginval on the Windows and macOS builds. Phase 6 ran pluginval on Linux only. The Windows job runs it now (strictness 10,
+     GUI tests included, pinned to `v2.0.0-beta3`), and its first run is pending. macOS is not done: its job runs on demand, so its
+     step waits for a macOS run.
   3. Packaging: a Windows installer, and a signed and notarised macOS build. This needs signing certificates the project does
      not have yet.
   4. Decide whether macOS should also build on every push (PROJECT_STATUS.md, decision 16).
@@ -135,7 +138,8 @@ shown values and phase. Still open:
 - **VINYL machine:** the owner looks at it on Windows and in a DAW. It was checked in screenshots at 100 % zoom only.
 - **Licence decision** (AGPLv3 or commercial JUCE) before any public release.
 - **Windows and macOS builds:** built on GitHub Actions (Phase 7). Not yet run on those machines.
-- **pluginval and the VST3 validator:** done on Linux in Phase 6 (see above). The DAW check is still open.
+- **pluginval and the VST3 validator:** done on Linux in Phase 6 (see above). pluginval on Windows is in the CI, and its first run
+  is pending. The DAW check is still open.
 - **Ableton Live 11 and 12 testing:** needs those DAWs installed on Windows or macOS. The Windows build is ready for it.
 - **Noise balance:** the owner listens (see PROJECT_STATUS.md, decision 4).
 - **Saturation readings and ranges:** the owner listens and confirms (see PROJECT_STATUS.md, decision 7).
