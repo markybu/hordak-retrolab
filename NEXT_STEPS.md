@@ -4,7 +4,7 @@ Resume from the last verified checkpoint: **the VINYL machine** (the six units u
 moving with the RECORD and TAPE STOP switches). It is on top of the literal 1U layout (the modules as rack units, eight to a page,
 with the meters at the sides and the global controls as a fixed unit), the rack faceplates, the preset browser's tests, the factory
 presets, the owner's Windows test fixes, Phase 7 part 1 (the GitHub Actions builds for Windows and macOS), and the Windows installer
-with its updater (see CHANGELOG.md).
+with its updater, and the AGPL-3.0 licence (see CHANGELOG.md).
 The DAW check in Ableton Live 11 and 12 is still open. It is the next step, and it needs a Windows or macOS machine with the DAW.
 The owner should also look at the VINYL machine on Windows. pluginval runs on the Windows build in CI (item 2 below), and it passed
 there on 2026-12-15 (see DEVELOPMENT_LOG.md).
@@ -128,8 +128,10 @@ shown values and phase. Still open:
   1. The DAW check. Install the Windows build on a Windows machine with Ableton Live 11 or 12, and check that the plugin loads,
      its window opens and its controls respond. Record the result here.
   2. pluginval on the Windows and macOS builds. Phase 6 ran pluginval on Linux only. The Windows job runs it (strictness 10,
-     GUI tests included, pinned to `v2.0.0-beta3`), and it passed in CI on 2026-12-15 (run 49450285101). macOS is not done: its job
-     runs on demand, so its step waits for a macOS run.
+     GUI tests included, pinned to `v2.0.0-beta3`), and it passed in CI on 2026-12-15 (run 49450285101). macOS has the same step
+     now (commit `8faf482`), but its job runs on demand, and GitHub gave it no macOS runner twice (see DEVELOPMENT_LOG.md,
+     2026-12-16). Start the run again from the Actions tab when a macOS runner is free, then check the macOS job and the
+     `pluginval-logs-macos` artifact.
   3. Packaging: a Windows installer, built and silently tested in the CI (`Installer/HordakRetroLab.iss`, see DEVELOPMENT_LOG.md,
      2026-12-15), and a signed and notarised macOS build. Signing needs certificates the project does not have yet. Automatic updates
      are built for the owner's token (`Installer/HordakUpdate.ps1`, DEVELOPMENT_LOG.md, 2026-12-15). The owner sets the token on the PC

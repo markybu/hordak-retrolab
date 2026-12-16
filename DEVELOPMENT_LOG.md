@@ -954,3 +954,12 @@ Layout:
 - The Windows installer puts `LICENSE.txt` in the install folder, always, and the CI test expects it. AGPL-3.0 asks that the licence text travel with the program.
 - The copyright line in the README is `Copyright (C) 2026 Hordak` (the plugin's company name). The owner's legal name is not in the repository; confirm the holder before a public release.
 - As read on 2026-12-15, the JUCE 9 page presents AGPLv3 as a route separate from the commercial tiers, so their revenue caps do not apply to it. The page does not restate the AGPLv3 terms. Check the page before any sale.
+
+
+## 2026-12-16 — macOS pluginval step, and the macOS runner problem
+
+- Commit `8faf482` adds pluginval to the macOS job: `pluginval_macOS.zip` from the pinned tag `v2.0.0-beta3` (the Windows tag), strictness 10 with the GUI tests, on the universal VST3. The logs are kept as the `pluginval-logs-macos` artifact. The job still runs only when started by hand.
+- Windows CI on `8faf482`: run `49731971292` passed, including pluginval (SUCCESS) and the silent installer test (`HORDAK-RETROLAB-0.2.0.20-setup.exe`, with `LICENSE.txt` installed). 0 `warning C` and 0 `error C` in the log.
+- macOS: no macOS step ran on `8faf482`. Runs `49628861099` (2026-12-15) and `49731971292` (2026-12-16) were each cancelled about 15 minutes after they started, with GitHub's annotation "The job was not acquired by Runner of type hosted even after multiple attempts", and a notice that jobs for macOS arm64 runners may queue longer because of capacity. Run `49626557104` was cancelled by the push of `8faf482` before it got a runner, as the workflow's concurrency setting intends.
+- Not verified: the macOS build and the macOS pluginval step at `8faf482`. The last macOS result is run `49008500594` (2026-12-12, success), on the code of that day.
+- To finish the check: on the Actions tab, open "Build Windows and macOS", press "Run workflow" on `main`, and check the macOS job and the `pluginval-logs-macos` artifact once GitHub has a macOS runner free.

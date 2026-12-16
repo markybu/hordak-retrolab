@@ -124,6 +124,9 @@ reference for names and values.
 | Windows installer, commit `96a1f4e` | Run 49452330658: success. The installer built, and the silent install, the file and Installed apps checks, and the silent uninstall all passed |
 | Local checkpoint, updater | GCC 13.3 and Clang 18.1: `ninja` had no work to do (the C++ is unchanged since the last full build, which had 0 warnings and 0 errors). `ctest` 1 of 1 on both. Standalone under Xvfb on both (exit 124). The workflow file parses as YAML, and the updater script has no non-ASCII bytes and balanced brackets (`pwsh` is not installed here, so the script is not run) |
 | Windows CI with the updater, commit `ed572f3`, run 49506258359 | Success. 0 `warning C` and 0 `error C` in the log. `ctest` 1 of 1 passed. pluginval passed. The installer built as `HORDAK-RETROLAB-0.2.0.15-setup.exe`. Silent install: the files, the shortcuts and the Installed apps entry are in place, and both scheduled tasks exist. Self-test: 11 of 11 checks, `failures: 0`, including a dry run on this run's artifact (unpacked, 8,721,453 bytes, not installed). Silent uninstall: everything is gone, both tasks included |
+| Windows CI, licence commit `f6d4e2b`, run 49623962240 | Success. 0 `warning C` and 0 `error C` in the log. The installer built as `HORDAK-RETROLAB-0.2.0.16-setup.exe`, and the silent install found `LICENSE.txt` in the install folder. GitHub reads the repository as `AGPL-3.0` |
+| Windows CI, macOS pluginval commit `8faf482`, run 49731971292 | Success. 0 `warning C` and 0 `error C` in the log. pluginval passed on the Windows VST3. The installer built as `HORDAK-RETROLAB-0.2.0.20-setup.exe`, and the silent install and uninstall passed with `LICENSE.txt` in the install folder |
+| macOS job, runs `49628861099` and `49731971292` (commit `8faf482`) | Not run: GitHub assigned no macOS runner. Both runs were cancelled about 15 minutes after they started, with the note "The job was not acquired by Runner of type hosted even after multiple attempts". No macOS step ran, so the macOS build and its pluginval step are not verified at `8faf482`. The last macOS result is run `49008500594` (2026-12-12, success) |
 
 ## Not yet verified
 
@@ -142,7 +145,7 @@ reference for names and values.
   1080 px high with no taskbar. The 125 % (1304 px) and 150 % (1565 px) zooms do not fit a 1080p screen, and the minimum size
   (1100 × 958) does not fit a 768 px laptop screen. The owner has not seen it on Windows or in a DAW.
 - **VINYL machine:** checked in Xvfb screenshots at 100 % zoom only, and by the layout tests at 125 % and 150 %. The reels stopped by TAPE STOP were checked by the motion test, not on screen. Nobody has seen it on Windows or in a DAW. It is a picture of the DSP's curves and does not change the sound.
-- **pluginval on macOS:** not done. The macOS job runs on demand and has no pluginval step yet (see DEVELOPMENT_LOG.md, 2026-12-14).
+- **pluginval on macOS:** the step is in the macOS job (commit `8faf482`), but it has not run yet: GitHub gave no macOS runner to two manual runs (see DEVELOPMENT_LOG.md, 2026-12-16).
 - **Installer and updates:** the CI installs and uninstalls the installer, and runs the updater's self-test and a dry run on the artifact. Not verified: a real token typed on a Windows PC, a real update from an older build, the scheduled tasks firing on their triggers, an update while the DAW has the plugin open, the wizard run by hand, and signing (so Windows shows an unknown-publisher warning).
 - **Icons:** the window icon is set in code (`ComponentPeer::setIcon`, Standalone only), but it has not been seen on screen. The check
   that reads the Linux window's icon property was refused by a safety rule and was not retried another way. The Windows and macOS
@@ -300,7 +303,7 @@ After installing system packages, run the configure step again (see DEVELOPMENT_
 `.github/workflows/build.yml` builds the plugin on GitHub's runners. Each run builds Release, runs the unit tests through `ctest`, and keeps the plugin as a download:
 
 - **Windows** (Visual Studio 2022, x64) runs on every push to `main` that changes code. Download `HORDAK-RETROLAB-windows`.
-- **macOS** (universal, Xcode 16.4) runs only when started by hand: on the Actions tab, choose "Build Windows and macOS" and press "Run workflow". Download `HORDAK-RETROLAB-macos`.
+- **macOS** (universal, Xcode 16.4) runs only when started by hand: on the Actions tab, choose "Build Windows and macOS" and press "Run workflow". Download `HORDAK-RETROLAB-macos`. The job also runs pluginval (commit `8faf482`), which has not run yet: see DEVELOPMENT_LOG.md, 2026-12-16.
 
 The downloads are on the run's page, under Artifacts, and GitHub keeps them for 30 days. The run results are in DEVELOPMENT_LOG.md (2026-12-12, Phase 7).
 
