@@ -4,7 +4,7 @@
 
 ```
 INPUT → PREAMP → NOISE → TAPE MECHANICS → WOW/FLUTTER → DISTORT → DIGITAL
-      → MAGNETIC/LOSS → SPACE → FILTER → OUTPUT
+      → MAGNETIC/LOSS → DELAY → SPACE → FILTER → OUTPUT
 ```
 
 Global sections wrap the chain: MAGNITUDE, DRY/WET, input and output gain, stereo width, global drive, analog drift, global tone, and master low and high cut. TAPE STOP and TAPE WEAR are dedicated tape-section processors. Each module has its own ON/OFF, amount control and processor.
@@ -15,7 +15,7 @@ This section is the target design. In code today (Phase 5), these run in one fix
 
 ```
 INPUT GAIN → VINYL → PREAMP → NOISE (Pre) → MECHANICS → WOW/FLUTTER → STEREO → WEAR → TAPE STOP → SATURATION → DIGITAL → CODEC
-           → MAGNETIC LOSS → SPACE → TAPE FILTER → MASTER (drive, tone, low cut, high cut) → OUTPUT GAIN → NOISE (Post)
+           → MAGNETIC LOSS → DELAY → SPACE → TAPE FILTER → MASTER (drive, tone, low cut, high cut) → OUTPUT GAIN → NOISE (Post)
            → ANALOG DRIFT → GLOBAL STEREO WIDTH → DRY/WET MIX → OUTPUT PROTECTION → BYPASS
 ```
 
@@ -24,7 +24,7 @@ INPUT GAIN → VINYL → PREAMP → NOISE (Pre) → MECHANICS → WOW/FLUTTER �
   taken after the input gain, before the vinyl section, and delayed by the whole pre-mix latency, so the two stay aligned. The
   vinyl gains change only the wet level.
 - The tape stop (phase 3c) sits after the tape wear and before the saturation. The magnetic loss (phase 4a) sits after the codec,
-  then space (phase 4b), then the tape filter (phase 4a).
+  then the delay (phase 4d), then space (phase 4b), then the tape filter (phase 4a).
 - The master section (phase 4c) sits after the tape filter and before the output gain. Output protection (phase 4c) comes after the
   Dry/Wet mix, and Bypass is last. The Dry/Wet dry signal is copied after the input gain and takes the output gain. Bypass plays the
   raw input, with neither gain. Magnitude changes a copy of the settings before the modules see them. It does not change the vinyl section.
@@ -61,6 +61,7 @@ Hordak-RetroLab/
 │   │   ├── Codec.h/.cpp            bandwidth lowpass and allpass smear (a ModuleBase)
 │   │   ├── MagneticLoss.h/.cpp     magnetic loss: head gap, level loss, print-through, HF loss, wander, dropouts (a ModuleBase)
 │   │   ├── SpaceReverb.h/.cpp      space: a Freeverb-style reverberator with seven types (a ModuleBase)
+│   │   ├── TapeDelay.h/.cpp        tape delay: three voices (60s, 70s, Dub), tempo sync, the repeats fed back (a ModuleBase)
 │   │   ├── TapeFilter.h/.cpp       high pass and low pass with resonance, and a tilt (a ModuleBase)
 │   │   ├── AnalogDrift.h/.cpp      slow level and tone drift, with no ON switch (not a ModuleBase)
 │   │   ├── MasterSection.h/.cpp    master: drive, tone, low and high cut (not a ModuleBase: no ON switch)
@@ -69,7 +70,7 @@ Hordak-RetroLab/
 │   │                               Bypass and Magnitude
 │   ├── Parameters/
 │   │   ├── ParameterIDs.h          parameter ID strings (hordak::params::id)
-│   │   ├── ParameterLayout.h/.cpp  createLayout(): the APVTS parameter list (120 parameters)
+│   │   ├── ParameterLayout.h/.cpp  createLayout(): the APVTS parameter list (130 parameters)
 │   │   ├── ParameterCache.h/.cpp   atomic reads of parameter values for processBlock
 │   │   └── PluginState.h/.cpp      the saved state (hordak::state): parameters, the A and B snapshots, the active slot, the MIDI
 │   │                               assignments; morphParameters
@@ -106,6 +107,7 @@ Hordak-RetroLab/
 │   ├── MagneticLossTests.cpp       HordakTests: the magnetic loss
 │   ├── TapeFilterTests.cpp         HordakTests: the tape filter
 │   ├── SpaceReverbTests.cpp        HordakTests: the space reverb
+│   ├── TapeDelayTests.cpp          HordakTests: the tape delay
 │   ├── MasterTests.cpp             HordakTests: the master section and output protection
 │   ├── GlobalControlsTests.cpp     HordakTests: Dry/Wet, Bypass, Magnitude and protection in the whole chain
 │   ├── PlaybackTests.cpp           HordakTests: wow and flutter, the stereo module, the global width, analog drift
@@ -117,14 +119,14 @@ Hordak-RetroLab/
 ├── Scripts/
 │   └── backup.sh                   zip backup of the repository, including .git
 ├── Docs/
-│   ├── PARAMETERS.md               parameter reference: 120 parameters, proposed IDs and ranges
+│   ├── PARAMETERS.md               parameter reference: 130 parameters, proposed IDs and ranges
 │   └── reference/                  the earlier plugin's MODULES and TAPE screenshots
 ├── .github/workflows/build.yml     GitHub Actions: Windows build on each push to main, macOS on demand; unit tests; plugin kept as a download
 ├── ThirdParty/JUCE/                optional JUCE checkout (git-ignored)
 └── build/                          build output (git-ignored, left out of backups)
 ```
 
-`Source/Presets/` holds the factory presets (phase 7): `FactoryPresets.h/.cpp`, with the eight presets and `applyPreset`, which loads one.
+`Source/Presets/` holds the factory presets (phase 7): `FactoryPresets.h/.cpp`, with the seventeen presets (Clean / Default first, then the groups Master, Instruments, Analog tape, Lo-fi and Delay) and `applyPreset`, which loads one.
 
 Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and `hordak::ui`. The generated `JuceHeader.h` has
 `using namespace juce;`, so a bare `dsp` would clash with `juce::dsp`.
@@ -174,7 +176,8 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
   thirteen wow and flutter, stereo and global parameters (71 of 107, see [Docs/PARAMETERS.md](Docs/PARAMETERS.md)). Phase 3c adds
   the two tape stop parameters (73), phase 4a adds the nine magnetic loss and five tape filter parameters (87), phase 4b adds the
   twelve space parameters (99), and phase 4c adds the eight master, protection, dry/wet, bypass and magnitude parameters (107).
-- Phase 5 adds the twelve vinyl parameters and the envelope follower amount: 120 in all.
+- Phase 4d adds the ten tape delay parameters (117).
+- Phase 5 adds the twelve vinyl parameters and the envelope follower amount: 130 in all.
 - The state is written as XML and read back from it. The root is `HORDAK_STATE`. It holds `PARAMETERS` (the APVTS state), two
   `SNAPSHOT` elements for A and B (each with its own `PARAMETERS`), the active slot, and `MIDI_CC` with one `ASSIGN` element per
   controller assignment. A file whose root is `PARAMETERS`, the form used before Phase 5, is read as parameters only. The new
@@ -203,6 +206,7 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
 | Analog drift | `Source/DSP/AnalogDrift.*` | 3b (done) |
 | Tape stop (buffered) | `Source/DSP/TapeStop.*` | 3c (done) |
 | Space (reverb) | `Source/DSP/SpaceReverb.*` | 4b (done) |
+| Tape delay (60s, 70s, Dub; tempo sync) | `Source/DSP/TapeDelay.*` | 4d (done) |
 | Magnetic / loss | `Source/DSP/MagneticLoss.*` | 4a (done) |
 | Tape filter | `Source/DSP/TapeFilter.*` | 4a (done) |
 | Master section (drive, tone, cuts) | `Source/DSP/MasterSection.*` | 4c (done) |

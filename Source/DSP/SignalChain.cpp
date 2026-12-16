@@ -52,6 +52,7 @@ namespace
         settings.digital.amount *= m;
         settings.codec.amount *= m;
         settings.magneticLoss.intensity *= m;
+        settings.delay.mix *= m;
         settings.space.wet *= m;
         settings.space.dry += (1.0f - settings.space.dry) * (1.0f - m);     // the dry signal moves towards unity
         settings.master.drive *= m;
@@ -89,6 +90,7 @@ void SignalChain::prepare (double sampleRate, int newMaxBlockSize, int numChanne
     digital.prepare (sampleRate, maxBlockSize, numChannels);
     codec.prepare (sampleRate, maxBlockSize, numChannels);
     magneticLoss.prepare (sampleRate, maxBlockSize, numChannels);
+    tapeDelay.prepare (sampleRate, maxBlockSize, numChannels);
     spaceReverb.prepare (sampleRate, maxBlockSize, numChannels);
     tapeFilter.prepare (sampleRate, maxBlockSize, numChannels);
     master.prepare (sampleRate, maxBlockSize, numChannels);
@@ -135,6 +137,7 @@ void SignalChain::reset()
     digital.reset();
     codec.reset();
     magneticLoss.reset();
+    tapeDelay.reset();
     spaceReverb.reset();
     tapeFilter.reset();
     master.reset();
@@ -186,6 +189,10 @@ void SignalChain::setSettings (const SignalSettings& requested) noexcept
     digital.setSettings (newSettings.digital);
     codec.setSettings (newSettings.codec);
     magneticLoss.setSettings (newSettings.magneticLoss);
+    // The delay takes the host tempo for Sync when there is one, and 120 BPM when there is none.
+    auto delaySettings = newSettings.delay;
+    delaySettings.tempoBpm = newSettings.hostTempoBpm > 0.0 ? newSettings.hostTempoBpm : 120.0;
+    tapeDelay.setSettings (delaySettings);
     spaceReverb.setSettings (newSettings.space);
     tapeFilter.setSettings (newSettings.tapeFilter);
     master.setSettings (newSettings.master);
@@ -266,6 +273,7 @@ void SignalChain::processChunk (juce::AudioBuffer<float>& buffer) noexcept
     digital.process (buffer);
     codec.process (buffer);
     magneticLoss.process (buffer);
+    tapeDelay.process (buffer);
     spaceReverb.process (buffer);
     tapeFilter.process (buffer);
     master.process (buffer);
@@ -389,7 +397,7 @@ int SignalChain::getPreMixLatencySamples() const noexcept
     return vinyl.getLatencySamples() + preamp.getLatencySamples() + noise.getLatencySamples() + mechanics.getLatencySamples()
          + wowFlutter.getLatencySamples() + stereo.getLatencySamples() + wear.getLatencySamples()
          + tapeStop.getLatencySamples() + saturation.getLatencySamples() + digital.getLatencySamples() + codec.getLatencySamples()
-         + magneticLoss.getLatencySamples() + spaceReverb.getLatencySamples() + tapeFilter.getLatencySamples()
+         + magneticLoss.getLatencySamples() + tapeDelay.getLatencySamples() + spaceReverb.getLatencySamples() + tapeFilter.getLatencySamples()
          + master.getLatencySamples();
 }
 

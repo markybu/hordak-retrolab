@@ -1,11 +1,11 @@
 # Next Steps
 
-Resume from the last verified checkpoint: **the VINYL machine** (the six units under SURFACE and RECORD as a tape deck and a turntable,
+Resume from the last verified checkpoint: **the tape delay and the factory presets** (the DELAY module after the magnetic loss, and seventeen presets with Clean / Default), on top of **the VINYL machine** (the six units under SURFACE and RECORD as a tape deck and a turntable,
 moving with the RECORD and TAPE STOP switches). It is on top of the literal 1U layout (the modules as rack units, eight to a page,
 with the meters at the sides and the global controls as a fixed unit), the rack faceplates, the preset browser's tests, the factory
 presets, the owner's Windows test fixes, Phase 7 part 1 (the GitHub Actions builds for Windows and macOS), and the Windows installer
 with its updater, and the AGPL-3.0 licence (see CHANGELOG.md).
-The DAW check in Ableton Live 11 and 12 is still open. It is the next step, and it needs a Windows or macOS machine with the DAW.
+The DAW check is still open: the owner has started testing in Ableton Live 12 (notes of 2026-12-16, in DEVELOPMENT_LOG.md), and Live 11 is still to do. It needs a Windows or macOS machine with the DAW.
 The owner should also look at the VINYL machine on Windows. pluginval runs on the Windows build in CI (item 2 below), and it passed
 there on 2026-12-15 (see DEVELOPMENT_LOG.md).
 
@@ -17,8 +17,8 @@ units (they are my choice, not asked for).
 
 ## Parameter list
 
-Partly resolved. [Docs/PARAMETERS.md](Docs/PARAMETERS.md) lists the 120 parameters: 107 from the earlier
-plugin's MODULES and TAPE screenshots, and 13 added in Phase 5 (the VINYL tab and the envelope follower), with names, types,
+Partly resolved. [Docs/PARAMETERS.md](Docs/PARAMETERS.md) lists the 130 parameters: 107 from the earlier
+plugin's MODULES and TAPE screenshots, 10 added in phase 4d (the DELAY module), and 13 added in Phase 5 (the VINYL tab and the envelope follower), with names, types,
 shown values and phase. Still open:
 
 - **Ranges:** not visible in the screenshots. The file proposes them.

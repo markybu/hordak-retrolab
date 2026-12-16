@@ -22,7 +22,7 @@ struct Value
 struct Preset
 {
     const char* name;           // as the browser shows it
-    const char* group;          // the browser section it is listed under: Master, Instruments or Analog tape
+    const char* group;          // the browser section it is listed under: Master, Instruments, Analog tape, Lo-fi or Delay
     std::vector<Value> values;  // the parameters it sets; every other sound parameter is at its default
 };
 

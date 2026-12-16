@@ -146,6 +146,17 @@ private:
     std::atomic<float>* spaceWet = nullptr;
     std::atomic<float>* spaceDry = nullptr;
     std::atomic<float>* spaceDucking = nullptr;
+    // Delay (phase 4d).
+    std::atomic<float>* delayOn = nullptr;
+    std::atomic<float>* delayType = nullptr;
+    std::atomic<float>* delayTime = nullptr;
+    std::atomic<float>* delaySync = nullptr;
+    std::atomic<float>* delayDivision = nullptr;
+    std::atomic<float>* delayFeedback = nullptr;
+    std::atomic<float>* delayTone = nullptr;
+    std::atomic<float>* delayWobble = nullptr;
+    std::atomic<float>* delayDrive = nullptr;
+    std::atomic<float>* delayMix = nullptr;
 
     // Master section (phase 4c).
     std::atomic<float>* masterProtection = nullptr;

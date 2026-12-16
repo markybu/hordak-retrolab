@@ -8,6 +8,7 @@
 #include "../DSP/WowFlutter.h"
 #include "../DSP/TapeStop.h"
 #include "../DSP/SpaceReverb.h"
+#include "../DSP/TapeDelay.h"
 
 #include <cmath>
 #include <cstddef>
@@ -63,6 +64,17 @@ namespace
 
     static_assert (std::size (spaceTypeNames) == static_cast<std::size_t> (dsp::SpaceType::count),
                    "the choice list must match dsp::SpaceType");
+
+    // The delay's Type and Sync note values, in the order of dsp::TapeDelayType and the Division list of the delay.
+    constexpr const char* const delayTypeNames[] { "60s", "70s", "Dub" };
+
+    static_assert (std::size (delayTypeNames) == static_cast<std::size_t> (dsp::TapeDelayType::count),
+                   "the choice list must match dsp::TapeDelayType");
+
+    constexpr const char* const delayDivisionNames[] { "1/16", "1/8", "1/8 dotted", "1/4", "1/4 dotted", "1/2" };
+
+    static_assert (std::size (delayDivisionNames) == static_cast<std::size_t> (dsp::tapeDelayDivisionCount),
+                   "the choice list must match dsp::tapeDelayDivisionCount");
 
     juce::ParameterID makeID (const char* identifier)
     {
@@ -310,6 +322,19 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (makePercentParameter (id::spaceWet, "Space Wet", 30.0f));
     layout.add (makePercentParameter (id::spaceDry, "Space Dry", 100.0f));
     layout.add (makePercentParameter (id::spaceDucking, "Space Ducking", 0.0f));
+
+    // Delay (phase 4d): the tape and vintage echo, after the magnetic loss and before the space. Its defaults keep it off, so a
+    // sound that does not use it does not change.
+    layout.add (makeToggleParameter (id::delayOn, "Delay On", false));
+    layout.add (makeChoiceParameter (id::delayType, "Delay Type", toStringArray (delayTypeNames), 0));
+    layout.add (makeRangeParameter (id::delayTime, "Delay Time", 20.0f, 1000.0f, 0.1f, 320.0f, "ms"));
+    layout.add (makeToggleParameter (id::delaySync, "Delay Sync", false));
+    layout.add (makeChoiceParameter (id::delayDivision, "Delay Division", toStringArray (delayDivisionNames), 3));
+    layout.add (makePercentParameter (id::delayFeedback, "Delay Feedback", 35.0f));
+    layout.add (makePercentParameter (id::delayTone, "Delay Tone", 60.0f));
+    layout.add (makePercentParameter (id::delayWobble, "Delay Wobble", 20.0f));
+    layout.add (makePercentParameter (id::delayDrive, "Delay Drive", 25.0f));
+    layout.add (makePercentParameter (id::delayMix, "Delay Mix", 35.0f));
 
     // Master section (phase 4c). Output Protection is on by default. The cut ranges are proposed (Docs/PARAMETERS.md).
     layout.add (makeToggleParameter (id::masterProtection, "Output Protection", true));

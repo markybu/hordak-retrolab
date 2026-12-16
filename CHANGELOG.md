@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — Tape delay and presets, 2026-12-16
+
+### Added
+- A tape delay, the DELAY module, after MAGNETIC LOSS and before SPACE. Its Type list has three voices: 60s (one bright head), 70s (a second head at half the time, darker and more worn) and Dub (long repeats that lose their lows at every pass). Time is in milliseconds, or, with Sync on, a note value of the host tempo (1/16 to 1/2, dotted values included). Its controls are Feedback, Tone, Wobble, Drive and Mix. Its latency is zero. The layout has 130 parameters, ten of them new. MODULES has seven modules and one blank unit.
+- Factory presets: Clean / Default, which sets no sound control; five Lo-fi presets (Voz de telefone, Rádio AM, Fita gasta, Gravador 8 pistas, Vinil antigo); and three Delay presets (Eco 60s, Eco 70s, Dub). The browser lists seventeen presets. Their values are starting points, not yet listened to.
+
 ## [Unreleased] — Interface: switches and the machine, 2026-12-16
 
 ### Changed

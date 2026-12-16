@@ -9,6 +9,7 @@
 #include "../DSP/MagneticLoss.h"
 #include "../DSP/TapeFilter.h"
 #include "../DSP/SpaceReverb.h"
+#include "../DSP/TapeDelay.h"
 
 namespace hordak::params
 {
@@ -172,6 +173,16 @@ void ParameterCache::bind (juce::AudioProcessorValueTreeState& apvts)
     spaceWet = findRaw (apvts, id::spaceWet);
     spaceDry = findRaw (apvts, id::spaceDry);
     spaceDucking = findRaw (apvts, id::spaceDucking);
+    delayOn = findRaw (apvts, id::delayOn);
+    delayType = findRaw (apvts, id::delayType);
+    delayTime = findRaw (apvts, id::delayTime);
+    delaySync = findRaw (apvts, id::delaySync);
+    delayDivision = findRaw (apvts, id::delayDivision);
+    delayFeedback = findRaw (apvts, id::delayFeedback);
+    delayTone = findRaw (apvts, id::delayTone);
+    delayWobble = findRaw (apvts, id::delayWobble);
+    delayDrive = findRaw (apvts, id::delayDrive);
+    delayMix = findRaw (apvts, id::delayMix);
 
     masterProtection = findRaw (apvts, id::masterProtection);
     masterDrive = findRaw (apvts, id::masterDrive);
@@ -331,6 +342,17 @@ void ParameterCache::read (dsp::SignalSettings& settings) const noexcept
     space.wet = readPercent (spaceWet);
     space.dry = readPercent (spaceDry);
     space.ducking = readPercent (spaceDucking);
+
+    settings.delay.enabled = readToggle (delayOn);
+    settings.delay.type = static_cast<dsp::TapeDelayType> (readChoice (delayType, static_cast<int> (dsp::TapeDelayType::count)));
+    settings.delay.timeMs = delayTime->load (std::memory_order_relaxed);
+    settings.delay.sync = readToggle (delaySync);
+    settings.delay.divisionIndex = readChoice (delayDivision, dsp::tapeDelayDivisionCount);
+    settings.delay.feedback = readPercent (delayFeedback);
+    settings.delay.tone = readPercent (delayTone);
+    settings.delay.wobble = readPercent (delayWobble);
+    settings.delay.drive = readPercent (delayDrive);
+    settings.delay.mix = readPercent (delayMix);
 
     settings.outputProtection = readToggle (masterProtection);
     settings.master.drive = readPercent (masterDrive);

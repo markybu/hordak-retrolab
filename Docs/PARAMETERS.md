@@ -11,7 +11,7 @@ The screenshots show each control, its label, and the value it displayed. They d
 
 106 controls plus global bypass make **107 parameters**. The earlier architecture document also gave 107, including global bypass, so this list matches the earlier plugin.
 
-Phase 5 adds 13: the twelve VINYL controls and the envelope follower amount. With them the layout registers **120 parameters**. These 13 are not on the screenshots, which show only the MODULES and TAPE tabs.
+Phase 4d adds the ten tape delay parameters, and phase 5 adds 13: the twelve VINYL controls and the envelope follower amount. With them the layout registers **130 parameters**. The delay and these 13 are not on the screenshots, which show only the MODULES and TAPE tabs.
 
 The A and B buttons and the IN/OUT meters on the screenshots are not parameters and are not counted.
 
@@ -42,8 +42,9 @@ The IDs below are new. The earlier IDs are not in the project folder or in the t
 | 4a | 14 | Magnetic/Loss (9), Tape Filter (5). Registered now |
 | 4b | 12 | Space (12) |
 | 4c | 8 | Master (5), Magnitude, Dry/Wet, Bypass (3) |
+| 4d | 10 | Tape delay (10). Registered now |
 | 5 | 13 | Vinyl (12), Envelope follower (1). Registered now |
-| **Total** | **120** | |
+| **Total** | **130** | |
 
 ## Global
 
@@ -410,8 +411,40 @@ The spec gives the names and the shown values of the master controls. Output pro
 - **Output protection:** a stereo-linked limiter with a ceiling of 0 dBFS, 1 ms of lookahead and a release of about 100 ms. The gain falls to the level needed before the peak comes out, and then recovers gradually. When nothing rises above the ceiling, the output is the input delayed by the lookahead, bit for bit. The lookahead is reported as latency whether the protection is on or off, so switching it does not move the delay. The switch fades over 20 ms.
 - **Dry/Wet:** the output is the dry signal plus Wet times the difference between the processed signal and the dry signal. The dry signal is the input after the input gain. It is delayed by the latency of the modules before the mix (684 samples at 48 kHz, including the 336 of the VINYL section added in Phase 5), and it takes the output gain, so changing the output gain changes both parts equally. The mix moves over 20 ms. At 0 % the output is the dry signal, after output protection.
 - **Bypass:** a crossfade over 20 ms, after output protection, to the raw input. That is the input before the input gain, delayed by the whole latency (732 samples at 48 kHz in Phase 5). So Bypass plays the input without the input and output gains. The dry signal of Dry/Wet does take them. The two differ by choice, and the owner should confirm it.
-- **Magnitude:** at 100 % nothing changes. Below 100 %, it moves the intensities of the modules towards their neutral values. It scales the preamp saturation and noise, the noise amount, the mechanics amount, the wow and flutter depths, the wear amount, the saturation amount, the digital and codec amounts, the magnetic loss intensity, the space wet, the master drive and the analog drift. The space dry moves towards 100 %. The tape filter's cutoffs move towards open (20 kHz for the low pass, 20 Hz for the high pass) on a log scale, and its tilt and resonance move towards flat. Input and output gains, the stereo widths, the tape stop, the master tone and cuts, output protection, Dry/Wet, Bypass and the module switches are not scaled. The list is the author's choice, to confirm.
+- **Magnitude:** at 100 % nothing changes. Below 100 %, it moves the intensities of the modules towards their neutral values. It scales the preamp saturation and noise, the noise amount, the mechanics amount, the wow and flutter depths, the wear amount, the saturation amount, the digital and codec amounts, the magnetic loss intensity, the delay mix, the space wet, the master drive and the analog drift. The space dry moves towards 100 %. The tape filter's cutoffs move towards open (20 kHz for the low pass, 20 Hz for the high pass) on a log scale, and its tilt and resonance move towards flat. Input and output gains, the stereo widths, the tape stop, the master tone and cuts, output protection, Dry/Wet, Bypass and the module switches are not scaled. The list is the author's choice, to confirm.
 - **Latency:** in Phase 4c the plugin reported 396 samples at 48 kHz: 240 from wow and flutter, 96 from tape stop, 6 from saturation, 6 from master drive, and 48 from output protection. Phase 5 adds the 336 of the VINYL section, so the plugin now reports 732.
+
+## Delay (phase 4d)
+
+Not on the screenshots: the DELAY module comes from the owner's test notes of 2026-12-16. Registered in `ParameterLayout`: 10 parameters. It sits after the magnetic loss and before the space. The defaults and ranges are the author's, to be confirmed by listening.
+
+| Control (as shown) | ID | Type | Shown (default) | Range | Notes |
+|---|---|---|---|---|---|
+| Module ON | `delayOn` | bool | off | off, on | Starts the echo. Turning it on clears the delay line, so old repeats do not come back |
+| Type | `delayType` | choice | 60s | 60s, 70s, Dub | See [Choice options](#choice-options) |
+| Time | `delayTime` | float, ms | 320 ms | 20 to 1000 ms, steps of 0.1 ms | Used when Sync is off |
+| Sync | `delaySync` | bool | off | off, on | The time is a note value of the host tempo |
+| Division | `delayDivision` | choice | 1/4 | 1/16, 1/8, 1/8 dotted, 1/4, 1/4 dotted, 1/2 | The note value used when Sync is on. It stays visible when Sync is off |
+| Feedback | `delayFeedback` | float, % | 35 % | 0 to 100 % | The repeats. The type sets the most they can be fed back |
+| Tone | `delayTone` | float, % | 60 % | 0 to 100 % | How dark the repeats are |
+| Wobble | `delayWobble` | float, % | 20 % | 0 to 100 % | The speed wobble of the tape in the delay line |
+| Drive | `delayDrive` | float, % | 25 % | 0 to 100 % | How hard the repeats are pushed into saturation |
+| Mix | `delayMix` | float, % | 35 % | 0 to 100 % | The level of the echoes over the dry signal |
+
+- **The three voices.** Each type sets its own limits. At 100 % Feedback, a voice feeds back its own maximum; Drive takes the gain before the saturation from 1 up to the figure in the last column.
+
+| Voice | Feedback maximum | Low cut in the loop | Tone range (log scale) | Wobble rate, depth | Drive gain |
+|---|---|---|---|---|---|
+| 60s | 0.62 | 80 Hz | 1.2 kHz to 12 kHz | 0.9 Hz, 0.35 % of the time | 1 to 2 |
+| 70s | 0.72 | 140 Hz | 0.9 kHz to 7 kHz | 1.6 Hz, 0.6 % of the time | 1 to 2.7 |
+| Dub | 0.93 | 260 Hz | 0.8 kHz to 6 kHz | 0.5 Hz, 0.4 % of the time | 1 to 3.4 |
+
+- **70s second head:** a second read of the delay line at half the time, at 0.55 of the echo level. It is not fed back, so it cannot make the loop louder.
+- **The loop:** the repeats pass a lowpass (Tone), lose their lows (the low cut above) and go through the saturation (Drive) before they are fed back. The feedback is below one for every type, so the echoes always decay.
+- **Time and Sync:** the time glides over about 60 ms when it changes, as a tape head moves. With Sync, the time is the note value at the host tempo, with the tempo kept between 60 and 300 BPM. A host that gives no tempo, and the Standalone app, use 120 BPM.
+- **Mix:** moves over about 20 ms, like the module switch.
+- **Latency:** zero. The echoes come after the dry sound, and nothing is held back to line them up.
+- **Magnitude:** scales the Mix, as it scales the space wet. At 100 % nothing changes.
 
 ## Vinyl (phase 5)
 
@@ -461,7 +494,7 @@ These come from the owner's first test on Windows.
 - **Bandwidth starts at 60 % (was 100 %).** At 100 % the lowpass is bypassed, so Amount did nothing. At 60 % the codec is heard as soon as it is switched on.
 - **These two defaults are a change to the proposals above.** The owner can put either back in `Source/Parameters/ParameterLayout.cpp`.
 - **Modulation rings:** a ring pulses only while its modulation rate is 2 Hz or less. A faster ring, such as Flutter at its 9 Hz default, is drawn steady. Before, it pulsed at its own rate, so the Flutter knob seemed to blink.
-- **Factory presets:** a browser in the top bar lists eight presets: Master; Guitarra, Violão, Baixo and Vocal; and 50s, 60s and 70s analog tape. The values are in `Source/Presets/FactoryPresets.cpp`. Loading a preset sets its values and puts every other sound control back at its default. Bypass, Magnitude and Dry/Wet are kept. The values are starting points, set by ear, and nobody has listened to them yet.
+- **Factory presets:** a browser in the top bar lists seventeen presets: Clean / Default; Master; Guitarra, Violão, Baixo and Vocal; 50s, 60s and 70s analog tape; Voz de telefone, Rádio AM, Fita gasta, Gravador 8 pistas and Vinil antigo (Lo-fi); and Eco 60s, Eco 70s and Dub (Delay). The last eight presets and Clean / Default were added on 2026-12-16. The values are in `Source/Presets/FactoryPresets.cpp`. Loading a preset sets its values and puts every other sound control back at its default. Bypass, Magnitude and Dry/Wet are kept. The values are starting points, set by ear, and nobody has listened to them yet.
 
 ## Choice options
 
@@ -475,6 +508,8 @@ Options from the spec are listed in full. Where the spec gives none, only the va
 - **wowFlutterLength** (5, proposed): 1/2 beat, 1 beat (shown), 2 beats, 4 beats, 8 beats. The spec does not list the options.
 - **tapeStopLength** (6, spec): 8 bars, 4 bars, 2 bars, 1 bar, 1/2 bar, 1/4 bar.
 - **vinylRPM** (3, Phase 5 brief): 33 RPM (default), 45 RPM, 78 RPM.
+- **delayType** (3, phase 4d): 60s (default), 70s, Dub.
+- **delayDivision** (6, phase 4d): 1/16, 1/8, 1/8 dotted, 1/4 (default), 1/4 dotted, 1/2. In beats: 0.25, 0.5, 0.75, 1, 1.5 and 2.
 
 ## Spec and screenshots: differences
 

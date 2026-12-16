@@ -93,6 +93,17 @@ const std::vector<PanelSpec>& modulesPanels()
             knob (id::spaceWet, "Wet", Format::percent),
             knob (id::spaceDry, "Dry", Format::percent),
             knob (id::spaceDucking, "Ducking", Format::percent) } },
+
+        // The rack shows the delay after the space. In the sound it comes before the space, so that the reverberation takes
+        // its echoes.
+        { "DELAY", id::delayOn, {
+            combo (id::delayType, "Type", 2), toggle (id::delaySync, "Sync", 1), combo (id::delayDivision, "Division", 2),
+            knob (id::delayTime, "Time", Format::milliseconds),
+            knob (id::delayFeedback, "Feedback", Format::percent),
+            knob (id::delayTone, "Tone", Format::percent),
+            knob (id::delayWobble, "Wobble", Format::percent),
+            knob (id::delayDrive, "Drive", Format::percent),
+            knob (id::delayMix, "Mix", Format::percent) } },
     };
 
     return panels;

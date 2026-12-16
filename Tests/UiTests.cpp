@@ -1,4 +1,4 @@
-// Unit tests for the interface's data and logic (phase 5): the layout shows each of the 120 parameters once, every control
+// Unit tests for the interface's data and logic (phase 5): the layout shows each of the 130 parameters once, every control
 // has the parameter type it needs, each module fits its rack unit, the value text matches the screenshots, the A and B slots
 // keep separate settings, and
 // the meters jump up and fall at their set rate. The window itself is checked by eye, against Docs/reference.
@@ -149,18 +149,18 @@ public:
 
     void runTest() override
     {
-        beginTest ("the interface shows each of the 120 parameters exactly once");
+        beginTest ("the interface shows each of the 130 parameters exactly once");
         {
             const auto ids = interfaceIds();
             const std::set<std::string> unique (ids.begin(), ids.end());
 
-            expectEquals (static_cast<int> (ids.size()), 120, "the pages, the bottom bar and Bypass");
+            expectEquals (static_cast<int> (ids.size()), 130, "the pages, the bottom bar and Bypass");
             expectEquals (static_cast<int> (unique.size()), static_cast<int> (ids.size()), "no ID appears twice");
 
             UiTestHost host;
             juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", hordak::params::createLayout());
 
-            expectEquals (host.getParameters().size(), 120, "the layout registers 120 parameters");
+            expectEquals (host.getParameters().size(), 130, "the layout registers 130 parameters");
 
             for (const auto& id : ids)
                 expect (apvts.getParameter (juce::String (id)) != nullptr, juce::String (id) + " is in the layout");
@@ -193,9 +193,9 @@ public:
                     "Bypass is a toggle");
         }
 
-        beginTest ("the pages have their modules: six on MODULES, eight on TAPE, two on VINYL, and each fits its rack");
+        beginTest ("the pages have their modules: seven on MODULES, eight on TAPE, two on VINYL, and each fits its rack");
         {
-            expectEquals (static_cast<int> (hordak::ui::panelsOf (Page::modules).size()), 6);
+            expectEquals (static_cast<int> (hordak::ui::panelsOf (Page::modules).size()), 7);
             expectEquals (static_cast<int> (hordak::ui::panelsOf (Page::tape).size()), 8);
             expectEquals (static_cast<int> (hordak::ui::panelsOf (Page::vinyl).size()), 2, "SURFACE and RECORD");
             expectEquals (static_cast<int> (hordak::ui::globalControls().size()), 7);
@@ -698,15 +698,25 @@ beginTest ("the meter jumps up at once and falls at its set rate, to silence");
             browser.step (-1);
             expectEquals (browser.getSelectedIndex(), count - 1, "back from the first wraps to the last");
 
-            // The third preset sets the low-pass to 14 kHz.
-            browser.select (2);
-            expectEquals (browser.getSelectedIndex(), 2, "select chooses the preset");
+            // The acoustic guitar preset sets the low-pass to 14 kHz. Its place in the list is found by its name.
+            const auto& listed = hordak::presets::factoryPresets();
+            int acousticGuitar = -1;
+
+            for (int i = 0; i < count; ++i)
+            {
+                if (juce::String (listed[static_cast<size_t> (i)].name) == juce::String ("Viol\xc3\xa3o"))
+                    acousticGuitar = i;
+            }
+
+            expect (acousticGuitar >= 0, "the acoustic guitar preset is in the list");
+            browser.select (acousticGuitar);
+            expectEquals (browser.getSelectedIndex(), acousticGuitar, "select chooses the preset");
             expectWithinAbsoluteError (apvts.getRawParameterValue (hordak::params::id::tapeFilterLowPass)->load(),
                                        14000.0f, 1.0f, "the preset sets the low-pass");
 
             browser.select (count);
             browser.select (-1);
-            expectEquals (browser.getSelectedIndex(), 2, "an index outside the list is ignored");
+            expectEquals (browser.getSelectedIndex(), acousticGuitar, "an index outside the list is ignored");
         }
     }
 };

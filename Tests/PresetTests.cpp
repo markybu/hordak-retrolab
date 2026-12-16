@@ -1,4 +1,4 @@
-// Unit tests for the factory presets (phase 7). The eight presets are listed in the browser's order and groups. Every value
+// Unit tests for the factory presets (phase 7). The factory presets are listed in the browser's order and groups. Every value
 // names a real parameter and sits inside its range. Loading a preset sets its values and puts the other sound controls back
 // at their defaults, and leaves Bypass, Magnitude and Dry/Wet alone. Each preset runs a test tone through the signal chain,
 // and its output is finite, neither silent nor loud.
@@ -74,6 +74,7 @@ struct ExpectedPreset
 
 const ExpectedPreset expectedOrder[]
 {
+    { "Clean / Default", "Master" },
     { "Master", "Master" },
     { "Guitarra", "Instruments" },
     { "Viol\xc3\xa3o", "Instruments" },
@@ -81,8 +82,31 @@ const ExpectedPreset expectedOrder[]
     { "Vocal", "Instruments" },
     { "50s analog tape", "Analog tape" },
     { "60s analog tape", "Analog tape" },
-    { "70s analog tape", "Analog tape" }
+    { "70s analog tape", "Analog tape" },
+    { "Voz de telefone", "Lo-fi" },
+    { "R\xc3\xa1" "dio AM", "Lo-fi" },
+    { "Fita gasta", "Lo-fi" },
+    { "Gravador 8 pistas", "Lo-fi" },
+    { "Vinil antigo", "Lo-fi" },
+    { "Eco 60s", "Delay" },
+    { "Eco 70s", "Delay" },
+    { "Dub", "Delay" }
 };
+
+// The factory preset with this name. The tests look presets up by name, so they do not depend on where a preset sits in the
+// list. If the name is missing, the first preset is returned, and the test that checks the browser's order reports the name.
+const hordak::presets::Preset& presetNamed (const char* name)
+{
+    const auto& all = hordak::presets::factoryPresets();
+
+    for (const auto& preset : all)
+    {
+        if (juce::String (preset.name) == name)
+            return preset;
+    }
+
+    return all.front();
+}
 
 class PresetTests final : public juce::UnitTest
 {
@@ -93,7 +117,7 @@ public:
     {
         const auto& all = hordak::presets::factoryPresets();
 
-        beginTest ("the eight presets are listed in the browser's order, in their groups");
+        beginTest ("the factory presets are listed in the browser's order, in their groups");
         {
             expectEquals (static_cast<int> (all.size()), static_cast<int> (std::size (expectedOrder)));
 
@@ -154,7 +178,7 @@ public:
             setPlain (apvts, id::masterLowCut, 500.0f);
             setPlain (apvts, id::inputGain, 6.0f);
 
-            hordak::presets::applyPreset (apvts, all.back());   // 70s analog tape
+            hordak::presets::applyPreset (apvts, presetNamed ("70s analog tape"));
 
             expect (plainOf (apvts, id::spaceOn) < 0.5f, "space, which the preset leaves out, is off");
             expect (nearlyEqual (plainOf (apvts, id::spaceType), 1.0f), "the space type is back at its default");
@@ -179,7 +203,7 @@ public:
             setPlain (apvts, id::magnitude, 40.0f);
             setPlain (apvts, id::dryWet, 60.0f);
 
-            hordak::presets::applyPreset (apvts, all.front());   // Master
+            hordak::presets::applyPreset (apvts, presetNamed ("Master"));
 
             expect (plainOf (apvts, id::bypass) > 0.5f, "Bypass was changed by a preset");
             expect (nearlyEqual (plainOf (apvts, id::magnitude), 40.0f), "Magnitude was changed by a preset");

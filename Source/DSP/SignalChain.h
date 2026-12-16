@@ -16,6 +16,7 @@
 #include "Codec.h"
 #include "MagneticLoss.h"
 #include "SpaceReverb.h"
+#include "TapeDelay.h"
 #include "TapeFilter.h"
 #include "AnalogDrift.h"
 #include "MasterSection.h"
@@ -44,6 +45,7 @@ struct SignalSettings
     DigitalSettings digital;
     CodecSettings codec;
     MagneticLossSettings magneticLoss;
+    TapeDelaySettings delay;            // the tape and vintage echo, after the magnetic loss and before the space
     SpaceSettings space;
     TapeFilterSettings tapeFilter;
     MasterSettings master;              // global drive, tone and cuts (phase 4c)
@@ -61,7 +63,7 @@ struct SignalSettings
 //==============================================================================
 // The signal chain, in the order of the master specification as far as it is built: input gain, the vinyl section (phase 5),
 // tape preamp, noise (routing Pre), tape mechanics, wow and flutter, stereo, tape wear, tape stop, saturation, digital
-// degradation, codec, magnetic loss, space, tape filter, the master section (drive, tone, low cut, high cut), output
+// degradation, codec, magnetic loss, delay, space, tape filter, the master section (drive, tone, low cut, high cut), output
 // gain, then the noise again (routing Post). Only one of the two noise positions is active at a time. Analog drift and
 // the global stereo width come next. Then Dry/Wet mixes in the dry signal, Output Protection limits the result, and
 // Bypass replaces it all.
@@ -129,6 +131,7 @@ private:
     DigitalDegradation digital;
     Codec codec;
     MagneticLoss magneticLoss;
+    TapeDelay tapeDelay;
     SpaceReverb spaceReverb;
     TapeFilter tapeFilter;
     MasterSection master;

@@ -137,6 +137,19 @@ namespace hordak::params::id
     inline constexpr const char* spaceDry       = "spaceDry";
     inline constexpr const char* spaceDucking   = "spaceDucking";
 
+    // Delay (phase 4d): the tape and vintage echo. Module ON first, then Type, Time, Sync, Division, Feedback, Tone, Wobble, Drive
+    // and Mix.
+    inline constexpr const char* delayOn        = "delayOn";
+    inline constexpr const char* delayType      = "delayType";
+    inline constexpr const char* delayTime      = "delayTime";
+    inline constexpr const char* delaySync      = "delaySync";
+    inline constexpr const char* delayDivision  = "delayDivision";
+    inline constexpr const char* delayFeedback  = "delayFeedback";
+    inline constexpr const char* delayTone      = "delayTone";
+    inline constexpr const char* delayWobble    = "delayWobble";
+    inline constexpr const char* delayDrive     = "delayDrive";
+    inline constexpr const char* delayMix       = "delayMix";
+
     // Master section (phase 4c): Output Protection, then Global Drive, Global Tone, Master Low Cut and Master High Cut.
     inline constexpr const char* masterProtection = "masterProtection";
     inline constexpr const char* masterDrive      = "masterDrive";
