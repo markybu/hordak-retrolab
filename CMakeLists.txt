@@ -61,6 +61,7 @@ set(HORDAK_UI_SHARED_SOURCES
     Source/UI/ControlLayout.cpp
     Source/UI/HordakLookAndFeel.cpp
     Source/UI/CustomKnob.cpp
+    Source/UI/HardwareSwitch.cpp
     Source/UI/ModuleCard.cpp
     Source/UI/PanelBase.cpp
     Source/UI/RackFaceplate.cpp

@@ -522,7 +522,7 @@ public:
             }
         }
 
-        beginTest ("the turntable turns at its speed, brakes over 4 s with Spin Down and restarts in half a second; the reels follow TAPE STOP");
+        beginTest ("the turntable and the reels both stop with either switch, and both restart in half a second");
         {
             namespace machine = hordak::ui::machine;
 
@@ -546,12 +546,14 @@ public:
                                        1.0e-9, "78 RPM turns 78 times in 60 s");
 
             // Spin Down: the platter brakes over 4 s on the cosine curve, so it turns two seconds' worth, then stands still.
+            // The reels brake with it, over the same four seconds.
             machine::Inputs braking = playing;
             braking.spinDown = true;
 
             machine::Motion spin;
             spin.update (playing, 0.0);
             const auto before = spin.readout().platterAngle;
+            const auto reelsBefore = spin.readout().takeupAngle;
             spin.update (braking, 0.0);
 
             for (int step = 0; step < 400; ++step)
@@ -561,19 +563,26 @@ public:
             expectWithinAbsoluteError (machine::wrapPi (stopped - before - machine::twoPi * 0.55 * 2.0), 0.0, 0.01,
                                        "the platter turns two seconds' worth while it brakes over four");
             expectWithinAbsoluteError (spin.readout().armPosition, 0.0, 1.0e-4, "the tonearm is back on its rest");
+            expect (std::abs (machine::wrapPi (spin.readout().takeupAngle - reelsBefore)) > 0.5, "the reels turn while Spin Down brakes them");
 
+            const auto reelsStopped = spin.readout().takeupAngle;
             spin.update (braking, 1.0);
-            expectWithinAbsoluteError (spin.readout().platterAngle, stopped, 1.0e-9, "the platter stands still once it has stopped");
+            expectWithinAbsoluteError (machine::wrapPi (spin.readout().platterAngle - stopped), 0.0, 1.0e-9,
+                                       "the platter stands still once it has stopped");
+            expectWithinAbsoluteError (machine::wrapPi (spin.readout().takeupAngle - reelsStopped), 0.0, 1.0e-9,
+                                       "and so do the reels");
 
-            // Released: the platter comes back to speed in half a second, so it turns a quarter second's worth in that time.
+            // Released: the platter and the reels come back to speed in half a second. The platter turns a quarter second's worth.
             spin.update (playing, 0.0);
             const auto restartFrom = spin.readout().platterAngle;
+            const auto reelsRestartFrom = spin.readout().takeupAngle;
 
             for (int step = 0; step < 50; ++step)
                 spin.update (playing, 0.01);
 
             expectWithinAbsoluteError (machine::wrapPi (spin.readout().platterAngle - restartFrom - machine::twoPi * 0.55 * 0.25), 0.0, 0.01,
                                        "the restart takes half a second");
+            expect (std::abs (machine::wrapPi (spin.readout().takeupAngle - reelsRestartFrom)) > 0.05, "the reels start again with it");
 
             for (int step = 0; step < 300; ++step)
                 spin.update (playing, 0.01);
@@ -581,7 +590,8 @@ public:
             expectWithinAbsoluteError (spin.readout().armPosition, 1.0, 1.0e-4, "the tonearm is back on the record");
 
             // TAPE STOP: the tape runs for three seconds, then stops over one bar, which at 120 BPM is 2 s. The counter counts
-            // the tape's travel, so it reads three seconds, then one more while the tape stops, and then it stays.
+            // the tape's travel, so it reads three seconds, then one more while the tape stops, and then it stays. The turntable
+            // stops with the tape, over the same two seconds, and its tonearm lifts.
             machine::Motion tape;
             tape.update (playing, 0.0);
             tape.update (playing, 3.0);
@@ -599,15 +609,39 @@ public:
 
             expectWithinAbsoluteError (tape.readout().counterSeconds, 4.0, 0.01, "the counter takes the tape's travel while it stops");
 
+            const auto platterStopped = tape.readout().platterAngle;
+
             for (int step = 0; step < 100; ++step)
                 tape.update (tapeStopped, 0.01);
 
             expectWithinAbsoluteError (tape.readout().counterSeconds, 4.0, 0.01, "the counter stays while the tape is stopped");
+            expectWithinAbsoluteError (machine::wrapPi (tape.readout().platterAngle - platterStopped), 0.0, 1.0e-6,
+                                       "TAPE STOP stops the turntable too");
+            expectWithinAbsoluteError (tape.readout().armPosition, 0.0, 1.0e-4, "and lifts its tonearm");
 
             // A reset shows at once, even with the tape stopped, and the counter starts again from zero.
             tape.resetCounter();
             expect (tape.update (tapeStopped, 0.0), "a reset is shown at once");
             expectWithinAbsoluteError (tape.readout().counterSeconds, 0.0, 1.0e-9, "the counter is back at zero");
+
+            // With both switches on, the stop takes the shorter of the two lengths: TAPE STOP's 2 s against Spin Down's 4 s.
+            machine::Inputs bothOn = tapeStopped;
+            bothOn.spinDown = true;
+
+            machine::Motion both;
+            both.update (playing, 0.0);
+            both.update (bothOn, 0.0);
+
+            for (int step = 0; step < 200; ++step)
+                both.update (bothOn, 0.01);
+
+            const auto bothStopped = both.readout().platterAngle;
+
+            for (int step = 0; step < 100; ++step)
+                both.update (bothOn, 0.01);
+
+            expectWithinAbsoluteError (machine::wrapPi (both.readout().platterAngle - bothStopped), 0.0, 1.0e-6,
+                                       "with both switches on, the stop takes the shorter length");
 
             // A machine that starts with Spin Down on is stopped from the first moment, with no ramp, and its tonearm is parked.
             machine::Motion startsStopped;
@@ -618,7 +652,7 @@ public:
             expectWithinAbsoluteError (startsStopped.readout().armPosition, 0.0, 1.0e-9, "and its tonearm starts parked");
         }
 
-        beginTest ("the meter jumps up at once and falls at its set rate, to silence");
+beginTest ("the meter jumps up at once and falls at its set rate, to silence");
         {
             hordak::ui::MeterBallistics meter (30.0f);
 

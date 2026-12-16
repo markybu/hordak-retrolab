@@ -99,9 +99,9 @@ private:
 // The switches and values that the machine reads each time it moves on.
 struct Inputs
 {
-    bool spinDown = false;       // the RECORD's Spin Down switch: on stops the turntable
+    bool spinDown = false;       // the RECORD's Spin Down switch: on stops the turntable and the reels
     int rpm = 33;                // the turntable's speed: 33, 45 or 78
-    bool tapeStop = false;       // the TAPE STOP switch: on stops the reels
+    bool tapeStop = false;       // the TAPE STOP switch: on stops the reels and the turntable
     int tapeStopLength = 3;      // the TAPE STOP length choice
     double hostTempoBpm = 0.0;   // the host tempo, or 0 when the host gives none
 };
@@ -119,6 +119,11 @@ struct Readout
 
 //==============================================================================
 // The machine's motion. update moves it on by a time, reading the inputs as they are then.
+//
+// Either switch stops the whole machine on the screen: Spin Down brakes the turntable and TAPE STOP brakes the reels, and each
+// one brakes the other part too, so that the picture reacts to the switch that is on. A stop takes the length of the switch that
+// is on, or the shorter of the two when both are on; a restart takes half a second. The sound keeps its own timing, and the
+// picture only shows the switches.
 class Motion
 {
 public:
@@ -128,52 +133,40 @@ public:
     {
         const auto step = std::max (0.0, dt);
         auto changed = std::exchange (counterReset, false);
+        const auto stopWanted = inputs.spinDown || inputs.tapeStop;
 
         if (! started)
         {
             started = true;
-            spinEngaged = inputs.spinDown;
-            reelsEngaged = inputs.tapeStop;
-            platterStopSeconds = hordak::dsp::tapeStopSeconds (hordak::dsp::vinylSpinLengthIndex, hordak::dsp::vinylSpinTempoBpm);
-            reelStopSeconds = hordak::dsp::tapeStopSeconds (inputs.tapeStopLength, inputs.hostTempoBpm);
-            platter.jumpTo (spinEngaged ? 0.0 : 1.0);
-            reels.jumpTo (reelsEngaged ? 0.0 : 1.0);
-            arm = spinEngaged ? 0.0 : 1.0;
+            stopEngaged = stopWanted;
+
+            if (stopEngaged)
+                stopSeconds = stopLengthFor (inputs);
+
+            platter.jumpTo (stopEngaged ? 0.0 : 1.0);
+            reels.jumpTo (stopEngaged ? 0.0 : 1.0);
+            arm = stopEngaged ? 0.0 : 1.0;
             shownRpm = inputs.rpm;
             changed = true;
         }
 
-        if (inputs.spinDown != spinEngaged)
+        if (stopWanted != stopEngaged)
         {
-            spinEngaged = inputs.spinDown;
+            stopEngaged = stopWanted;
             changed = true;
 
-            if (spinEngaged)
+            if (stopEngaged)
             {
-                // The Spin Down stop is the DSP's: two bars at 120 BPM. Its length is taken when it starts.
-                platterStopSeconds = hordak::dsp::tapeStopSeconds (hordak::dsp::vinylSpinLengthIndex, hordak::dsp::vinylSpinTempoBpm);
-                platter.rampTo (0.0, platterStopSeconds);
+                // The length is taken when the stop starts, as the tape takes it.
+                stopSeconds = stopLengthFor (inputs);
+                platter.rampTo (0.0, stopSeconds);
+                reels.rampTo (0.0, stopSeconds);
             }
             else
             {
-                platter.rampTo (1.0, std::min (hordak::dsp::tapeStopRestartSeconds, platterStopSeconds));
-            }
-        }
-
-        if (inputs.tapeStop != reelsEngaged)
-        {
-            reelsEngaged = inputs.tapeStop;
-            changed = true;
-
-            if (reelsEngaged)
-            {
-                // The TAPE STOP length is taken from the host tempo when the stop starts, as the tape takes it.
-                reelStopSeconds = hordak::dsp::tapeStopSeconds (inputs.tapeStopLength, inputs.hostTempoBpm);
-                reels.rampTo (0.0, reelStopSeconds);
-            }
-            else
-            {
-                reels.rampTo (1.0, std::min (hordak::dsp::tapeStopRestartSeconds, reelStopSeconds));
+                const auto restartSeconds = std::min (hordak::dsp::tapeStopRestartSeconds, stopSeconds);
+                platter.rampTo (1.0, restartSeconds);
+                reels.rampTo (1.0, restartSeconds);
             }
         }
 
@@ -200,8 +193,8 @@ public:
         // The counter counts the tape's travel: it runs only while the tape moves.
         counter += reelSpeed * step;
 
-        // The tonearm comes off the record when the Spin Down is on, and goes back on when it is off.
-        const auto armTarget = spinEngaged ? 0.0 : 1.0;
+        // The tonearm comes off the record when the machine stops, and goes back on when it starts again.
+        const auto armTarget = stopEngaged ? 0.0 : 1.0;
         const auto armBefore = arm;
         arm += (armTarget - arm) * (1.0 - std::exp (-step / armTimeConstant));
 
@@ -234,16 +227,32 @@ public:
     }
 
 private:
+    // The length of the stop that the switches which are on start: Spin Down's length, TAPE STOP's length, or the shorter of the
+    // two when both are on. It is zero when neither is on, which does not happen when a stop starts.
+    static double stopLengthFor (const Inputs& inputs) noexcept
+    {
+        auto seconds = 0.0;
+
+        if (inputs.spinDown)
+            seconds = hordak::dsp::tapeStopSeconds (hordak::dsp::vinylSpinLengthIndex, hordak::dsp::vinylSpinTempoBpm);
+
+        if (inputs.tapeStop)
+        {
+            const auto tapeSeconds = hordak::dsp::tapeStopSeconds (inputs.tapeStopLength, inputs.hostTempoBpm);
+            seconds = inputs.spinDown ? std::min (seconds, tapeSeconds) : tapeSeconds;
+        }
+
+        return seconds;
+    }
+
     SpeedRamp platter;
     SpeedRamp reels;
 
     bool started = false;
-    bool spinEngaged = false;
-    bool reelsEngaged = false;
+    bool stopEngaged = false;
     bool counterReset = false;
 
-    double platterStopSeconds = 4.0;
-    double reelStopSeconds = 2.0;
+    double stopSeconds = 4.0;   // the length of the stop in progress, or of the last one
 
     double platterAngle = 0.0;
     double supplyAngle = 0.0;

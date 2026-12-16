@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased] — Interface: switches and the machine, 2026-12-16
+
+### Changed
+- The ON switches of the modules, and the TAPE and VINYL switches, are lit push-buttons in the style of studio outboard gear. Lit,
+  the lens takes the page's colour; unlit, it stays easy to see. They were small dots and dark text buttons.
+- Spin Down and TAPE STOP both drive the two animations on the VINYL page: either switch brakes the turntable and the reels, and both
+  restart in half a second. The sound keeps its own timing; the picture only shows the switches.
+
 ## [Unreleased] — Licence: AGPL-3.0, 2026-12-15
 
 ### Added

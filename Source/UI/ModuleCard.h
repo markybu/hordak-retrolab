@@ -8,6 +8,7 @@
 
 #include "ControlLayout.h"
 #include "CustomKnob.h"
+#include "HardwareSwitch.h"
 
 namespace hordak::ui
 {
@@ -35,14 +36,13 @@ private:
         std::unique_ptr<CustomKnob> knob;
         std::unique_ptr<juce::ComboBox> combo;
         std::unique_ptr<juce::Label> caption;
-        std::unique_ptr<juce::TextButton> button;
+        std::unique_ptr<HardwareSwitch> button;
 
         std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> comboAttachment;
         std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> buttonAttachment;
         std::unique_ptr<juce::ParameterAttachment> triggerAttachment;
     };
 
-    class LedButton;
 
     void layoutControls (juce::Rectangle<int> area);
     void placeControl (Control& control, juce::Rectangle<int> cell);
@@ -52,7 +52,7 @@ private:
     juce::Image faceplateTexture;   // the brushed metal, made for the unit's size
 
     std::vector<std::unique_ptr<Control>> controls;   // the row, from left to right
-    std::unique_ptr<LedButton> led;
+    std::unique_ptr<HardwareSwitch> led;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> ledAttachment;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ModuleCard)

@@ -7,31 +7,6 @@ namespace hordak::ui
 {
 
 //==============================================================================
-// The ON switch of a module: a lit dot at the top of the name column.
-class ModuleCard::LedButton final : public juce::Button
-{
-public:
-    LedButton() : juce::Button ("ON")
-    {
-        setClickingTogglesState (true);
-    }
-
-    void paintButton (juce::Graphics& g, bool, bool) override
-    {
-        const auto bounds = getLocalBounds().toFloat().reduced (static_cast<float> (getWidth()) * 0.14f);
-
-        if (getToggleState())
-        {
-            g.setColour (palette::ledOn.withAlpha (0.28f));
-            g.fillEllipse (bounds.expanded (bounds.getWidth() * 0.45f));
-        }
-
-        g.setColour (getToggleState() ? palette::ledOn : palette::ledOff);
-        g.fillEllipse (bounds);
-    }
-};
-
-//==============================================================================
 namespace
 {
 
@@ -101,9 +76,8 @@ ModuleCard::ModuleCard (juce::AudioProcessorValueTreeState& apvts, const PanelSp
 
             case ControlKind::toggle:
             {
-                control->button = std::make_unique<juce::TextButton> (controlSpec.label);
-                control->button->setClickingTogglesState (true);
-                control->button->setColour (juce::TextButton::buttonOnColourId, accentFor (pageToShow));
+                control->button = std::make_unique<HardwareSwitch> (controlSpec.label);
+                control->button->setAccent (accentFor (pageToShow));
 
                 addAndMakeVisible (*control->button);
                 control->buttonAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (apvts, parameterId, *control->button);
@@ -114,9 +88,8 @@ ModuleCard::ModuleCard (juce::AudioProcessorValueTreeState& apvts, const PanelSp
             {
                 // A switch that stops the turntable when it is on and starts it again when it is off. The
                 // parameter is 1 while the switch is on, 0 when it is off.
-                control->button = std::make_unique<juce::TextButton> (controlSpec.label);
-                control->button->setClickingTogglesState (true);
-                control->button->setColour (juce::TextButton::buttonOnColourId, accentFor (pageToShow));
+                control->button = std::make_unique<HardwareSwitch> (controlSpec.label);
+                control->button->setAccent (accentFor (pageToShow));
                 addAndMakeVisible (*control->button);
 
                 if (auto* parameter = apvts.getParameter (parameterId))
@@ -143,7 +116,8 @@ ModuleCard::ModuleCard (juce::AudioProcessorValueTreeState& apvts, const PanelSp
 
     if (spec.ledParameterId != nullptr)
     {
-        led = std::make_unique<LedButton>();
+        led = std::make_unique<HardwareSwitch> ("ON");
+        led->setAccent (accentFor (pageToShow));
         addAndMakeVisible (*led);
         ledAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (apvts, juce::String (spec.ledParameterId), *led);
     }
@@ -165,7 +139,7 @@ void ModuleCard::paint (juce::Graphics& g)
     if (title.isNotEmpty())
     {
         // Under the ON switch when the module has one, otherwise in the middle of the name column.
-        const auto top = led != nullptr ? bounds.getHeight() * 0.3f : layout.name.getY();
+        const auto top = led != nullptr ? bounds.getHeight() * 0.48f : layout.name.getY();
         const auto nameArea = juce::Rectangle<float>::leftTopRightBottom (layout.name.getX(), top, layout.name.getRight(), layout.name.getBottom());
 
         g.setColour (palette::cream);
@@ -185,9 +159,11 @@ void ModuleCard::resized()
 
     if (led != nullptr)
     {
-        const auto ledSize = bounds.getHeight() * 0.13f;
-        const auto centre = juce::Point<float> (layout.name.getCentreX(), bounds.getHeight() * 0.19f);
-        led->setBounds (juce::Rectangle<float> (ledSize, ledSize).withCentre (centre).toNearestInt());
+        // The ON switch: a button across the top of the name column, about a third of the unit's height.
+        const auto switchHeight = bounds.getHeight() * 0.34f;
+        const auto switchWidth = layout.name.getWidth() * 0.8f;
+        const auto centre = juce::Point<float> (layout.name.getCentreX(), bounds.getHeight() * 0.2f);
+        led->setBounds (juce::Rectangle<float> (switchWidth, switchHeight).withCentre (centre).toNearestInt());
     }
 
     layoutControls (layout.controls.toNearestInt());
@@ -248,8 +224,8 @@ void ModuleCard::placeControl (Control& control, juce::Rectangle<int> cell)
         case ControlKind::toggle:
         case ControlKind::trigger:
         {
-            const auto height = juce::jmin (area.getHeight() * 0.3f, 26.0f);
-            const auto width = juce::jmin (area.getWidth() * 0.92f, 170.0f);
+            const auto height = juce::jmin (area.getHeight() * 0.36f, 34.0f);
+            const auto width = juce::jmin (area.getWidth() * 0.9f, 160.0f);
             control.button->setBounds (juce::Rectangle<float> (width, height).withCentre (area.getCentre()).toNearestInt());
             break;
         }
