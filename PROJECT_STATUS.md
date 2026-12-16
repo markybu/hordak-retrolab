@@ -128,6 +128,7 @@ reference for names and values.
 | Windows CI, macOS pluginval commit `8faf482`, run 49731971292 | Success. 0 `warning C` and 0 `error C` in the log. pluginval passed on the Windows VST3. The installer built as `HORDAK-RETROLAB-0.2.0.20-setup.exe`, and the silent install and uninstall passed with `LICENSE.txt` in the install folder |
 | macOS job, runs `49628861099` and `49731971292` (commit `8faf482`) | Not run: GitHub assigned no macOS runner. Both runs were cancelled about 15 minutes after they started, with the note "The job was not acquired by Runner of type hosted even after multiple attempts". No macOS step ran, so the macOS build and its pluginval step are not verified at `8faf482`. The last macOS result is run `49008500594` (2026-12-12, success) |
 | Local checkpoint, tape delay and presets | GCC 13.3 and Clang 18.1, Release, all targets: 0 errors, 0 warnings. `HordakTests` 248 suites, 0 failures on both. `ctest` 1 of 1 on both. Standalone app under Xvfb on both (still running at 15 seconds, exit 124). MODULES checked in a screenshot, with the DELAY unit in its rack unit |
+| Windows CI, tape delay and presets (`f378060`) | Run `49923321457`: success. 0 compiler warnings and 0 errors in the Windows log. ctest, the installer, the silent install and uninstall, and the updater self-test passed. The macOS job does not run on a push |
 
 ## Not yet verified
 
