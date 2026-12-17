@@ -101,6 +101,10 @@ void HordakRetroLabEditor::timerCallback()
 
     const auto bypassed = plugin.apvts.getRawParameterValue (hordak::params::id::bypass)->load() > 0.5f;
     pages.setBypassed (bypassed);
+
+    // The VU meters and valve lamps of the MODULES page follow the stage levels of the DSP, at the same rate as the meters above.
+    pages.refreshMeters ([this] (hordak::dsp::MeteredStage stage) { return plugin.getStageMeanSquare (stage); }, interval);
+
     topBar.refresh();
     footer.refresh();
 

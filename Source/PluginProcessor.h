@@ -52,6 +52,9 @@ public:
     float takeInputPeak() noexcept;
     float takeOutputPeak() noexcept;
 
+    // The mean square of a metered stage's output, for its VU meter (see dsp::StageLevels). Read on the message thread.
+    float getStageMeanSquare (hordak::dsp::MeteredStage stage) const noexcept;
+
     // The rates of the modulation in use, in Hz. The interface pulses its rings at them.
     enum class Modulation { wow, flutter, drift, warp };
     float getModulationRateHz (Modulation which) const noexcept;

@@ -35,13 +35,13 @@ namespace
             return settings;
 
         settings.vinyl.mechanicalNoise *= m;
-    settings.vinyl.electricalNoise *= m;
-    settings.vinyl.wear *= m;
-    settings.vinyl.dust *= m;
-    settings.vinyl.scratch *= m;
-    settings.vinyl.warp *= m;
-    settings.vinyl.stereo *= m;
-    settings.preamp.saturation *= m;
+        settings.vinyl.electricalNoise *= m;
+        settings.vinyl.wear *= m;
+        settings.vinyl.dust *= m;
+        settings.vinyl.scratch *= m;
+        settings.vinyl.warp *= m;
+        settings.vinyl.stereo *= m;
+        settings.preamp.saturation *= m;
         settings.preamp.noise *= m;
         settings.noise.amount *= m;
         settings.mechanics.amount *= m;
@@ -53,6 +53,10 @@ namespace
         settings.codec.amount *= m;
         settings.magneticLoss.intensity *= m;
         settings.delay.mix *= m;
+        settings.compressor.mix *= m;
+        settings.compressor.drive *= m;
+        settings.compressor.makeupDb *= m;
+        settings.compressor.ratio = 1.0f + (settings.compressor.ratio - 1.0f) * m;      // 1 is no compression
         settings.space.wet *= m;
         settings.space.dry += (1.0f - settings.space.dry) * (1.0f - m);     // the dry signal moves towards unity
         settings.master.drive *= m;
@@ -93,6 +97,8 @@ void SignalChain::prepare (double sampleRate, int newMaxBlockSize, int numChanne
     tapeDelay.prepare (sampleRate, maxBlockSize, numChannels);
     spaceReverb.prepare (sampleRate, maxBlockSize, numChannels);
     tapeFilter.prepare (sampleRate, maxBlockSize, numChannels);
+    compressor.prepare (sampleRate, maxBlockSize, numChannels);
+    stageLevels.prepare (sampleRate);
     master.prepare (sampleRate, maxBlockSize, numChannels);
     globalStereo.prepare (sampleRate);
     analogDrift.prepare (sampleRate);
@@ -140,6 +146,8 @@ void SignalChain::reset()
     tapeDelay.reset();
     spaceReverb.reset();
     tapeFilter.reset();
+    compressor.reset();
+    stageLevels.reset();
     master.reset();
     globalStereo.reset();
     analogDrift.reset();
@@ -195,6 +203,7 @@ void SignalChain::setSettings (const SignalSettings& requested) noexcept
     tapeDelay.setSettings (delaySettings);
     spaceReverb.setSettings (newSettings.space);
     tapeFilter.setSettings (newSettings.tapeFilter);
+    compressor.setSettings (newSettings.compressor);
     master.setSettings (newSettings.master);
     protection.setEnabled (newSettings.outputProtection);
     globalStereo.setWidth (newSettings.globalStereoWidth);
@@ -259,10 +268,14 @@ void SignalChain::processChunk (juce::AudioBuffer<float>& buffer) noexcept
     // The vinyl section, on the wet path only: the dry copy above was taken before it.
     vinyl.process (buffer);
     preamp.process (buffer);
+    stageLevels.record (MeteredStage::preamp, buffer, channels, count);
 
     // Pre: the noise enters before the mechanics, the saturation and the output gain, so all of them act on it.
     if (! noiseAfterOutput)
+    {
         applyNoise (noise, buffer, channels, count);
+        stageLevels.record (MeteredStage::noise, buffer, channels, count);
+    }
 
     mechanics.process (buffer);
     wowFlutter.process (buffer);
@@ -270,18 +283,28 @@ void SignalChain::processChunk (juce::AudioBuffer<float>& buffer) noexcept
     wear.process (buffer);
     tapeStop.process (buffer);
     saturation.process (buffer);
+    stageLevels.record (MeteredStage::saturation, buffer, channels, count);
     digital.process (buffer);
+    stageLevels.record (MeteredStage::digital, buffer, channels, count);
     codec.process (buffer);
+    stageLevels.record (MeteredStage::codec, buffer, channels, count);
     magneticLoss.process (buffer);
     tapeDelay.process (buffer);
+    stageLevels.record (MeteredStage::delay, buffer, channels, count);
     spaceReverb.process (buffer);
+    stageLevels.record (MeteredStage::space, buffer, channels, count);
     tapeFilter.process (buffer);
+    compressor.process (buffer);
+    stageLevels.record (MeteredStage::compressor, buffer, channels, count);
     master.process (buffer);
     outputStage.process (buffer);
 
     // Post: the noise is added after the output gain and is not scaled by it.
     if (noiseAfterOutput)
+    {
         applyNoise (noise, buffer, channels, count);
+        stageLevels.record (MeteredStage::noise, buffer, channels, count);
+    }
 
     analogDrift.process (buffer);
     globalStereo.process (buffer);
@@ -398,12 +421,17 @@ int SignalChain::getPreMixLatencySamples() const noexcept
          + wowFlutter.getLatencySamples() + stereo.getLatencySamples() + wear.getLatencySamples()
          + tapeStop.getLatencySamples() + saturation.getLatencySamples() + digital.getLatencySamples() + codec.getLatencySamples()
          + magneticLoss.getLatencySamples() + tapeDelay.getLatencySamples() + spaceReverb.getLatencySamples() + tapeFilter.getLatencySamples()
-         + master.getLatencySamples();
+         + compressor.getLatencySamples() + master.getLatencySamples();
 }
 
 SignalChain::ModulationRates SignalChain::getModulationRates() const noexcept
 {
     return { wowFlutter.getWowRateHz(), wowFlutter.getFlutterRateHz(), AnalogDrift::levelWanderRateHz, vinyl.getWarpRateHz() };
+}
+
+float SignalChain::getStageMeanSquare (MeteredStage stage) const noexcept
+{
+    return stageLevels.getMeanSquare (stage);
 }
 
 int SignalChain::getLatencySamples() const noexcept

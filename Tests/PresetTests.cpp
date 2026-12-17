@@ -83,6 +83,7 @@ const ExpectedPreset expectedOrder[]
     { "50s analog tape", "Analog tape" },
     { "60s analog tape", "Analog tape" },
     { "70s analog tape", "Analog tape" },
+    { "Cola de fita", "Analog tape" },
     { "Voz de telefone", "Lo-fi" },
     { "R\xc3\xa1" "dio AM", "Lo-fi" },
     { "Fita gasta", "Lo-fi" },

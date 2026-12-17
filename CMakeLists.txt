@@ -42,6 +42,8 @@ set(HORDAK_DSP_SOURCES
     Source/DSP/TapeFilter.cpp
     Source/DSP/SpaceReverb.cpp
     Source/DSP/TapeDelay.cpp
+    Source/DSP/TapeCompressor.cpp
+    Source/DSP/StageLevels.cpp
     Source/DSP/MasterSection.cpp
     Source/DSP/OutputProtection.cpp
     Source/DSP/VinylEngine.cpp
@@ -70,7 +72,9 @@ set(HORDAK_UI_SHARED_SOURCES
     Source/UI/FactoryPresetBrowser.cpp
     Source/UI/GlobalBar.cpp
     Source/UI/MachinePanel.cpp
-    Source/UI/MeterComponent.cpp)
+    Source/UI/MeterComponent.cpp
+    Source/UI/VuMeter.cpp
+    Source/UI/ValveLamp.cpp)
 
 # JUCE 9.0.5 (juce_LookAndFeel_V2.cpp) trips GCC 13's -Wdangling-reference. The code is JUCE's,
 # not ours, so the warning is switched off for GCC only. Clang has no such warning.
@@ -166,6 +170,8 @@ target_sources(HordakTests
         Tests/TapeFilterTests.cpp
         Tests/SpaceReverbTests.cpp
         Tests/TapeDelayTests.cpp
+        Tests/CompressorTests.cpp
+        Tests/MeterTests.cpp
         Tests/MasterTests.cpp
         Tests/GlobalControlsTests.cpp
         Tests/VinylTests.cpp

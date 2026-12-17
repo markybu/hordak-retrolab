@@ -1,5 +1,20 @@
 # Changelog
 
+## [Unreleased] — Tape compressor, valve lamps and VU meters, 2026-12-17
+
+### Added
+- A tape compressor, the COMPRESSOR module (phase 4e): the eighth unit of MODULES, below DELAY. It sits after the tape filter and before the master section, and adds no latency. Its controls are Detector (RMS or Peak), Threshold, Ratio, Attack, Release, Knee, Makeup, Drive and Mix. Both channels share one gain, so the image does not move. Drive is a tape-style soft clip after the gain. Magnitude scales its Mix, Drive and Makeup, and moves its Ratio towards 1:1. The layout has 140 parameters, ten of them new.
+- A valve lamp on each MODULES unit, beside its ON switch. Its glass glows amber while the module is on and is dark while it is off. It takes about a second to warm up and about half a second to cool down, so it fades rather than switching at once.
+- A VU meter on each MODULES unit, at the right end of the unit. Zero VU is -18 dBFS RMS, and the scale runs from -20 to +6 VU. The needle rests at -20 VU while the module is off.
+- The factory preset Cola de fita, in the Analog tape group after 70s analog tape. The browser lists eighteen presets. Its values are starting points, not yet listened to.
+- Tests: `Tests/CompressorTests.cpp` (11 sections) and `Tests/MeterTests.cpp` (6 sections). `Tests/UiTests.cpp` checks that each MODULES unit has a valve lamp and a VU meter, that TAPE and VINYL units have neither, and that the lamp and the meter follow their own ON switch and stage level.
+
+### Changed
+- MODULES has eight modules and no blank unit. A unit with a meter has a wider name column, with the ON switch and the valve on its top row, then a rule, then the VU meter at the right end. TAPE and VINYL units are unchanged.
+
+### Not checked yet
+- Nobody has listened to the compressor, and the lamps and meters have not been seen in a DAW or on Windows. The compressor's defaults, the preset and the VU reference are the author's choices, open for the owner (PROJECT_STATUS.md, decisions 22 to 25).
+
 ## [Unreleased] — Tape delay and presets, 2026-12-16
 
 ### Added

@@ -17,7 +17,9 @@
 #include "MagneticLoss.h"
 #include "SpaceReverb.h"
 #include "TapeDelay.h"
+#include "TapeCompressor.h"
 #include "TapeFilter.h"
+#include "StageLevels.h"
 #include "AnalogDrift.h"
 #include "MasterSection.h"
 #include "OutputProtection.h"
@@ -48,6 +50,7 @@ struct SignalSettings
     TapeDelaySettings delay;            // the tape and vintage echo, after the magnetic loss and before the space
     SpaceSettings space;
     TapeFilterSettings tapeFilter;
+    TapeCompressorSettings compressor;  // the tape compressor, after the tape filter and before the master section (phase 4e)
     MasterSettings master;              // global drive, tone and cuts (phase 4c)
     bool outputProtection = true;       // the limiter at the output, on by default (phase 4c)
     float globalStereoWidth = 1.0f;     // a factor, 0 to 2
@@ -63,9 +66,9 @@ struct SignalSettings
 //==============================================================================
 // The signal chain, in the order of the master specification as far as it is built: input gain, the vinyl section (phase 5),
 // tape preamp, noise (routing Pre), tape mechanics, wow and flutter, stereo, tape wear, tape stop, saturation, digital
-// degradation, codec, magnetic loss, delay, space, tape filter, the master section (drive, tone, low cut, high cut), output
-// gain, then the noise again (routing Post). Only one of the two noise positions is active at a time. Analog drift and
-// the global stereo width come next. Then Dry/Wet mixes in the dry signal, Output Protection limits the result, and
+// degradation, codec, magnetic loss, delay, space, tape filter, the tape compressor, the master section (drive, tone, low cut,
+// high cut), output gain, then the noise again (routing Post). Only one of the two noise positions is active at a time.
+// Analog drift and the global stereo width come next. Then Dry/Wet mixes in the dry signal, Output Protection limits the result, and
 // Bypass replaces it all.
 //
 // The dry signal is taken after the input gain and before the vinyl section, so the vinyl section affects the wet path
@@ -94,6 +97,9 @@ public:
 
     // Total latency of the chain, in samples. It is the same whatever the switches are.
     int getLatencySamples() const noexcept;
+
+    // Real-time safe, and may be read from any thread. The mean square of a metered stage's output, for its VU meter (see StageLevels).
+    float getStageMeanSquare (MeteredStage stage) const noexcept;
 
     // The rates of the modulation in use, in Hz. The interface pulses its rings at them. Read on the audio thread only,
     // after setSettings, and copied out for the interface.
@@ -134,11 +140,15 @@ private:
     TapeDelay tapeDelay;
     SpaceReverb spaceReverb;
     TapeFilter tapeFilter;
+    TapeCompressor compressor;
     MasterSection master;
     StereoImage globalStereo;
     AnalogDrift analogDrift;
     OutputProtection protection;
     bool noiseAfterOutput = false;
+
+    // The output level of each metered stage, for the VU meters. Written on the audio thread, once per block.
+    StageLevels stageLevels;
 
     // Envelope follow: the input level ducks the wet share and the noise. The duck gain is 1 - depth * envelope.
     EnvelopeFollower inputFollower;

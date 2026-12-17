@@ -158,6 +158,18 @@ private:
     std::atomic<float>* delayDrive = nullptr;
     std::atomic<float>* delayMix = nullptr;
 
+    // Tape compressor (phase 4e).
+    std::atomic<float>* compOn = nullptr;
+    std::atomic<float>* compDetector = nullptr;
+    std::atomic<float>* compThreshold = nullptr;
+    std::atomic<float>* compRatio = nullptr;
+    std::atomic<float>* compAttack = nullptr;
+    std::atomic<float>* compRelease = nullptr;
+    std::atomic<float>* compKnee = nullptr;
+    std::atomic<float>* compMakeup = nullptr;
+    std::atomic<float>* compDrive = nullptr;
+    std::atomic<float>* compMix = nullptr;
+
     // Master section (phase 4c).
     std::atomic<float>* masterProtection = nullptr;
     std::atomic<float>* masterDrive = nullptr;

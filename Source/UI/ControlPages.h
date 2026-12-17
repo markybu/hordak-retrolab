@@ -28,6 +28,9 @@ public:
 
     void forEachKnob (const std::function<void (CustomKnob&)>& visit);
 
+    // Moves the VU meters and valve lamps from the stage levels. Only the MODULES page has them.
+    void refreshMeters (const std::function<float (hordak::dsp::MeteredStage)>& meanSquareOf, double elapsedSeconds);
+
     juce::TabbedComponent& getTabs() noexcept { return tabs; }
 
 private:

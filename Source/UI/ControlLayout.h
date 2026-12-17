@@ -1,6 +1,9 @@
 #pragma once
 
+#include <optional>
 #include <vector>
+
+#include "../DSP/StageLevels.h"
 
 // The layout of the interface as data: which controls sit on which module, in which order, with which label and display
 // format. The window reads it, and the unit tests check that every parameter appears exactly once.
@@ -12,7 +15,7 @@
 namespace hordak::ui
 {
 
-// The three pages. MODULES shows six modules, TAPE eight and VINYL two; the units a page has no module for are blank panels.
+// The three pages. MODULES shows eight modules, TAPE eight and VINYL two; the units a page has no module for are blank panels.
 enum class Page
 {
     modules,
@@ -44,7 +47,9 @@ enum class Format
     bpm,             // tempo
     unitPercent,     // 0 to 1, shown as a percentage: the vinyl and envelope controls
     year,            // a year, for example 1960
-    tilt             // "Flat" at zero, otherwise a signed percentage
+    tilt,            // "Flat" at zero, otherwise a signed percentage
+    ratio,           // a compressor's ratio, for example 4.0:1
+    millisecondsFine // a short time: one decimal under 10 ms, so that the attack's shortest times can be read
 };
 
 // One control. A knob's label sits above it, a combo box's label above its box, and a toggle's label is its text.
@@ -62,6 +67,9 @@ struct PanelSpec
     const char* title;                  // shown in capitals in the module's name column; empty for the bottom bar
     const char* ledParameterId;         // the module's ON switch, or nullptr when the module has none
     std::vector<ControlSpec> controls;  // the module's row, from left to right
+    // The stage whose output the unit's VU meter shows. A unit with a meter also has a valve lamp, lit with its ON switch.
+    // Only the MODULES page has them.
+    std::optional<hordak::dsp::MeteredStage> meter = std::nullopt;
 };
 
 // The modules of a page, in reading order from the top unit down.

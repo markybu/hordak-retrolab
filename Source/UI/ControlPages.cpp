@@ -48,4 +48,11 @@ void ControlPages::forEachKnob (const std::function<void (CustomKnob&)>& visit)
     vinyl.forEachKnob (visit);
 }
 
+void ControlPages::refreshMeters (const std::function<float (hordak::dsp::MeteredStage)>& meanSquareOf, double elapsedSeconds)
+{
+    modules.refreshMeters (meanSquareOf, elapsedSeconds);
+    tape.refreshMeters (meanSquareOf, elapsedSeconds);
+    vinyl.refreshMeters (meanSquareOf, elapsedSeconds);
+}
+
 } // namespace hordak::ui

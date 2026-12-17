@@ -150,6 +150,18 @@ namespace hordak::params::id
     inline constexpr const char* delayDrive     = "delayDrive";
     inline constexpr const char* delayMix       = "delayMix";
 
+    // Tape compressor (phase 4e): Module ON first, then Detector, Threshold, Ratio, Attack, Release, Knee, Makeup, Drive and Mix.
+    inline constexpr const char* compOn        = "compOn";
+    inline constexpr const char* compDetector  = "compDetector";
+    inline constexpr const char* compThreshold = "compThreshold";
+    inline constexpr const char* compRatio     = "compRatio";
+    inline constexpr const char* compAttack    = "compAttack";
+    inline constexpr const char* compRelease   = "compRelease";
+    inline constexpr const char* compKnee      = "compKnee";
+    inline constexpr const char* compMakeup    = "compMakeup";
+    inline constexpr const char* compDrive     = "compDrive";
+    inline constexpr const char* compMix       = "compMix";
+
     // Master section (phase 4c): Output Protection, then Global Drive, Global Tone, Master Low Cut and Master High Cut.
     inline constexpr const char* masterProtection = "masterProtection";
     inline constexpr const char* masterDrive      = "masterDrive";

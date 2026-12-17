@@ -38,6 +38,9 @@ public:
     // Visits every knob of the page, for the rings and the tooltips.
     void forEachKnob (const std::function<void (CustomKnob&)>& visit);
 
+    // Moves the VU meters and valve lamps of the units that have them, from the stage levels (see ModuleCard::refreshMeter).
+    void refreshMeters (const std::function<float (hordak::dsp::MeteredStage)>& meanSquareOf, double elapsedSeconds);
+
 private:
     Page page;
     juce::String pageTitle;

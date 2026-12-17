@@ -8,6 +8,7 @@ namespace hordak::ui
 namespace
 {
 namespace id = hordak::params::id;
+namespace dsp = hordak::dsp;
 
 ControlSpec knob (const char* parameterId, const char* label, Format format)
 {
@@ -43,7 +44,7 @@ const std::vector<PanelSpec>& modulesPanels()
             knob (id::noiseFollow, "Follow", Format::percent),
             knob (id::noiseDucking, "Ducking", Format::percent),
             knob (id::noiseTexture, "Texture", Format::percent),
-            knob (id::noiseRandom, "Random", Format::percent) } },
+            knob (id::noiseRandom, "Random", Format::percent) }, dsp::MeteredStage::noise },
 
         { "SATURATION", id::satOn, {
             combo (id::satType, "Type", 2), toggle (id::satBoost, "Boost", 1),
@@ -53,7 +54,7 @@ const std::vector<PanelSpec>& modulesPanels()
             knob (id::satBias, "Bias", Format::percentBipolar),
             knob (id::satHarmonics, "Harmonics", Format::percent),
             knob (id::satMix, "Mix", Format::percent),
-            knob (id::satOutput, "Output", Format::decibel) } },
+            knob (id::satOutput, "Output", Format::decibel) }, dsp::MeteredStage::saturation },
 
         { "DIGITAL", id::digitalOn, {
             combo (id::digitalInterp, "Interp", 1),
@@ -65,13 +66,13 @@ const std::vector<PanelSpec>& modulesPanels()
             knob (id::digitalNoise, "Noise", Format::percent),
             knob (id::digitalTone, "Tone", Format::percent),
             knob (id::digitalArtifacts, "Artifacts", Format::percent),
-            knob (id::digitalMix, "Mix", Format::percent) } },
+            knob (id::digitalMix, "Mix", Format::percent) }, dsp::MeteredStage::digital },
 
         { "CODEC", id::codecOn, {
             knob (id::codecAmount, "Amount", Format::percent),
             knob (id::codecBandwidth, "Bandwidth", Format::percent),
             knob (id::codecSmear, "Smear", Format::percent),
-            knob (id::codecMix, "Mix", Format::percent) } },
+            knob (id::codecMix, "Mix", Format::percent) }, dsp::MeteredStage::codec },
 
         { "PREAMP", id::preampOn, {
             toggle (id::preampInputBoost, "Input Boost", 1),
@@ -79,7 +80,7 @@ const std::vector<PanelSpec>& modulesPanels()
             knob (id::preampTone, "Tone", Format::percent),
             knob (id::preampSaturation, "Saturation", Format::percent),
             knob (id::preampNoise, "Noise", Format::percent),
-            knob (id::preampOutput, "Output", Format::decibel) } },
+            knob (id::preampOutput, "Output", Format::decibel) }, dsp::MeteredStage::preamp },
 
         { "SPACE", id::spaceOn, {
             combo (id::spaceType, "Type", 2),
@@ -92,7 +93,7 @@ const std::vector<PanelSpec>& modulesPanels()
             knob (id::spaceWidth, "Width", Format::percent),
             knob (id::spaceWet, "Wet", Format::percent),
             knob (id::spaceDry, "Dry", Format::percent),
-            knob (id::spaceDucking, "Ducking", Format::percent) } },
+            knob (id::spaceDucking, "Ducking", Format::percent) }, dsp::MeteredStage::space },
 
         // The rack shows the delay after the space. In the sound it comes before the space, so that the reverberation takes
         // its echoes.
@@ -103,7 +104,19 @@ const std::vector<PanelSpec>& modulesPanels()
             knob (id::delayTone, "Tone", Format::percent),
             knob (id::delayWobble, "Wobble", Format::percent),
             knob (id::delayDrive, "Drive", Format::percent),
-            knob (id::delayMix, "Mix", Format::percent) } },
+            knob (id::delayMix, "Mix", Format::percent) }, dsp::MeteredStage::delay },
+
+        // The tape compressor, after the tape filter in the sound and before the master section. It is the last unit, below DELAY.
+        { "COMPRESSOR", id::compOn, {
+            combo (id::compDetector, "Detector", 2),
+            knob (id::compThreshold, "Threshold", Format::decibel),
+            knob (id::compRatio, "Ratio", Format::ratio),
+            knob (id::compAttack, "Attack", Format::millisecondsFine),
+            knob (id::compRelease, "Release", Format::milliseconds),
+            knob (id::compKnee, "Knee", Format::decibel),
+            knob (id::compMakeup, "Makeup", Format::decibel),
+            knob (id::compDrive, "Drive", Format::percent),
+            knob (id::compMix, "Mix", Format::percent) }, dsp::MeteredStage::compressor },
     };
 
     return panels;

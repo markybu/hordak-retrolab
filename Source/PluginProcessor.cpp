@@ -109,6 +109,11 @@ float HordakRetroLabProcessor::takeOutputPeak() noexcept
     return outputPeak.exchange (0.0f, std::memory_order_relaxed);
 }
 
+float HordakRetroLabProcessor::getStageMeanSquare (hordak::dsp::MeteredStage stage) const noexcept
+{
+    return chain.getStageMeanSquare (stage);
+}
+
 float HordakRetroLabProcessor::getHostTempoBpm() const noexcept
 {
     return hostTempoBpm.load (std::memory_order_relaxed);

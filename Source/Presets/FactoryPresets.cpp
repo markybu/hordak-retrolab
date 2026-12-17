@@ -95,6 +95,10 @@ const std::vector<Preset>& factoryPresets()
             { id::tapeFilterOn, 1.0f }, { id::tapeFilterLowPass, 14000.0f }, { id::tapeFilterHighPass, 30.0f },
             { id::analogDrift, 5.0f } } },
 
+        { "Cola de fita", "Analog tape", {
+            { id::compOn, 1.0f }, { id::compThreshold, -20.0f }, { id::compRatio, 3.0f }, { id::compAttack, 15.0f },
+            { id::compRelease, 150.0f }, { id::compKnee, 8.0f }, { id::compMakeup, 3.0f }, { id::compDrive, 25.0f }, { id::compMix, 100.0f } } },
+
         { "Voz de telefone", "Lo-fi", {
             { id::tapeFilterOn, 1.0f }, { id::tapeFilterLowPass, 3400.0f }, { id::tapeFilterHighPass, 300.0f },
             { id::satOn, 1.0f }, { id::satType, 1.0f }, { id::satDrive, 5.0f }, { id::satAmount, 35.0f }, { id::satHarmonics, 40.0f },

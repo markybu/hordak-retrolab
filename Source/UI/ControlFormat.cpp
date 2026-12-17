@@ -64,6 +64,16 @@ juce::String formatValue (Format format, double value)
                 return "Flat";
 
             return signedPercent (value);
+
+        case Format::ratio:
+            return juce::String (value, 1) + ":1";
+
+        case Format::millisecondsFine:
+            // Under 10 ms one decimal is shown, so that a short attack reads as 0.5 ms rather than 1 ms.
+            if (value < 10.0)
+                return juce::String (value, 1) + " ms";
+
+            return juce::String (juce::roundToInt (value)) + " ms";
     }
 
     return {};

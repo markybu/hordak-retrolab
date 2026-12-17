@@ -11,7 +11,7 @@ The screenshots show each control, its label, and the value it displayed. They d
 
 106 controls plus global bypass make **107 parameters**. The earlier architecture document also gave 107, including global bypass, so this list matches the earlier plugin.
 
-Phase 4d adds the ten tape delay parameters, and phase 5 adds 13: the twelve VINYL controls and the envelope follower amount. With them the layout registers **130 parameters**. The delay and these 13 are not on the screenshots, which show only the MODULES and TAPE tabs.
+Phase 4d adds the ten tape delay parameters, and phase 5 adds 13: the twelve VINYL controls and the envelope follower amount. Phase 4e adds the ten tape compressor parameters. With them the layout registers **140 parameters**. The delay, the compressor and these 13 are not on the screenshots, which show only the MODULES and TAPE tabs.
 
 The A and B buttons and the IN/OUT meters on the screenshots are not parameters and are not counted.
 
@@ -43,8 +43,9 @@ The IDs below are new. The earlier IDs are not in the project folder or in the t
 | 4b | 12 | Space (12) |
 | 4c | 8 | Master (5), Magnitude, Dry/Wet, Bypass (3) |
 | 4d | 10 | Tape delay (10). Registered now |
+| 4e | 10 | Tape compressor (10). Registered now |
 | 5 | 13 | Vinyl (12), Envelope follower (1). Registered now |
-| **Total** | **130** | |
+| **Total** | **140** | |
 
 ## Global
 
@@ -411,7 +412,7 @@ The spec gives the names and the shown values of the master controls. Output pro
 - **Output protection:** a stereo-linked limiter with a ceiling of 0 dBFS, 1 ms of lookahead and a release of about 100 ms. The gain falls to the level needed before the peak comes out, and then recovers gradually. When nothing rises above the ceiling, the output is the input delayed by the lookahead, bit for bit. The lookahead is reported as latency whether the protection is on or off, so switching it does not move the delay. The switch fades over 20 ms.
 - **Dry/Wet:** the output is the dry signal plus Wet times the difference between the processed signal and the dry signal. The dry signal is the input after the input gain. It is delayed by the latency of the modules before the mix (684 samples at 48 kHz, including the 336 of the VINYL section added in Phase 5), and it takes the output gain, so changing the output gain changes both parts equally. The mix moves over 20 ms. At 0 % the output is the dry signal, after output protection.
 - **Bypass:** a crossfade over 20 ms, after output protection, to the raw input. That is the input before the input gain, delayed by the whole latency (732 samples at 48 kHz in Phase 5). So Bypass plays the input without the input and output gains. The dry signal of Dry/Wet does take them. The two differ by choice, and the owner should confirm it.
-- **Magnitude:** at 100 % nothing changes. Below 100 %, it moves the intensities of the modules towards their neutral values. It scales the preamp saturation and noise, the noise amount, the mechanics amount, the wow and flutter depths, the wear amount, the saturation amount, the digital and codec amounts, the magnetic loss intensity, the delay mix, the space wet, the master drive and the analog drift. The space dry moves towards 100 %. The tape filter's cutoffs move towards open (20 kHz for the low pass, 20 Hz for the high pass) on a log scale, and its tilt and resonance move towards flat. Input and output gains, the stereo widths, the tape stop, the master tone and cuts, output protection, Dry/Wet, Bypass and the module switches are not scaled. The list is the author's choice, to confirm.
+- **Magnitude:** at 100 % nothing changes. Below 100 %, it moves the intensities of the modules towards their neutral values. It scales the vinyl section's mechanical and electrical noise, wear, dust, scratch, warp and stereo amounts, the preamp saturation and noise, the noise amount, the mechanics amount, the wow and flutter depths, the wear amount, the saturation amount, the digital and codec amounts, the magnetic loss intensity, the delay mix, the compressor's mix, drive and makeup, the space wet, the master drive and the analog drift. The compressor's ratio moves towards 1:1. The space dry moves towards 100 %. The tape filter's cutoffs move towards open (20 kHz for the low pass, 20 Hz for the high pass) on a log scale, and its tilt and resonance move towards flat. Input and output gains, the stereo widths, the vinyl year, RPM, Spin Down and gains, the tape stop, the master tone and cuts, output protection, Dry/Wet, Bypass and the module switches are not scaled. The list is the author's choice, to confirm.
 - **Latency:** in Phase 4c the plugin reported 396 samples at 48 kHz: 240 from wow and flutter, 96 from tape stop, 6 from saturation, 6 from master drive, and 48 from output protection. Phase 5 adds the 336 of the VINYL section, so the plugin now reports 732.
 
 ## Delay (phase 4d)
@@ -446,6 +447,42 @@ Not on the screenshots: the DELAY module comes from the owner's test notes of 20
 - **Latency:** zero. The echoes come after the dry sound, and nothing is held back to line them up.
 - **Magnitude:** scales the Mix, as it scales the space wet. At 100 % nothing changes.
 
+## Compressor (phase 4e)
+
+Not on the screenshots: the COMPRESSOR is the eighth unit of MODULES, below DELAY. Registered in `ParameterLayout`: 10 parameters. It sits after the tape filter and before the master section, and it adds no latency. The defaults and ranges are the author's, to be confirmed by listening.
+
+| Control | ID | Type | Default | Range | Notes |
+|---|---|---|---|---|---|
+| Module ON | `compOn` | bool | off | off, on | Starts the compressor. Turning it on starts the detector and the gain from rest |
+| Detector | `compDetector` | choice | RMS | RMS, Peak | See [Choice options](#choice-options) |
+| Threshold | `compThreshold` | float, dB | −18 dB | −40 to 0 dB | The level above which the gain comes down |
+| Ratio | `compRatio` | float, :1 | 4.0:1 | 1:1 to 10:1 | How far the level may rise above the threshold, for each dB it is over |
+| Attack | `compAttack` | float, ms | 10 ms | 0.5 to 100 ms | How fast the gain comes down. The skew puts the geometric middle, 7.1 ms, at the centre of the knob |
+| Release | `compRelease` | float, ms | 200 ms | 20 to 1000 ms | How fast the gain comes back up |
+| Knee | `compKnee` | float, dB | 6 dB | 0 to 12 dB | The width of the soft knee, centred on the threshold. 0 is a hard knee |
+| Makeup | `compMakeup` | float, dB | 0 dB | 0 to 24 dB | Gain after the compression, to make up the level it took away |
+| Drive | `compDrive` | float, % | 20 % | 0 to 100 % | Tape saturation after the gain and the makeup. At 0 % it is off |
+| Mix | `compMix` | float, % | 100 % | 0 to 100 % | The compressed signal over the dry one. Below 100 % is parallel compression |
+
+- **Detector.** RMS averages the power of both channels over about 10 ms, so it follows the body of the sound. Peak takes each new peak at once and lets go of it over about 10 ms, so it follows the transients. Both channels are measured together and share one gain, so the stereo image does not move.
+- **Gain curve.** The knee is quadratic and centred on the threshold. Above it, the output rises 1 dB for every `ratio` dB of input over the threshold. Inside it, the curve bends between the two, so the gain changes smoothly into and out of the knee.
+- **Attack and release.** The gain falls with the Attack time and rises with the Release time, as one-pole smoothing: each time is the time constant.
+- **Makeup and Mix.** Both move over about 20 ms, as the other mixes do.
+- **Drive.** A tanh soft clip: the output is tanh(d × x) / d, with d = 1 + 2 × Drive. It is linear for small levels and bounded for large ones.
+- **Latency:** zero. There is no look-ahead.
+- **Magnitude:** below 100 %, it scales the Mix, the Drive and the Makeup, and moves the Ratio towards 1:1 (ratio = 1 + (ratio − 1) × Magnitude). At 0 % there is no compression, and the Mix, Drive and Makeup are off.
+- **Tests:** `Tests/CompressorTests.cpp`, 11 sections.
+
+## Meters (phase 4e)
+
+Nothing here is a parameter. The MODULES page has a VU meter and a valve lamp on each of its eight units.
+
+- **Stage levels.** Each metered stage keeps the mean square of its output, averaged over about 30 ms: preamp, noise, saturation, digital, codec, delay, space and compressor (`Source/DSP/StageLevels.*`). The chain writes each one once per block, and the interface reads them at 30 Hz.
+- **VU meter.** Zero VU is −18 dBFS RMS. The scale runs from −20 to +6 VU, with marks at −20, −10, −5, 0, +3 and +6, and the red zone is 0 to +6 VU. The needle has a time constant of 65 ms, so it reaches 99 % of a step in about 300 ms. When its module is off, the needle rests at −20 VU and the face is dimmer.
+- **Valve lamp.** It sits on the top row of the name column, beside the module's ON switch. The glow comes up with a time constant of 0.2 s (nearly full in about a second) and goes down with 0.12 s (nearly dark in about half a second). It reads the ON parameter, so it follows the parameter at once. When the module is off the glass is dark and smoky; when it is on, the glass glows amber with a bright filament line.
+- **Layout.** A unit with a meter has a wider name column, then a rule, and the VU meter at the right end, 1.04 times the unit's height wide. TAPE and VINYL units have neither.
+- **Tests:** `Tests/MeterTests.cpp`, 6 sections, and the MODULES checks in `Tests/UiTests.cpp`.
+
 ## Vinyl (phase 5)
 
 Not on the screenshots: the VINYL tab comes from the Phase 5 brief. Registered in `ParameterLayout`: 12 parameters. The ranges are proposed, and the readings are the author's, to be confirmed by listening. The 0 to 1 controls are shown as percent; the stored value is 0 to 1.
@@ -471,7 +508,7 @@ Not on the screenshots: the VINYL tab comes from the Phase 5 brief. Registered i
 - **Year and RPM:** the bandwidth of the record. The top end runs from 4 kHz (1920) to 20 kHz (2020), and the bass rolloff from 120 Hz to 20 Hz, both on a log scale. RPM scales them: the top end × 1.0, × 1.2 and × 1.5 at 33, 45 and 78 RPM; the bass rolloff × 1.0, × 0.8 and × 0.5. These readings are the author's.
 - **Spin Down:** the switch is latching. On: the turntable stops over 4 s (two bars at 120 BPM), with a cosine speed curve, so the pitch falls smoothly. Off: it restarts over 0.5 s. The output fades only as the speed reaches zero. It is not a hold-to-stop control, and it is not a volume fade.
 - **Stereo:** at 0 % the channels are untouched, bit for bit.
-- **Magnitude:** does not scale the VINYL section. It is not in the Phase 4c list.
+- **Magnitude:** scales the Mech Noise, Elec Noise, Wear, Dust, Scratch, Warp and Stereo amounts, as the Phase 4c notes list. Year, RPM, Spin Down and the gains are not scaled. An earlier note said that Magnitude did not touch this section; the code does (`withMagnitude` in `Source/DSP/SignalChain.cpp`).
 - **Defaults and latency:** every VINYL control is at its neutral value. The section then does no DSP, but it still delays the signal by its 336 samples at 48 kHz. The plugin therefore reports 732 samples of latency even with the section unused.
 
 ## Envelope follower (phase 5)
@@ -494,7 +531,7 @@ These come from the owner's first test on Windows.
 - **Bandwidth starts at 60 % (was 100 %).** At 100 % the lowpass is bypassed, so Amount did nothing. At 60 % the codec is heard as soon as it is switched on.
 - **These two defaults are a change to the proposals above.** The owner can put either back in `Source/Parameters/ParameterLayout.cpp`.
 - **Modulation rings:** a ring pulses only while its modulation rate is 2 Hz or less. A faster ring, such as Flutter at its 9 Hz default, is drawn steady. Before, it pulsed at its own rate, so the Flutter knob seemed to blink.
-- **Factory presets:** a browser in the top bar lists seventeen presets: Clean / Default; Master; Guitarra, Violão, Baixo and Vocal; 50s, 60s and 70s analog tape; Voz de telefone, Rádio AM, Fita gasta, Gravador 8 pistas and Vinil antigo (Lo-fi); and Eco 60s, Eco 70s and Dub (Delay). The last eight presets and Clean / Default were added on 2026-12-16. The values are in `Source/Presets/FactoryPresets.cpp`. Loading a preset sets its values and puts every other sound control back at its default. Bypass, Magnitude and Dry/Wet are kept. The values are starting points, set by ear, and nobody has listened to them yet.
+- **Factory presets:** a browser in the top bar lists eighteen presets: Clean / Default; Master; Guitarra, Violão, Baixo and Vocal; 50s, 60s and 70s analog tape, and Cola de fita; Voz de telefone, Rádio AM, Fita gasta, Gravador 8 pistas and Vinil antigo (Lo-fi); and Eco 60s, Eco 70s and Dub (Delay). The last eight presets and Clean / Default were added on 2026-12-16, and Cola de fita on 2026-12-17, with the compressor. The values are in `Source/Presets/FactoryPresets.cpp`. Loading a preset sets its values and puts every other sound control back at its default. Bypass, Magnitude and Dry/Wet are kept. The values are starting points, set by ear, and nobody has listened to them yet.
 
 ## Choice options
 
@@ -510,10 +547,11 @@ Options from the spec are listed in full. Where the spec gives none, only the va
 - **vinylRPM** (3, Phase 5 brief): 33 RPM (default), 45 RPM, 78 RPM.
 - **delayType** (3, phase 4d): 60s (default), 70s, Dub.
 - **delayDivision** (6, phase 4d): 1/16, 1/8, 1/8 dotted, 1/4 (default), 1/4 dotted, 1/2. In beats: 0.25, 0.5, 0.75, 1, 1.5 and 2.
+- **compDetector** (2, phase 4e): RMS (default) or Peak. RMS averages the power over about 10 ms; Peak follows each new peak at once.
 
 ## Spec and screenshots: differences
 
-These are not decided here. Each one is recorded so the owner can choose. The screenshot is the reference for the 107 parameters above. The 13 added in Phase 5 are not on the screenshots.
+These are not decided here. Each one is recorded so the owner can choose. The screenshot is the reference for the 107 parameters above. The 13 added in Phase 5, and the 10 of the compressor (phase 4e), are not on the screenshots.
 
 **In the spec, not on the screenshots (not registered):**
 

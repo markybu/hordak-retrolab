@@ -4,18 +4,18 @@
 
 ```
 INPUT → PREAMP → NOISE → TAPE MECHANICS → WOW/FLUTTER → DISTORT → DIGITAL
-      → MAGNETIC/LOSS → DELAY → SPACE → FILTER → OUTPUT
+      → MAGNETIC/LOSS → DELAY → SPACE → FILTER → COMPRESSOR → OUTPUT
 ```
 
 Global sections wrap the chain: MAGNITUDE, DRY/WET, input and output gain, stereo width, global drive, analog drift, global tone, and master low and high cut. TAPE STOP and TAPE WEAR are dedicated tape-section processors. Each module has its own ON/OFF, amount control and processor.
 
 Modules are independent processors behind one interface. The chain order is stored as data, so reordering later does not require rewriting the DSP engine.
 
-This section is the target design. In code today (Phase 5), these run in one fixed order:
+This section is the target design. In code today, these run in one fixed order:
 
 ```
 INPUT GAIN → VINYL → PREAMP → NOISE (Pre) → MECHANICS → WOW/FLUTTER → STEREO → WEAR → TAPE STOP → SATURATION → DIGITAL → CODEC
-           → MAGNETIC LOSS → DELAY → SPACE → TAPE FILTER → MASTER (drive, tone, low cut, high cut) → OUTPUT GAIN → NOISE (Post)
+           → MAGNETIC LOSS → DELAY → SPACE → TAPE FILTER → COMPRESSOR → MASTER (drive, tone, low cut, high cut) → OUTPUT GAIN → NOISE (Post)
            → ANALOG DRIFT → GLOBAL STEREO WIDTH → DRY/WET MIX → OUTPUT PROTECTION → BYPASS
 ```
 
@@ -25,9 +25,10 @@ INPUT GAIN → VINYL → PREAMP → NOISE (Pre) → MECHANICS → WOW/FLUTTER �
   vinyl gains change only the wet level.
 - The tape stop (phase 3c) sits after the tape wear and before the saturation. The magnetic loss (phase 4a) sits after the codec,
   then the delay (phase 4d), then space (phase 4b), then the tape filter (phase 4a).
-- The master section (phase 4c) sits after the tape filter and before the output gain. Output protection (phase 4c) comes after the
+- The tape compressor (phase 4e) sits after the tape filter and before the master section. It adds no latency.
+- The master section (phase 4c) sits after the compressor and before the output gain. Output protection (phase 4c) comes after the
   Dry/Wet mix, and Bypass is last. The Dry/Wet dry signal is copied after the input gain and takes the output gain. Bypass plays the
-  raw input, with neither gain. Magnitude changes a copy of the settings before the modules see them. It does not change the vinyl section.
+  raw input, with neither gain. Magnitude changes a copy of the settings before the modules see them. It also scales the vinyl section's noise, wear, dust, scratch, warp and stereo amounts.
 - The envelope follower (phase 5) reads the input level, with an attack of 5 ms and a release of 200 ms. It ducks the wet share of
   the Dry/Wet mix and the noise amount by (1 − depth × envelope). At depth 0 nothing changes.
 
@@ -63,6 +64,8 @@ Hordak-RetroLab/
 │   │   ├── SpaceReverb.h/.cpp      space: a Freeverb-style reverberator with seven types (a ModuleBase)
 │   │   ├── TapeDelay.h/.cpp        tape delay: three voices (60s, 70s, Dub), tempo sync, the repeats fed back (a ModuleBase)
 │   │   ├── TapeFilter.h/.cpp       high pass and low pass with resonance, and a tilt (a ModuleBase)
+│   │   ├── TapeCompressor.h/.cpp   tape compressor: RMS or peak detector, soft knee, makeup, tape drive and mix (a ModuleBase)
+│   │   ├── StageLevels.h/.cpp      the output level of each metered stage, averaged over about 30 ms, for the VU meters (not a ModuleBase)
 │   │   ├── AnalogDrift.h/.cpp      slow level and tone drift, with no ON switch (not a ModuleBase)
 │   │   ├── MasterSection.h/.cpp    master: drive, tone, low and high cut (not a ModuleBase: no ON switch)
 │   │   ├── OutputProtection.h/.cpp stereo-linked lookahead limiter at 0 dBFS (not a ModuleBase: no ON switch)
@@ -70,7 +73,7 @@ Hordak-RetroLab/
 │   │                               Bypass and Magnitude
 │   ├── Parameters/
 │   │   ├── ParameterIDs.h          parameter ID strings (hordak::params::id)
-│   │   ├── ParameterLayout.h/.cpp  createLayout(): the APVTS parameter list (130 parameters)
+│   │   ├── ParameterLayout.h/.cpp  createLayout(): the APVTS parameter list (140 parameters)
 │   │   ├── ParameterCache.h/.cpp   atomic reads of parameter values for processBlock
 │   │   └── PluginState.h/.cpp      the saved state (hordak::state): parameters, the A and B snapshots, the active slot, the MIDI
 │   │                               assignments; morphParameters
@@ -80,7 +83,9 @@ Hordak-RetroLab/
 │       │                           MidiLearnTarget, the interface the knobs talk to
 │       ├── ControlLayout.h/.cpp    what each page shows: its modules, each with its controls in one row (data only)
 │       ├── ControlFormat.h/.cpp    the text shown for each value
-│       ├── ModuleCard.h/.cpp       one module, a rack unit: its name and ON switch at the left, its controls in one row
+│       ├── ModuleCard.h/.cpp       one module, a rack unit: its name and ON switch at the left, its controls in one row, and on MODULES a valve lamp and a VU meter
+│       ├── VuMeter.h/.cpp           the VU meter of a MODULES unit: a cream face and a needle with 65 ms ballistics (a Component)
+│       ├── ValveLamp.h/.cpp         the valve lamp beside a MODULES unit's ON switch: it warms up and cools down (a Component)
 │       ├── PanelBase.h/.cpp        a page: its eight units (the modules, then blank panels, or a component that fills the units left over), dimmed when bypassed, the page background
 │       ├── RackFaceplate.h/.cpp    the rack look of the units, the global bar and the blank panels: the metal, the brushed texture, the ears and screws, for one unit or a block of units
 │       ├── RackLayout.h            the rack's sizes, from the window width: a unit's height (1.75 inch), the meters, the tabs, the window height (header only)
@@ -108,6 +113,8 @@ Hordak-RetroLab/
 │   ├── TapeFilterTests.cpp         HordakTests: the tape filter
 │   ├── SpaceReverbTests.cpp        HordakTests: the space reverb
 │   ├── TapeDelayTests.cpp          HordakTests: the tape delay
+│   ├── CompressorTests.cpp         HordakTests: the tape compressor
+│   ├── MeterTests.cpp              HordakTests: the stage levels, the VU meter and the valve lamp
 │   ├── MasterTests.cpp             HordakTests: the master section and output protection
 │   ├── GlobalControlsTests.cpp     HordakTests: Dry/Wet, Bypass, Magnitude and protection in the whole chain
 │   ├── PlaybackTests.cpp           HordakTests: wow and flutter, the stereo module, the global width, analog drift
@@ -119,14 +126,14 @@ Hordak-RetroLab/
 ├── Scripts/
 │   └── backup.sh                   zip backup of the repository, including .git
 ├── Docs/
-│   ├── PARAMETERS.md               parameter reference: 130 parameters, proposed IDs and ranges
+│   ├── PARAMETERS.md               parameter reference: 140 parameters, proposed IDs and ranges
 │   └── reference/                  the earlier plugin's MODULES and TAPE screenshots
 ├── .github/workflows/build.yml     GitHub Actions: Windows build on each push to main, macOS on demand; unit tests; plugin kept as a download
 ├── ThirdParty/JUCE/                optional JUCE checkout (git-ignored)
 └── build/                          build output (git-ignored, left out of backups)
 ```
 
-`Source/Presets/` holds the factory presets (phase 7): `FactoryPresets.h/.cpp`, with the seventeen presets (Clean / Default first, then the groups Master, Instruments, Analog tape, Lo-fi and Delay) and `applyPreset`, which loads one.
+`Source/Presets/` holds the factory presets (phase 7): `FactoryPresets.h/.cpp`, with the eighteen presets (Clean / Default first, then the groups Master, Instruments, Analog tape, Lo-fi and Delay; Cola de fita is the last of the Analog tape group) and `applyPreset`, which loads one.
 
 Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and `hordak::ui`. The generated `JuceHeader.h` has
 `using namespace juce;`, so a bare `dsp` would clash with `juce::dsp`.
@@ -140,7 +147,7 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
   the one the rack needs at its width: 1043 px at the 1200 px design width.
 - In the Standalone app only, the timer also gives the window its icon (the 256 px logo) once the window exists. A plugin inside a
   host leaves the host's window alone.
-- A timer at 30 Hz pushes the meter peaks into the meters, sets the dim state of the pages from BYPASS, refreshes the top bar, the
+- A timer at 30 Hz pushes the meter peaks into the meters, moves the VU needles and valve lamps of the MODULES page from the stage levels, sets the dim state of the pages from BYPASS, refreshes the top bar, the
   footer and the knobs' tooltips, and gives each modulated knob its pulse rate from the DSP.
 - Each page is a `PanelBase` of eight rack units. A unit is 1.75 inch (44.45 mm) high over the 19-inch (482.6 mm) width of the rack,
   so its height follows the rack's width. A module fills one unit, the units left over are blank panels, and a module's controls
@@ -166,6 +173,7 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
 - MIDI learn and the meters talk to the interface through atomics. `processBlock` writes `learningIndex`, `controllerTargets` (one
   slot per controller), `inputPeak`, `outputPeak` and `modulationRates`, and the editor's timer reads them. A controller message
   sets its parameter with `setValueNotifyingHost`. The parameters it can reach are fixed in an array at construction.
+- The stage levels of the VU meters are atomics too: the chain writes one per metered stage in each block (`StageLevels`), and the editor's timer reads them through `getStageMeanSquare()`.
 - The morph and the snapshot copies run on the message thread. They write the parameters from the stored snapshots. The audio
   thread reads only the parameters, never the snapshots.
 
@@ -178,6 +186,7 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
   twelve space parameters (99), and phase 4c adds the eight master, protection, dry/wet, bypass and magnitude parameters (107).
 - Phase 4d adds the ten tape delay parameters (117).
 - Phase 5 adds the twelve vinyl parameters and the envelope follower amount: 130 in all.
+- Phase 4e adds the ten tape compressor parameters: 140 in all.
 - The state is written as XML and read back from it. The root is `HORDAK_STATE`. It holds `PARAMETERS` (the APVTS state), two
   `SNAPSHOT` elements for A and B (each with its own `PARAMETERS`), the active slot, and `MIDI_CC` with one `ASSIGN` element per
   controller assignment. A file whose root is `PARAMETERS`, the form used before Phase 5, is read as parameters only. The new
@@ -207,6 +216,8 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
 | Tape stop (buffered) | `Source/DSP/TapeStop.*` | 3c (done) |
 | Space (reverb) | `Source/DSP/SpaceReverb.*` | 4b (done) |
 | Tape delay (60s, 70s, Dub; tempo sync) | `Source/DSP/TapeDelay.*` | 4d (done) |
+| Tape compressor (RMS or peak detector, soft knee) | `Source/DSP/TapeCompressor.*` | 4e (done) |
+| VU meters, valve lamps and stage levels | `Source/DSP/StageLevels.*`, `Source/UI/VuMeter.*`, `Source/UI/ValveLamp.*` | 4e (done) |
 | Magnetic / loss | `Source/DSP/MagneticLoss.*` | 4a (done) |
 | Tape filter | `Source/DSP/TapeFilter.*` | 4a (done) |
 | Master section (drive, tone, cuts) | `Source/DSP/MasterSection.*` | 4c (done) |

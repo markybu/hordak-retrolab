@@ -90,4 +90,10 @@ void PanelBase::forEachKnob (const std::function<void (CustomKnob&)>& visit)
         card->forEachKnob (visit);
 }
 
+void PanelBase::refreshMeters (const std::function<float (hordak::dsp::MeteredStage)>& meanSquareOf, double elapsedSeconds)
+{
+    for (auto& card : cards)
+        card->refreshMeter (meanSquareOf, elapsedSeconds);
+}
+
 } // namespace hordak::ui

@@ -9,6 +9,7 @@
 #include "../DSP/TapeStop.h"
 #include "../DSP/SpaceReverb.h"
 #include "../DSP/TapeDelay.h"
+#include "../DSP/TapeCompressor.h"
 
 #include <cmath>
 #include <cstddef>
@@ -75,6 +76,12 @@ namespace
 
     static_assert (std::size (delayDivisionNames) == static_cast<std::size_t> (dsp::tapeDelayDivisionCount),
                    "the choice list must match dsp::tapeDelayDivisionCount");
+
+    // The compressor's detector, in the order of dsp::CompressorDetector. RMS is the default.
+    constexpr const char* const compressorDetectorNames[] { "RMS", "Peak" };
+
+    static_assert (std::size (compressorDetectorNames) == static_cast<std::size_t> (dsp::CompressorDetector::count),
+                   "the choice list must match dsp::CompressorDetector");
 
     juce::ParameterID makeID (const char* identifier)
     {
@@ -183,6 +190,18 @@ namespace
 
         return std::make_unique<juce::AudioParameterFloat> (makeID (identifier), name, range, defaultHz,
                                                             juce::AudioParameterFloatAttributes().withLabel ("Hz"));
+    }
+
+    // A time in milliseconds between two limits. The skew puts the geometric middle of the range at the knob's centre, so the short
+    // times have room on the knob.
+    std::unique_ptr<juce::AudioParameterFloat> makeMillisecondsParameter (const char* identifier, const char* name,
+                                                                          float minMs, float maxMs, float defaultMs)
+    {
+        juce::NormalisableRange<float> range (minMs, maxMs);
+        range.setSkewForCentre (std::sqrt (minMs * maxMs));
+
+        return std::make_unique<juce::AudioParameterFloat> (makeID (identifier), name, range, defaultMs,
+                                                            juce::AudioParameterFloatAttributes().withLabel ("ms"));
     }
 }
 
@@ -335,6 +354,19 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (makePercentParameter (id::delayWobble, "Delay Wobble", 20.0f));
     layout.add (makePercentParameter (id::delayDrive, "Delay Drive", 25.0f));
     layout.add (makePercentParameter (id::delayMix, "Delay Mix", 35.0f));
+
+    // Tape compressor (phase 4e): after the tape filter, before the master section. Its defaults keep it off, so a sound that does not
+    // use it does not change. The ratio runs from 1:1 (no compression) to 10:1; the times run on a skewed scale.
+    layout.add (makeToggleParameter (id::compOn, "Compressor On", false));
+    layout.add (makeChoiceParameter (id::compDetector, "Compressor Detector", toStringArray (compressorDetectorNames), 0));
+    layout.add (makeDecibelParameter (id::compThreshold, "Compressor Threshold", -40.0f, 0.0f, -18.0f));
+    layout.add (makeRangeParameter (id::compRatio, "Compressor Ratio", 1.0f, 10.0f, 0.01f, 4.0f, ":1"));
+    layout.add (makeMillisecondsParameter (id::compAttack, "Compressor Attack", 0.5f, 100.0f, 10.0f));
+    layout.add (makeMillisecondsParameter (id::compRelease, "Compressor Release", 20.0f, 1000.0f, 200.0f));
+    layout.add (makeDecibelParameter (id::compKnee, "Compressor Knee", 0.0f, 12.0f, 6.0f));
+    layout.add (makeDecibelParameter (id::compMakeup, "Compressor Makeup", 0.0f, 24.0f, 0.0f));
+    layout.add (makePercentParameter (id::compDrive, "Compressor Drive", 20.0f));
+    layout.add (makePercentParameter (id::compMix, "Compressor Mix", 100.0f));
 
     // Master section (phase 4c). Output Protection is on by default. The cut ranges are proposed (Docs/PARAMETERS.md).
     layout.add (makeToggleParameter (id::masterProtection, "Output Protection", true));

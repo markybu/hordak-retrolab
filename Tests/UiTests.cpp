@@ -1,4 +1,4 @@
-// Unit tests for the interface's data and logic (phase 5): the layout shows each of the 130 parameters once, every control
+// Unit tests for the interface's data and logic (phase 5): the layout shows each of the 140 parameters once, every control
 // has the parameter type it needs, each module fits its rack unit, the value text matches the screenshots, the A and B slots
 // keep separate settings, and
 // the meters jump up and fall at their set rate. The window itself is checked by eye, against Docs/reference.
@@ -149,18 +149,18 @@ public:
 
     void runTest() override
     {
-        beginTest ("the interface shows each of the 130 parameters exactly once");
+        beginTest ("the interface shows each of the 140 parameters exactly once");
         {
             const auto ids = interfaceIds();
             const std::set<std::string> unique (ids.begin(), ids.end());
 
-            expectEquals (static_cast<int> (ids.size()), 130, "the pages, the bottom bar and Bypass");
+            expectEquals (static_cast<int> (ids.size()), 140, "the pages, the bottom bar and Bypass");
             expectEquals (static_cast<int> (unique.size()), static_cast<int> (ids.size()), "no ID appears twice");
 
             UiTestHost host;
             juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", hordak::params::createLayout());
 
-            expectEquals (host.getParameters().size(), 130, "the layout registers 130 parameters");
+            expectEquals (host.getParameters().size(), 140, "the layout registers 140 parameters");
 
             for (const auto& id : ids)
                 expect (apvts.getParameter (juce::String (id)) != nullptr, juce::String (id) + " is in the layout");
@@ -193,9 +193,9 @@ public:
                     "Bypass is a toggle");
         }
 
-        beginTest ("the pages have their modules: seven on MODULES, eight on TAPE, two on VINYL, and each fits its rack");
+        beginTest ("the pages have their modules: eight on MODULES, eight on TAPE, two on VINYL, and each fits its rack");
         {
-            expectEquals (static_cast<int> (hordak::ui::panelsOf (Page::modules).size()), 7);
+            expectEquals (static_cast<int> (hordak::ui::panelsOf (Page::modules).size()), 8);
             expectEquals (static_cast<int> (hordak::ui::panelsOf (Page::tape).size()), 8);
             expectEquals (static_cast<int> (hordak::ui::panelsOf (Page::vinyl).size()), 2, "SURFACE and RECORD");
             expectEquals (static_cast<int> (hordak::ui::globalControls().size()), 7);
@@ -271,6 +271,103 @@ public:
             }
         }
 
+        beginTest ("each MODULES unit has a valve lamp and a VU meter, and the TAPE and VINYL units have neither");
+        {
+            UiTestHost host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", hordak::params::createLayout());
+            NoMidi midi;
+
+            for (const auto& spec : hordak::ui::panelsOf (Page::modules))
+            {
+                hordak::ui::ModuleCard card (apvts, spec, Page::modules, midi);
+                expect (card.hasMeter(), juce::String (spec.title) + " has a VU meter and a valve lamp");
+            }
+
+            for (const auto page : { Page::tape, Page::vinyl })
+            {
+                for (const auto& spec : hordak::ui::panelsOf (page))
+                {
+                    hordak::ui::ModuleCard card (apvts, spec, page, midi);
+                    expect (! card.hasMeter(), juce::String (spec.title) + " has no VU meter");
+                }
+            }
+        }
+
+        beginTest ("the valve lamp and the VU meter follow their module's ON switch and its own stage level");
+        {
+            UiTestHost host;
+            juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", hordak::params::createLayout());
+            NoMidi midi;
+
+            // A copy of the page's units, so that the pointers to DELAY and SPACE stay valid for the whole test.
+            const auto modules = hordak::ui::panelsOf (Page::modules);
+            const hordak::ui::PanelSpec* delaySpec = nullptr;
+            const hordak::ui::PanelSpec* spaceSpec = nullptr;
+
+            for (const auto& spec : modules)
+            {
+                if (spec.meter == hordak::dsp::MeteredStage::delay)
+                    delaySpec = &spec;
+                else if (spec.meter == hordak::dsp::MeteredStage::space)
+                    spaceSpec = &spec;
+            }
+
+            expect (delaySpec != nullptr && spaceSpec != nullptr, "DELAY and SPACE have VU meters on MODULES");
+
+            if (delaySpec != nullptr && spaceSpec != nullptr)
+            {
+                const auto rackWidth = hordak::ui::rack::rackWidthFor (1200);
+                const auto unitHeight = hordak::ui::rack::unitHeightFor (rackWidth);
+
+                hordak::ui::ModuleCard delayCard (apvts, *delaySpec, Page::modules, midi);
+                hordak::ui::ModuleCard spaceCard (apvts, *spaceSpec, Page::modules, midi);
+                delayCard.setBounds (0, 0, rackWidth, unitHeight);
+                spaceCard.setBounds (0, 0, rackWidth, unitHeight);
+
+                auto* delaySwitch = apvts.getParameter (delaySpec->ledParameterId);
+                auto* spaceSwitch = apvts.getParameter (spaceSpec->ledParameterId);
+
+                // Only the delay's stage has a level: a steady 0 VU, which is a mean square of 10^-1.8 (0 VU is -18 dBFS).
+                const auto delayLevel = [] (hordak::dsp::MeteredStage stage)
+                {
+                    return stage == hordak::dsp::MeteredStage::delay ? 0.0158489f : 0.0f;
+                };
+
+                const auto runTicks = [&] (int ticks)
+                {
+                    for (int tick = 0; tick < ticks; ++tick)
+                    {
+                        delayCard.refreshMeter (delayLevel, 1.0 / 30.0);
+                        spaceCard.refreshMeter (delayLevel, 1.0 / 30.0);
+                    }
+                };
+
+                // Off: the valve is dark, and the needle rests at the bottom of the scale whatever the level.
+                runTicks (30);
+                expect (! delayCard.isSwitchedOn(), "a unit is switched off until its ON switch is pressed");
+                expectWithinAbsoluteError (delayCard.getNeedleVu(), -20.0f, 0.01f, "off, the needle rests at -20 VU");
+                expect (delayCard.getValveGlow() < 0.001f, "off, the valve is dark");
+
+                // On: the needle rises to 0 VU, and the valve lights.
+                delaySwitch->setValueNotifyingHost (1.0f);
+                spaceSwitch->setValueNotifyingHost (1.0f);
+                runTicks (30);
+                expect (delayCard.isSwitchedOn(), "the ON switch lights the unit");
+                expectWithinAbsoluteError (delayCard.getNeedleVu(), 0.0f, 0.05f, "on, a 0 VU level reads 0 VU");
+                expect (delayCard.getValveGlow() > 0.9f, "on, the valve lights up");
+
+                // SPACE has no level in this test, so its meter stays at the bottom: each meter reads its own stage.
+                expectWithinAbsoluteError (spaceCard.getNeedleVu(), -20.0f, 0.01f, "SPACE reads only the space stage");
+
+                // Off again: the valve cools to dark, and the needle falls back.
+                delaySwitch->setValueNotifyingHost (0.0f);
+                runTicks (30);
+                expect (! delayCard.isSwitchedOn(), "the ON switch darkens the unit again");
+                expect (delayCard.getValveGlow() < 0.01f, "off again, the valve cools to dark");
+                expectWithinAbsoluteError (delayCard.getNeedleVu(), -20.0f, 0.01f, "off again, the needle falls to -20 VU");
+            }
+        }
+
         beginTest ("the value text matches the screenshots");
         {
             const auto check = [this] (Format format, double value, const char* expected)
@@ -298,6 +395,10 @@ public:
             check (Format::hertzOneDecimal, 9.0, "9.0 Hz");
             check (Format::kiloHertzRate, 48.0, "48.0 kHz");
             check (Format::milliseconds, 10.0, "10 ms");
+            check (Format::millisecondsFine, 0.5, "0.5 ms");
+            check (Format::millisecondsFine, 10.0, "10 ms");
+            check (Format::millisecondsFine, 200.0, "200 ms");
+            check (Format::ratio, 4.0, "4.0:1");
             check (Format::bits, 16.0, "16 bit");
             check (Format::bpm, 120.0, "120 BPM");
             check (Format::tilt, 0.0, "Flat");

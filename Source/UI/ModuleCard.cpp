@@ -11,26 +11,41 @@ namespace
 {
 
 // The parts of a unit, from its size: the ears, the name column at the left, the rule between the name and the controls, and
-// the controls row at the right. Painting and layout both use these, so they agree.
+// the controls row. A unit with a meter has a wider name column, for the valve beside the ON switch, and a column at its right end
+// for the VU meter. Painting and layout both use these, so they agree.
 struct UnitLayout
 {
     float ruleX = 0.0f;
     juce::Rectangle<float> name;
     juce::Rectangle<float> controls;
+    float instrumentRuleX = 0.0f;       // the rule before the VU meter; only on a unit with a meter
+    juce::Rectangle<float> instrument;  // the VU meter's column; only on a unit with a meter
 };
 
-UnitLayout unitLayoutFor (float width, float height)
+UnitLayout unitLayoutFor (float width, float height, bool metered)
 {
     const auto ear = rack::earWidthFor (width);
     const auto gap = width * 0.008f;
-    const auto ruleX = ear + width * 0.095f;
     const auto top = height * 0.09f;
     const auto bottom = height * 0.91f;
 
     UnitLayout layout;
-    layout.ruleX = ruleX;
-    layout.name = juce::Rectangle<float>::leftTopRightBottom (ear + gap, top, ruleX - gap, bottom);
-    layout.controls = juce::Rectangle<float>::leftTopRightBottom (ruleX + gap, top, width - ear - gap, bottom);
+    layout.ruleX = ear + width * (metered ? 0.115f : 0.095f);
+    layout.name = juce::Rectangle<float>::leftTopRightBottom (ear + gap, top, layout.ruleX - gap, bottom);
+
+    if (! metered)
+    {
+        layout.controls = juce::Rectangle<float>::leftTopRightBottom (layout.ruleX + gap, top, width - ear - gap, bottom);
+        return layout;
+    }
+
+    // The VU meter's column is 1.04 times as wide as the unit is high, at the right end of the unit, inside the ear.
+    const auto instrumentRight = width - ear - gap;
+    const auto instrumentLeft = instrumentRight - height * 1.04f;
+
+    layout.instrumentRuleX = instrumentLeft - gap;
+    layout.instrument = juce::Rectangle<float>::leftTopRightBottom (instrumentLeft, top, instrumentRight, bottom);
+    layout.controls = juce::Rectangle<float>::leftTopRightBottom (layout.ruleX + gap, top, layout.instrumentRuleX - gap, bottom);
     return layout;
 }
 
@@ -39,7 +54,8 @@ UnitLayout unitLayoutFor (float width, float height)
 //==============================================================================
 ModuleCard::ModuleCard (juce::AudioProcessorValueTreeState& apvts, const PanelSpec& spec, Page pageToShow, MidiLearnTarget& midi)
     : title (spec.title),
-      page (pageToShow)
+      page (pageToShow),
+      meterStage (spec.meter)
 {
     for (const auto& controlSpec : spec.controls)
     {
@@ -120,6 +136,15 @@ ModuleCard::ModuleCard (juce::AudioProcessorValueTreeState& apvts, const PanelSp
         led->setAccent (accentFor (pageToShow));
         addAndMakeVisible (*led);
         ledAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (apvts, juce::String (spec.ledParameterId), *led);
+        switchValue = apvts.getRawParameterValue (spec.ledParameterId);
+    }
+
+    if (spec.meter.has_value())
+    {
+        valve = std::make_unique<ValveLamp>();
+        vu = std::make_unique<VuMeter>();
+        addAndMakeVisible (*valve);
+        addAndMakeVisible (*vu);
     }
 }
 
@@ -130,16 +155,20 @@ void ModuleCard::paint (juce::Graphics& g)
     const auto bounds = getLocalBounds().toFloat();
     rack::paintFaceplate (g, bounds, cardFor (page), faceplateTexture);
 
-    const auto layout = unitLayoutFor (bounds.getWidth(), bounds.getHeight());
+    const auto metered = meterStage.has_value();
+    const auto layout = unitLayoutFor (bounds.getWidth(), bounds.getHeight(), metered);
 
-    // The rule between the name and the controls.
+    // The rule between the name and the controls, and on a unit with a meter, the rule before the VU meter.
     g.setColour (palette::divider);
     g.drawLine (layout.ruleX, layout.name.getY(), layout.ruleX, layout.name.getBottom(), 1.0f);
+
+    if (metered)
+        g.drawLine (layout.instrumentRuleX, layout.name.getY(), layout.instrumentRuleX, layout.name.getBottom(), 1.0f);
 
     if (title.isNotEmpty())
     {
         // Under the ON switch when the module has one, otherwise in the middle of the name column.
-        const auto top = led != nullptr ? bounds.getHeight() * 0.48f : layout.name.getY();
+        const auto top = led != nullptr ? bounds.getHeight() * (metered ? 0.5f : 0.48f) : layout.name.getY();
         const auto nameArea = juce::Rectangle<float>::leftTopRightBottom (layout.name.getX(), top, layout.name.getRight(), layout.name.getBottom());
 
         g.setColour (palette::cream);
@@ -151,18 +180,35 @@ void ModuleCard::paint (juce::Graphics& g)
 void ModuleCard::resized()
 {
     const auto bounds = getLocalBounds().toFloat();
+    const auto height = bounds.getHeight();
 
     // The brushed metal is made for this size once, here, rather than on every paint.
     faceplateTexture = rack::makeBrushedTexture (getWidth(), getHeight());
 
-    const auto layout = unitLayoutFor (bounds.getWidth(), bounds.getHeight());
+    const auto metered = meterStage.has_value();
+    const auto layout = unitLayoutFor (bounds.getWidth(), height, metered);
 
-    if (led != nullptr)
+    if (metered)
+    {
+        // The row at the top of the name column: the ON switch, with the valve lamp at its right.
+        const auto rowTop = height * 0.07f;
+        const auto rowHeight = height * 0.36f;
+        const auto valveWidth = height * 0.2f;
+        const auto valveBounds = juce::Rectangle<float> (layout.name.getRight() - valveWidth, rowTop, valveWidth, rowHeight);
+        const auto switchWidth = valveBounds.getX() - layout.name.getX() - height * 0.04f;
+
+        if (led != nullptr)
+            led->setBounds (juce::Rectangle<float> (layout.name.getX(), rowTop, switchWidth, rowHeight).toNearestInt());
+
+        valve->setBounds (valveBounds.toNearestInt());
+        vu->setBounds (juce::Rectangle<float> (height * 0.9f, height * 0.6f).withCentre (layout.instrument.getCentre()).toNearestInt());
+    }
+    else if (led != nullptr)
     {
         // The ON switch: a button across the top of the name column, about a third of the unit's height.
-        const auto switchHeight = bounds.getHeight() * 0.34f;
+        const auto switchHeight = height * 0.34f;
         const auto switchWidth = layout.name.getWidth() * 0.8f;
-        const auto centre = juce::Point<float> (layout.name.getCentreX(), bounds.getHeight() * 0.2f);
+        const auto centre = juce::Point<float> (layout.name.getCentreX(), height * 0.2f);
         led->setBounds (juce::Rectangle<float> (switchWidth, switchHeight).withCentre (centre).toNearestInt());
     }
 
@@ -237,6 +283,35 @@ void ModuleCard::forEachKnob (const std::function<void (CustomKnob&)>& visit)
     for (auto& control : controls)
         if (control->knob != nullptr)
             visit (*control->knob);
+}
+
+void ModuleCard::refreshMeter (const std::function<float (hordak::dsp::MeteredStage)>& meanSquareOf, double elapsedSeconds)
+{
+    if (! meterStage.has_value() || valve == nullptr || vu == nullptr)
+        return;
+
+    // The ON switch decides: a module that is off lights no valve, and its needle rests at the bottom of the scale.
+    const auto on = isSwitchedOn();
+    const auto target = on ? VuMeter::vuFromMeanSquare (meanSquareOf (*meterStage)) : VuMeter::minimumVu;
+
+    vu->update (target, on, elapsedSeconds);
+    valve->update (on, elapsedSeconds);
+}
+
+bool ModuleCard::isSwitchedOn() const noexcept
+{
+    // The parameter itself, which changes the moment the switch is pressed, and which the DSP follows.
+    return switchValue != nullptr && switchValue->load() > 0.5f;
+}
+
+float ModuleCard::getNeedleVu() const noexcept
+{
+    return vu != nullptr ? vu->getNeedleVu() : VuMeter::minimumVu;
+}
+
+float ModuleCard::getValveGlow() const noexcept
+{
+    return valve != nullptr ? valve->getGlow() : 0.0f;
 }
 
 } // namespace hordak::ui

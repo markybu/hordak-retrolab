@@ -4,7 +4,7 @@ Resume from the last verified checkpoint: **the tape delay and the factory prese
 moving with the RECORD and TAPE STOP switches). It is on top of the literal 1U layout (the modules as rack units, eight to a page,
 with the meters at the sides and the global controls as a fixed unit), the rack faceplates, the preset browser's tests, the factory
 presets, the owner's Windows test fixes, Phase 7 part 1 (the GitHub Actions builds for Windows and macOS), and the Windows installer
-with its updater, and the AGPL-3.0 licence (see CHANGELOG.md).
+with its updater, and the AGPL-3.0 licence (see CHANGELOG.md). Since that checkpoint, **the tape compressor** (the COMPRESSOR unit after DELAY, phase 4e), the valve lamps and the VU meters on MODULES, and the preset Cola de fita (eighteen presets now) are built and tested here on 2026-12-17. They are not committed or run in CI yet.
 The DAW check is still open: the owner has started testing in Ableton Live 12 (notes of 2026-12-16, in DEVELOPMENT_LOG.md), and Live 11 is still to do. It needs a Windows or macOS machine with the DAW.
 The owner should also look at the VINYL machine on Windows. pluginval runs on the Windows build in CI (item 2 below), and it passed
 there on 2026-12-15 (see DEVELOPMENT_LOG.md).
@@ -12,13 +12,12 @@ there on 2026-12-15 (see DEVELOPMENT_LOG.md).
 Open for the owner, not done: whether the window's height is acceptable. At 100 % it is 1043 px, which needs a screen about 1080 px
 high with no taskbar; the 125 % and 150 % zooms do not fit a 1080p screen. A 75 % zoom would need the minimum width (1100 px) lowered.
 Also open: the VINYL machine's look on Windows (its titles, reels, tonearm and counter), and the 60 / 40 split between its tape deck
-and turntable. Also open: tick marks around the knobs (the knob cells are too small for them yet), and whether the blank panels stay in the empty
-units (they are my choice, not asked for).
+and turntable. Also open: tick marks around the knobs (the knob cells are too small for them yet). The blank panel under DELAY is gone: the COMPRESSOR unit fills it (PROJECT_STATUS.md, item 21).
 
 ## Parameter list
 
-Partly resolved. [Docs/PARAMETERS.md](Docs/PARAMETERS.md) lists the 130 parameters: 107 from the earlier
-plugin's MODULES and TAPE screenshots, 10 added in phase 4d (the DELAY module), and 13 added in Phase 5 (the VINYL tab and the envelope follower), with names, types,
+Partly resolved. [Docs/PARAMETERS.md](Docs/PARAMETERS.md) lists the 140 parameters: 107 from the earlier
+plugin's MODULES and TAPE screenshots, 10 added in phase 4d (the DELAY module), 13 added in Phase 5 (the VINYL tab and the envelope follower), and 10 added in phase 4e (the COMPRESSOR module), with names, types,
 shown values and phase. Still open:
 
 - **Ranges:** not visible in the screenshots. The file proposes them.
@@ -85,6 +84,7 @@ shown values and phase. Still open:
   lookahead) comes after the Dry/Wet mix, and Bypass is the last stage. Magnitude scales the intensities listed in
   Docs/PARAMETERS.md, not the gains, the widths or the global controls. The readings are open: the owner listens and confirms
   them (PROJECT_STATUS.md, decision 14).
+- **4e (done, not yet committed): tape compressor (10), with a valve lamp and a VU meter on each MODULES unit.** The compressor sits after the tape filter and before the master section, with no latency. Its defaults and the preset Cola de fita are the author's, and the VU reference (0 VU at −18 dBFS) is open: the owner listens and confirms them (PROJECT_STATUS.md, decisions 22 to 25).
 
 ## Phase 5 — Interface, vinyl section and usability (done, one commit)
 
@@ -140,6 +140,7 @@ shown values and phase. Still open:
 
 ## Open items
 
+- **Tape compressor, valve lamps and VU meters:** the owner tests them in a DAW on Windows or macOS: the compressor's sound, the lamps lighting with their ON switches, and the needles' motion. Then the choices in PROJECT_STATUS.md, decisions 22 to 25, are confirmed or changed.
 - **VINYL machine:** the owner looks at it on Windows and in a DAW. It was checked in screenshots at 100 % zoom only.
 - **Licence:** decided on 2026-12-15, AGPL-3.0 (version 3; see `LICENSE`). Publishing builds is a separate decision.
 - **Automatic updates from GitHub:** built for the owner's token, not yet run on the owner's PC. Create the fine-grained token (see

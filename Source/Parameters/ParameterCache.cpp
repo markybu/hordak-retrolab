@@ -10,6 +10,7 @@
 #include "../DSP/TapeFilter.h"
 #include "../DSP/SpaceReverb.h"
 #include "../DSP/TapeDelay.h"
+#include "../DSP/TapeCompressor.h"
 
 namespace hordak::params
 {
@@ -184,6 +185,17 @@ void ParameterCache::bind (juce::AudioProcessorValueTreeState& apvts)
     delayDrive = findRaw (apvts, id::delayDrive);
     delayMix = findRaw (apvts, id::delayMix);
 
+    compOn = findRaw (apvts, id::compOn);
+    compDetector = findRaw (apvts, id::compDetector);
+    compThreshold = findRaw (apvts, id::compThreshold);
+    compRatio = findRaw (apvts, id::compRatio);
+    compAttack = findRaw (apvts, id::compAttack);
+    compRelease = findRaw (apvts, id::compRelease);
+    compKnee = findRaw (apvts, id::compKnee);
+    compMakeup = findRaw (apvts, id::compMakeup);
+    compDrive = findRaw (apvts, id::compDrive);
+    compMix = findRaw (apvts, id::compMix);
+
     masterProtection = findRaw (apvts, id::masterProtection);
     masterDrive = findRaw (apvts, id::masterDrive);
     masterTone = findRaw (apvts, id::masterTone);
@@ -353,6 +365,18 @@ void ParameterCache::read (dsp::SignalSettings& settings) const noexcept
     settings.delay.wobble = readPercent (delayWobble);
     settings.delay.drive = readPercent (delayDrive);
     settings.delay.mix = readPercent (delayMix);
+
+    auto& comp = settings.compressor;
+    comp.enabled = readToggle (compOn);
+    comp.detector = static_cast<dsp::CompressorDetector> (readChoice (compDetector, static_cast<int> (dsp::CompressorDetector::count)));
+    comp.thresholdDb = compThreshold->load (std::memory_order_relaxed);
+    comp.ratio = compRatio->load (std::memory_order_relaxed);
+    comp.attackMs = compAttack->load (std::memory_order_relaxed);
+    comp.releaseMs = compRelease->load (std::memory_order_relaxed);
+    comp.kneeDb = compKnee->load (std::memory_order_relaxed);
+    comp.makeupDb = compMakeup->load (std::memory_order_relaxed);
+    comp.drive = readPercent (compDrive);
+    comp.mix = readPercent (compMix);
 
     settings.outputProtection = readToggle (masterProtection);
     settings.master.drive = readPercent (masterDrive);
