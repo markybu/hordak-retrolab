@@ -54,7 +54,7 @@ const std::vector<PanelSpec>& modulesPanels()
             knob (id::satBias, "Bias", Format::percentBipolar),
             knob (id::satHarmonics, "Harmonics", Format::percent),
             knob (id::satMix, "Mix", Format::percent),
-            knob (id::satOutput, "Output", Format::decibel) }, dsp::MeteredStage::saturation },
+            knob (id::satOutput, "Output", Format::decibel) }, dsp::MeteredStage::saturation, true },
 
         { "DIGITAL", id::digitalOn, {
             combo (id::digitalInterp, "Interp", 1),
@@ -80,7 +80,7 @@ const std::vector<PanelSpec>& modulesPanels()
             knob (id::preampTone, "Tone", Format::percent),
             knob (id::preampSaturation, "Saturation", Format::percent),
             knob (id::preampNoise, "Noise", Format::percent),
-            knob (id::preampOutput, "Output", Format::decibel) }, dsp::MeteredStage::preamp },
+            knob (id::preampOutput, "Output", Format::decibel) }, dsp::MeteredStage::preamp, true },
 
         { "SPACE", id::spaceOn, {
             combo (id::spaceType, "Type", 2),
@@ -116,7 +116,7 @@ const std::vector<PanelSpec>& modulesPanels()
             knob (id::compKnee, "Knee", Format::decibel),
             knob (id::compMakeup, "Makeup", Format::decibel),
             knob (id::compDrive, "Drive", Format::percent),
-            knob (id::compMix, "Mix", Format::percent) }, dsp::MeteredStage::compressor },
+            knob (id::compMix, "Mix", Format::percent) }, dsp::MeteredStage::compressor, true },
     };
 
     return panels;

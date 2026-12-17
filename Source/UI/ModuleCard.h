@@ -19,8 +19,8 @@ namespace hordak::ui
 
 //==============================================================================
 // One module, as a unit of the rack: a 19-inch faceplate one rack unit high. At the left, the name and the ON switch; then the
-// module's controls in one row, each in its share of the width by its weight. A unit on the MODULES page also has a valve lamp
-// beside its ON switch, and a VU meter at the right end. The unit keeps its proportions at any window size.
+// module's controls in one row, each in its share of the width by its weight. A unit on the MODULES page also has a VU meter at
+// the right end, and a tube module has its valve lamp beside the meter. The unit keeps its proportions at any window size.
 class ModuleCard final : public juce::Component
 {
 public:
@@ -33,12 +33,13 @@ public:
     // Visits every knob of the module, for the rings and the tooltips.
     void forEachKnob (const std::function<void (CustomKnob&)>& visit);
 
-    // Moves the VU needle and the valve lamp from the module's stage level (see dsp::StageLevels), by the time since the last call.
-    // The ON switch decides: while it is off the valve is dark and the needle rests at the bottom of the scale. A unit with no
-    // meter ignores the call.
+    // Moves the VU needle, and a tube module's valve lamp, from the module's stage level (see dsp::StageLevels), by the time since
+    // the last call. The ON switch decides: while it is off the valve is dark and the needle rests at the bottom of the scale. A unit
+    // with no meter ignores the call.
     void refreshMeter (const std::function<float (hordak::dsp::MeteredStage)>& meanSquareOf, double elapsedSeconds);
 
     bool hasMeter() const noexcept { return meterStage.has_value(); }
+    bool hasValve() const noexcept { return valve != nullptr; }
     bool isSwitchedOn() const noexcept;
     float getNeedleVu() const noexcept;
     float getValveGlow() const noexcept;

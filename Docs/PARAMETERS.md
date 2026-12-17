@@ -475,12 +475,12 @@ Not on the screenshots: the COMPRESSOR is the eighth unit of MODULES, below DELA
 
 ## Meters (phase 4e)
 
-Nothing here is a parameter. The MODULES page has a VU meter and a valve lamp on each of its eight units.
+Nothing here is a parameter. The MODULES page has a VU meter on each of its eight units. The three tube modules (SATURATION, PREAMP and COMPRESSOR) also have a valve beside their VU meter.
 
 - **Stage levels.** Each metered stage keeps the mean square of its output, averaged over about 30 ms: preamp, noise, saturation, digital, codec, delay, space and compressor (`Source/DSP/StageLevels.*`). The chain writes each one once per block, and the interface reads them at 30 Hz.
 - **VU meter.** Zero VU is −18 dBFS RMS. The scale runs from −20 to +6 VU, with marks at −20, −10, −5, 0, +3 and +6, and the red zone is 0 to +6 VU. The needle has a time constant of 65 ms, so it reaches 99 % of a step in about 300 ms. When its module is off, the needle rests at −20 VU and the face is dimmer.
-- **Valve lamp.** It sits on the top row of the name column, beside the module's ON switch. The glow comes up with a time constant of 0.2 s (nearly full in about a second) and goes down with 0.12 s (nearly dark in about half a second). It reads the ON parameter, so it follows the parameter at once. When the module is off the glass is dark and smoky; when it is on, the glass glows amber with a bright filament line.
-- **Layout.** A unit with a meter has a wider name column, then a rule, and the VU meter at the right end, 1.04 times the unit's height wide. TAPE and VINYL units have neither.
+- **Valve.** An exposed glass valve, drawn after the valve of a mic preamp, with its grid bars, plate, heater, getter and pins in view. It stands in the instrument area of the unit, beside the VU meter, and only SATURATION, PREAMP and COMPRESSOR have one. When the module is on, the heater glows amber and the plate turns red-orange. When it is off, the valve is cold: the plate is grey and the glass smoky. The glow comes up with a time constant of 0.2 s (nearly full in about a second) and goes down with 0.12 s (nearly dark in about half a second). It reads the module's ON parameter, not the button.
+- **Layout.** Every MODULES unit has its ON switch in the name column, then a rule, then its controls. The VU meter is at the right end of the unit: 0.9 times the unit's height wide and 0.6 of its height high. On a tube module the valve is at its left, 0.34 of the unit's height wide, with a gap of 0.08 of the height between it and the meter. TAPE and VINYL units have neither.
 - **Tests:** `Tests/MeterTests.cpp`, 6 sections, and the MODULES checks in `Tests/UiTests.cpp`.
 
 ## Vinyl (phase 5)

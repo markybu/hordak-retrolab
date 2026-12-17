@@ -81,11 +81,12 @@ Hordak-RetroLab/
 │       ├── HordakLookAndFeel.h/.cpp  the palette (copper for MODULES and TAPE, sepia for VINYL), knobs, buttons, tabs, combo boxes
 │       ├── CustomKnob.h/.cpp       a knob with its tooltip, the pulsing modulation ring and the MIDI learn menu;
 │       │                           MidiLearnTarget, the interface the knobs talk to
+│       ├── HardwareSwitch.h/.cpp   the ON, TAPE and VINYL push-buttons: a steel bezel around a dark well, and a cap that sinks and lights when on (a Button)
 │       ├── ControlLayout.h/.cpp    what each page shows: its modules, each with its controls in one row (data only)
 │       ├── ControlFormat.h/.cpp    the text shown for each value
-│       ├── ModuleCard.h/.cpp       one module, a rack unit: its name and ON switch at the left, its controls in one row, and on MODULES a valve lamp and a VU meter
+│       ├── ModuleCard.h/.cpp       one module, a rack unit: its name and ON switch at the left, its controls in one row, and on MODULES a VU meter at the right end (with a valve beside it on the three tube modules)
 │       ├── VuMeter.h/.cpp           the VU meter of a MODULES unit: a cream face and a needle with 65 ms ballistics (a Component)
-│       ├── ValveLamp.h/.cpp         the valve lamp beside a MODULES unit's ON switch: it warms up and cools down (a Component)
+│       ├── ValveLamp.h/.cpp         the valve beside the VU meter of a tube module (SATURATION, PREAMP, COMPRESSOR): an exposed glass valve that warms up and cools down (a Component)
 │       ├── PanelBase.h/.cpp        a page: its eight units (the modules, then blank panels, or a component that fills the units left over), dimmed when bypassed, the page background
 │       ├── RackFaceplate.h/.cpp    the rack look of the units, the global bar and the blank panels: the metal, the brushed texture, the ears and screws, for one unit or a block of units
 │       ├── RackLayout.h            the rack's sizes, from the window width: a unit's height (1.75 inch), the meters, the tabs, the window height (header only)
@@ -147,7 +148,7 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
   the one the rack needs at its width: 1043 px at the 1200 px design width.
 - In the Standalone app only, the timer also gives the window its icon (the 256 px logo) once the window exists. A plugin inside a
   host leaves the host's window alone.
-- A timer at 30 Hz pushes the meter peaks into the meters, moves the VU needles and valve lamps of the MODULES page from the stage levels, sets the dim state of the pages from BYPASS, refreshes the top bar, the
+- A timer at 30 Hz pushes the meter peaks into the meters, moves the VU needles and valves of the MODULES page from the stage levels, sets the dim state of the pages from BYPASS, refreshes the top bar, the
   footer and the knobs' tooltips, and gives each modulated knob its pulse rate from the DSP.
 - Each page is a `PanelBase` of eight rack units. A unit is 1.75 inch (44.45 mm) high over the 19-inch (482.6 mm) width of the rack,
   so its height follows the rack's width. A module fills one unit, the units left over are blank panels, and a module's controls
@@ -217,7 +218,7 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
 | Space (reverb) | `Source/DSP/SpaceReverb.*` | 4b (done) |
 | Tape delay (60s, 70s, Dub; tempo sync) | `Source/DSP/TapeDelay.*` | 4d (done) |
 | Tape compressor (RMS or peak detector, soft knee) | `Source/DSP/TapeCompressor.*` | 4e (done) |
-| VU meters, valve lamps and stage levels | `Source/DSP/StageLevels.*`, `Source/UI/VuMeter.*`, `Source/UI/ValveLamp.*` | 4e (done) |
+| VU meters, valves and stage levels | `Source/DSP/StageLevels.*`, `Source/UI/VuMeter.*`, `Source/UI/ValveLamp.*` | 4e (done) |
 | Magnetic / loss | `Source/DSP/MagneticLoss.*` | 4a (done) |
 | Tape filter | `Source/DSP/TapeFilter.*` | 4a (done) |
 | Master section (drive, tone, cuts) | `Source/DSP/MasterSection.*` | 4c (done) |

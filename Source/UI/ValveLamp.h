@@ -6,9 +6,9 @@ namespace hordak::ui
 {
 
 //==============================================================================
-// A valve (vacuum tube) as a lamp. Its glass glows amber while the module it belongs to is on, with the filament bright across
-// the middle, and it is dark and smoky while the module is off. The glow comes up as a tube warms and goes down as it cools, so the
-// change is not a switch.
+// A valve (vacuum tube), seen through its glass, as a lamp. It stands in a dark case like the VU meter's, with its plate, grid and
+// heater inside. Lit, the heater glows and the glass takes an amber light; dark, the tube is cold and smoky. The glow comes up as a
+// tube warms and goes down as it cools, so the change is not a switch.
 class ValveLamp final : public juce::Component
 {
 public:

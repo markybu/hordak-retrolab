@@ -6,9 +6,9 @@ namespace hordak::ui
 {
 
 //==============================================================================
-// A lit push-button, drawn like the switches of studio outboard gear: a dark bezel, a cap that sits a little lower when it is on,
-// and a lens with the legend on it. The lens glows in the page's accent when the switch is on, and is a light grey when it is
-// off, so that both states can be read at a glance.
+// A lit push-button, drawn like the switches of studio outboard gear: a steel bezel around a dark well, and a cap whose face
+// carries the legend. When the switch is off the cap stands proud, with its side showing, and the face is a pale cream. When it is
+// on, the cap sinks into its well and the whole face lights in the page's accent, as an illuminated push-button does.
 class HardwareSwitch final : public juce::Button
 {
 public:

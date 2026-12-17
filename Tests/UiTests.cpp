@@ -271,16 +271,24 @@ public:
             }
         }
 
-        beginTest ("each MODULES unit has a valve lamp and a VU meter, and the TAPE and VINYL units have neither");
+        beginTest ("each MODULES unit has a VU meter, the tube modules also have a valve lamp, and the TAPE and VINYL units have neither");
         {
             UiTestHost host;
             juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", hordak::params::createLayout());
             NoMidi midi;
 
+            // The tube modules: the preamp, the saturation and the tape compressor have a valve lamp beside their VU meter.
+            const auto isTubeModule = [] (const char* title)
+            {
+                return juce::String (title) == "SATURATION" || juce::String (title) == "PREAMP" || juce::String (title) == "COMPRESSOR";
+            };
+
             for (const auto& spec : hordak::ui::panelsOf (Page::modules))
             {
                 hordak::ui::ModuleCard card (apvts, spec, Page::modules, midi);
-                expect (card.hasMeter(), juce::String (spec.title) + " has a VU meter and a valve lamp");
+                expect (card.hasMeter(), juce::String (spec.title) + " has a VU meter");
+                expect (card.hasValve() == isTubeModule (spec.title),
+                        juce::String (spec.title) + (isTubeModule (spec.title) ? " has a valve lamp beside its VU meter" : " has no valve lamp"));
             }
 
             for (const auto page : { Page::tape, Page::vinyl })
@@ -299,72 +307,84 @@ public:
             juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", hordak::params::createLayout());
             NoMidi midi;
 
-            // A copy of the page's units, so that the pointers to DELAY and SPACE stay valid for the whole test.
+            // A copy of the page's units, so that the pointers to PREAMP, DELAY and SPACE stay valid for the whole test.
             const auto modules = hordak::ui::panelsOf (Page::modules);
+            const hordak::ui::PanelSpec* preampSpec = nullptr;
             const hordak::ui::PanelSpec* delaySpec = nullptr;
             const hordak::ui::PanelSpec* spaceSpec = nullptr;
 
             for (const auto& spec : modules)
             {
-                if (spec.meter == hordak::dsp::MeteredStage::delay)
+                if (spec.meter == hordak::dsp::MeteredStage::preamp)
+                    preampSpec = &spec;
+                else if (spec.meter == hordak::dsp::MeteredStage::delay)
                     delaySpec = &spec;
                 else if (spec.meter == hordak::dsp::MeteredStage::space)
                     spaceSpec = &spec;
             }
 
-            expect (delaySpec != nullptr && spaceSpec != nullptr, "DELAY and SPACE have VU meters on MODULES");
+            expect (preampSpec != nullptr && delaySpec != nullptr && spaceSpec != nullptr, "PREAMP, DELAY and SPACE are on MODULES");
 
-            if (delaySpec != nullptr && spaceSpec != nullptr)
+            if (preampSpec != nullptr && delaySpec != nullptr && spaceSpec != nullptr)
             {
                 const auto rackWidth = hordak::ui::rack::rackWidthFor (1200);
                 const auto unitHeight = hordak::ui::rack::unitHeightFor (rackWidth);
 
+                hordak::ui::ModuleCard preampCard (apvts, *preampSpec, Page::modules, midi);
                 hordak::ui::ModuleCard delayCard (apvts, *delaySpec, Page::modules, midi);
                 hordak::ui::ModuleCard spaceCard (apvts, *spaceSpec, Page::modules, midi);
+                preampCard.setBounds (0, 0, rackWidth, unitHeight);
                 delayCard.setBounds (0, 0, rackWidth, unitHeight);
                 spaceCard.setBounds (0, 0, rackWidth, unitHeight);
 
+                auto* preampSwitch = apvts.getParameter (preampSpec->ledParameterId);
                 auto* delaySwitch = apvts.getParameter (delaySpec->ledParameterId);
                 auto* spaceSwitch = apvts.getParameter (spaceSpec->ledParameterId);
 
-                // Only the delay's stage has a level: a steady 0 VU, which is a mean square of 10^-1.8 (0 VU is -18 dBFS).
-                const auto delayLevel = [] (hordak::dsp::MeteredStage stage)
+                // The preamp and the delay read 0 VU (a mean square of 10^-1.8, since 0 VU is -18 dBFS). The space has no level in
+                // this test, so its meter stays at the bottom: each meter reads its own stage.
+                const auto levels = [] (hordak::dsp::MeteredStage stage)
                 {
-                    return stage == hordak::dsp::MeteredStage::delay ? 0.0158489f : 0.0f;
+                    return stage == hordak::dsp::MeteredStage::space ? 0.0f : 0.0158489f;
                 };
 
                 const auto runTicks = [&] (int ticks)
                 {
                     for (int tick = 0; tick < ticks; ++tick)
                     {
-                        delayCard.refreshMeter (delayLevel, 1.0 / 30.0);
-                        spaceCard.refreshMeter (delayLevel, 1.0 / 30.0);
+                        preampCard.refreshMeter (levels, 1.0 / 30.0);
+                        delayCard.refreshMeter (levels, 1.0 / 30.0);
+                        spaceCard.refreshMeter (levels, 1.0 / 30.0);
                     }
                 };
 
                 // Off: the valve is dark, and the needle rests at the bottom of the scale whatever the level.
                 runTicks (30);
-                expect (! delayCard.isSwitchedOn(), "a unit is switched off until its ON switch is pressed");
-                expectWithinAbsoluteError (delayCard.getNeedleVu(), -20.0f, 0.01f, "off, the needle rests at -20 VU");
-                expect (delayCard.getValveGlow() < 0.001f, "off, the valve is dark");
+                expect (! preampCard.isSwitchedOn(), "a unit is switched off until its ON switch is pressed");
+                expectWithinAbsoluteError (preampCard.getNeedleVu(), -20.0f, 0.01f, "off, the needle rests at -20 VU");
+                expect (preampCard.getValveGlow() < 0.001f, "off, the valve is dark");
 
-                // On: the needle rises to 0 VU, and the valve lights.
+                // On: the needles rise to 0 VU, and the valve lights.
+                preampSwitch->setValueNotifyingHost (1.0f);
                 delaySwitch->setValueNotifyingHost (1.0f);
                 spaceSwitch->setValueNotifyingHost (1.0f);
                 runTicks (30);
-                expect (delayCard.isSwitchedOn(), "the ON switch lights the unit");
-                expectWithinAbsoluteError (delayCard.getNeedleVu(), 0.0f, 0.05f, "on, a 0 VU level reads 0 VU");
-                expect (delayCard.getValveGlow() > 0.9f, "on, the valve lights up");
+                expect (preampCard.isSwitchedOn(), "the ON switch lights the unit");
+                expectWithinAbsoluteError (preampCard.getNeedleVu(), 0.0f, 0.05f, "on, a 0 VU level reads 0 VU");
+                expect (preampCard.getValveGlow() > 0.9f, "on, the valve lights up");
+                expectWithinAbsoluteError (delayCard.getNeedleVu(), 0.0f, 0.05f, "DELAY reads its own stage");
+                expectWithinAbsoluteError (spaceCard.getNeedleVu(), -20.0f, 0.01f, "SPACE reads its own stage, which is silent");
 
-                // SPACE has no level in this test, so its meter stays at the bottom: each meter reads its own stage.
-                expectWithinAbsoluteError (spaceCard.getNeedleVu(), -20.0f, 0.01f, "SPACE reads only the space stage");
+                // A unit with no valve never lights one.
+                expect (! delayCard.hasValve(), "DELAY has no valve");
+                expect (delayCard.getValveGlow() < 0.001f, "DELAY has no valve glow");
 
                 // Off again: the valve cools to dark, and the needle falls back.
-                delaySwitch->setValueNotifyingHost (0.0f);
+                preampSwitch->setValueNotifyingHost (0.0f);
                 runTicks (30);
-                expect (! delayCard.isSwitchedOn(), "the ON switch darkens the unit again");
-                expect (delayCard.getValveGlow() < 0.01f, "off again, the valve cools to dark");
-                expectWithinAbsoluteError (delayCard.getNeedleVu(), -20.0f, 0.01f, "off again, the needle falls to -20 VU");
+                expect (! preampCard.isSwitchedOn(), "the ON switch darkens the unit again");
+                expect (preampCard.getValveGlow() < 0.01f, "off again, the valve cools to dark");
+                expectWithinAbsoluteError (preampCard.getNeedleVu(), -20.0f, 0.01f, "off again, the needle falls to -20 VU");
             }
         }
 

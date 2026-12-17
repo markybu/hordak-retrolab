@@ -5,16 +5,16 @@ namespace hordak::ui
 
 namespace
 {
-// The parts of a switch, as colours of their own. The cap is a warm grey plastic. The lens takes the page's accent when the
-// switch is on, and is a light grey when it is off, so that the legend reads in both states.
-const juce::Colour bezelColour (0xff15160f);
-const juce::Colour capTop (0xff837e6e);
-const juce::Colour capBottom (0xff524e43);
-const juce::Colour pressedCapTop (0xff66614f);
-const juce::Colour pressedCapBottom (0xff3c3930);
-const juce::Colour unlitLensColour (0xff7b7663);
-const juce::Colour unlitLegend (0xfff3eddb);
-const juce::Colour litLegend (0xff26170b);
+// The parts of a switch, as colours of their own. The bezel is a steel plate, the well a dark recess, and the cap a pale face
+// with its side. Lit, the face takes the page's accent.
+const juce::Colour bezelTop (0xff9a9687);
+const juce::Colour bezelBottom (0xff2d2b25);
+const juce::Colour wellColour (0xff0c0b08);
+const juce::Colour capSide (0xff4d493f);
+const juce::Colour unlitTop (0xfff3ecd8);
+const juce::Colour unlitBottom (0xffc7bfa6);
+const juce::Colour unlitLegend (0xff2a2418);
+const juce::Colour litLegend (0xff24160a);
 } // namespace
 
 HardwareSwitch::HardwareSwitch (const juce::String& legend)
@@ -34,54 +34,54 @@ void HardwareSwitch::paintButton (juce::Graphics& g, bool isMouseOverButton, boo
 {
     const auto area = getLocalBounds().toFloat().reduced (1.0f);
     const auto lit = getToggleState();
-    const auto pressed = lit || isButtonDown;
-    const auto corner = juce::jmin (area.getWidth(), area.getHeight()) * 0.18f;
+    const auto pressed = lit || isButtonDown;   // a lit switch stays held in, as a latching push-button does
+    const auto corner = juce::jmin (area.getWidth(), area.getHeight()) * 0.16f;
     const auto lift = isMouseOverButton ? 0.08f : 0.0f;
 
-    // The bezel: the dark hole the cap sits in, with a lip of light along its foot.
-    g.setColour (bezelColour);
-    g.fillRoundedRectangle (area, corner + 2.0f);
-    g.setColour (juce::Colours::white.withAlpha (0.10f));
-    g.drawRoundedRectangle (area.translated (0.0f, 1.0f), corner + 2.0f, 1.0f);
+    // The bezel: a steel plate, lighter at the top, with a dark edge all round.
+    g.setGradientFill (juce::ColourGradient (bezelTop, area.getX(), area.getY(), bezelBottom, area.getX(), area.getBottom(), false));
+    g.fillRoundedRectangle (area, corner + 1.5f);
+    g.setColour (juce::Colours::black.withAlpha (0.6f));
+    g.drawRoundedRectangle (area, corner + 1.5f, 1.0f);
 
-    // The cap. It sits a pixel lower while it is on or pressed, and lightens a little under the mouse.
-    const auto cap = area.reduced (2.0f).translated (0.0f, pressed ? 1.0f : 0.0f);
+    // The well: the dark recess that the cap sits in.
+    g.setColour (wellColour);
+    g.fillRoundedRectangle (area.reduced (2.0f), corner);
 
-    g.setGradientFill (juce::ColourGradient ((pressed ? pressedCapTop : capTop).brighter (lift), cap.getX(), cap.getY(),
-                                             pressed ? pressedCapBottom : capBottom, cap.getX(), cap.getBottom(), false));
-    g.fillRoundedRectangle (cap, corner);
+    // The cap. Its side shows as thickness while the switch stands up, and the cap sinks a little when it is held in.
+    const auto face = area.reduced (4.0f).translated (0.0f, pressed ? 1.5f : 0.0f);
 
-    // An edge of light along the top of the cap, and a dark edge all round it.
-    g.setColour (juce::Colours::white.withAlpha (pressed ? 0.05f : 0.22f));
-    g.drawLine (cap.getX() + corner, cap.getY() + 0.5f, cap.getRight() - corner, cap.getY() + 0.5f, 1.0f);
-    g.setColour (juce::Colours::black.withAlpha (0.5f));
-    g.drawRoundedRectangle (cap, corner, 1.0f);
+    if (! pressed)
+    {
+        g.setColour (capSide);
+        g.fillRoundedRectangle (face.translated (0.0f, 2.0f), corner);
+    }
 
-    // The lens, with the legend on it. Lit, it glows in the page's accent; unlit, it is a light grey.
-    const auto lens = cap.reduced (cap.getWidth() * 0.08f, cap.getHeight() * 0.18f);
-    const auto lensCorner = juce::jmin (lens.getWidth(), lens.getHeight()) * 0.22f;
-
+    // Lit, the face throws its light a little way into the well.
     if (lit)
     {
-        g.setColour (accent.withAlpha (0.30f));
-        g.fillRoundedRectangle (lens.expanded (2.5f), lensCorner + 2.0f);
-
-        g.setGradientFill (juce::ColourGradient (accent.brighter (0.45f), lens.getX(), lens.getY(),
-                                                 accent.darker (0.05f), lens.getX(), lens.getBottom(), false));
-        g.fillRoundedRectangle (lens, lensCorner);
-    }
-    else
-    {
-        g.setColour (unlitLensColour.brighter (lift));
-        g.fillRoundedRectangle (lens, lensCorner);
+        g.setColour (accent.withAlpha (0.35f));
+        g.fillRoundedRectangle (face.expanded (1.5f), corner + 1.5f);
     }
 
-    g.setColour (juce::Colours::black.withAlpha (0.35f));
-    g.drawRoundedRectangle (lens, lensCorner, 0.8f);
+    // The face: pale when off, the accent when on, and a little lighter under the mouse.
+    const auto faceTop = lit ? accent.brighter (0.5f) : unlitTop;
+    const auto faceBottom = lit ? accent : unlitBottom;
 
+    g.setGradientFill (juce::ColourGradient (faceTop.brighter (lift), face.getX(), face.getY(),
+                                             faceBottom.brighter (lift * 0.5f), face.getX(), face.getBottom(), false));
+    g.fillRoundedRectangle (face, corner);
+
+    // An edge of light along the top of the face, and a dark outline all round it.
+    g.setColour (juce::Colours::white.withAlpha (lit ? 0.3f : 0.6f));
+    g.drawLine (face.getX() + corner, face.getY() + 0.8f, face.getRight() - corner, face.getY() + 0.8f, 1.0f);
+    g.setColour (juce::Colours::black.withAlpha (0.45f));
+    g.drawRoundedRectangle (face, corner, 1.0f);
+
+    // The legend, printed on the face.
     g.setColour (lit ? litLegend : unlitLegend);
-    g.setFont (juce::Font (juce::FontOptions (juce::jmax (8.0f, lens.getHeight() * 0.62f)).withStyle ("Bold")));
-    g.drawFittedText (getButtonText().toUpperCase(), lens.reduced (lens.getWidth() * 0.06f, 0.0f).toNearestInt(),
+    g.setFont (juce::Font (juce::FontOptions (juce::jmax (8.0f, face.getHeight() * 0.36f)).withStyle ("Bold")));
+    g.drawFittedText (getButtonText().toUpperCase(), face.reduced (face.getWidth() * 0.06f, face.getHeight() * 0.14f).toNearestInt(),
                       juce::Justification::centred, 1);
 }
 

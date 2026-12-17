@@ -67,9 +67,10 @@ struct PanelSpec
     const char* title;                  // shown in capitals in the module's name column; empty for the bottom bar
     const char* ledParameterId;         // the module's ON switch, or nullptr when the module has none
     std::vector<ControlSpec> controls;  // the module's row, from left to right
-    // The stage whose output the unit's VU meter shows. A unit with a meter also has a valve lamp, lit with its ON switch.
-    // Only the MODULES page has them.
+    // The stage whose output the unit's VU meter shows. Only the MODULES page has meters.
     std::optional<hordak::dsp::MeteredStage> meter = std::nullopt;
+    // A tube module: its valve lamp sits beside the VU meter, and lights with the ON switch. Only a unit with a meter can have one.
+    bool hasValve = false;
 };
 
 // The modules of a page, in reading order from the top unit down.
