@@ -61,7 +61,7 @@ Outputs (GCC build):
 
 ## Tests
 
-The unit tests are a console app, `HordakTests`. It covers the DSP infrastructure, the noise engine, the saturation module, the digital degradation module, the codec, the tape preamp, mechanics and wear, wow and flutter, the stereo module, the global stereo width, analog drift, the tape stop, the magnetic loss, the space reverb, the tape filter, the master section, output protection, Dry/Wet, Bypass and Magnitude, the parameter wiring, the vinyl engine, the envelope follower, the state and presets, the tab layout and the VINYL machine's motion. It builds with the plugin and runs without a window:
+The unit tests are a console app, `HordakTests`. It covers the DSP infrastructure, the noise engine, the saturation module, the digital degradation module, the codec, the tape preamp, mechanics and wear, wow and flutter, the stereo module, the global stereo width, analog drift, the tape stop, the magnetic loss, the space reverb, the tape filter, the master section, output protection, Dry/Wet, Bypass and Magnitude, the parameter wiring, the vinyl engine, the envelope follower, the state and presets, the MIDI learn, the A and B snapshots and their morph, the tab layout and the VINYL machine's motion. It builds with the plugin and runs without a window:
 
 ```bash
 build/gcc/HordakTests_artefacts/Release/HordakTests

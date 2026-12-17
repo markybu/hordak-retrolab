@@ -4,7 +4,7 @@ Resume from the last verified checkpoint: **the tape delay and the factory prese
 moving with the RECORD and TAPE STOP switches). It is on top of the literal 1U layout (the modules as rack units, eight to a page,
 with the meters at the sides and the global controls as a fixed unit), the rack faceplates, the preset browser's tests, the factory
 presets, the owner's Windows test fixes, Phase 7 part 1 (the GitHub Actions builds for Windows and macOS), and the Windows installer
-with its updater, and the AGPL-3.0 licence (see CHANGELOG.md). Since that checkpoint, **the tape compressor** (the COMPRESSOR unit after DELAY, phase 4e), the VU meter on each MODULES unit, and the preset Cola de fita (eighteen presets now) are committed in `c5c1fde`, which passed CI on Windows. The owner's correction, the valve beside the VU meter on the three tube modules and the hardware-style ON switches, is the checkpoint after it. The compressor, the valves and the meters have not been run in a DAW yet.
+with its updater, and the AGPL-3.0 licence (see CHANGELOG.md). Since that checkpoint, **the tape compressor** (the COMPRESSOR unit after DELAY, phase 4e), the VU meter on each MODULES unit, and the preset Cola de fita (eighteen presets now) are committed in `c5c1fde`, which passed CI on Windows. The owner's correction, the valve beside the VU meter on the three tube modules and the hardware-style ON switches, is the checkpoint after it. The compressor, the valves and the meters have not been run in a DAW yet. The checkpoint after that moves the MIDI learn and the A and B snapshots out of the processor into their own classes, with 20 unit tests. That closes the processor-logic item of Phase 6 (see DEVELOPMENT_LOG.md, 2026-12-17).
 The DAW check is still open: the owner has started testing in Ableton Live 12 (notes of 2026-12-16, in DEVELOPMENT_LOG.md), and Live 11 is still to do. It needs a Windows or macOS machine with the DAW.
 The owner should also look at the VINYL machine on Windows. pluginval runs on the Windows build in CI (item 2 below), and it passed
 there on 2026-12-15 (see DEVELOPMENT_LOG.md).
@@ -170,7 +170,8 @@ shown values and phase. Still open:
 - **Sanitizer run for Phase 5:** done on 2026-12-14, with the VINYL machine: AddressSanitizer and UBSan on the test binary, which includes `VinylEngine` and the vinyl mode of `NoiseEngine` (see DEVELOPMENT_LOG.md).
 - **MIDI learn on a real device:** learn a knob on a MIDI device, and check that the assignment survives a save and a reload. This
   needs a machine with a MIDI device, so it is not done here.
-- **Processor logic tests:** the snapshot and MIDI logic lives in `PluginProcessor`, which `HordakTests` does not link. Move it into a
-  class that the tests can reach (still open: not done in Phase 6).
+- **Processor logic tests:** done in Phase 6. The MIDI learn is `hordak::midi::MidiLearn`, and the snapshots with their morph are
+  `hordak::state::SnapshotController` (both in `Source/Parameters/`). The processor forwards to them. The tests are
+  `Tests/MidiLearnTests.cpp` and `Tests/SnapshotControllerTests.cpp` (20 sections in all).
 - **Licence:** AGPL-3.0 chosen on 2026-12-15. Before a closed-source or sold version, read the JUCE 9 terms in LICENSES.md:
   that version would likely need the commercial JUCE licence.

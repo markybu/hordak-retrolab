@@ -3,17 +3,18 @@
 #include <JuceHeader.h>
 
 #include <atomic>
-#include <vector>
 
 #include "DSP/SignalChain.h"
+#include "Parameters/MidiLearn.h"
 #include "Parameters/ParameterCache.h"
 #include "Parameters/PluginState.h"
-#include "UI/SnapshotSlots.h"
+#include "Parameters/SnapshotController.h"
 
 //==============================================================================
 // HORDAK RETROLAB audio processor (phase 5). It runs the signal chain with the parameters, keeps the plugin's state (the
 // live settings, the A and B settings and the MIDI assignments), and gives the interface what it shows: the meter peaks,
-// the modulation rates in use, and the MIDI learn.
+// the modulation rates in use, and the MIDI learn. The MIDI learn and the snapshots are classes of their own
+// (Parameters/MidiLearn.h and Parameters/SnapshotController.h), so the unit tests reach them without a processor.
 class HordakRetroLabProcessor : public juce::AudioProcessor
 {
 public:
@@ -62,8 +63,8 @@ public:
     // The host tempo in beats per minute, or 0 when the host gives none. The tape deck's stop takes its length from it.
     float getHostTempoBpm() const noexcept;
 
-    // MIDI learn. The next controller message after startMidiLearn is assigned to the parameter, and the parameter keeps
-    // only that controller. A parameter with no controller returns -1 from getMidiController.
+    // MIDI learn (hordak::midi::MidiLearn). The next controller message after startMidiLearn is assigned to the parameter, and
+    // the parameter keeps only that controller. A parameter with no controller returns -1 from getMidiController.
     void startMidiLearn (const juce::String& parameterId);
     void cancelMidiLearn();
     bool isMidiLearning (const juce::String& parameterId) const;
@@ -72,10 +73,10 @@ public:
     void clearMidiAssignment (const juce::String& parameterId);
     void clearAllMidiAssignments();
 
-    // The A and B settings. Each one is a complete set of parameters, saved with the plugin's state. The live settings
-    // belong to the active slot.
+    // The A and B settings (hordak::state::SnapshotController). Each one is a complete set of parameters, saved with the
+    // plugin's state. The live settings belong to the active slot.
     int getActiveSnapshot() const;
-    bool isMorphing() const noexcept { return morphing; }   // true while the morph is between its two ends
+    bool isMorphing() const noexcept { return snapshots.isMorphing(); }   // true while the morph is between its two ends
     void selectSnapshot (int slot);
     void copySnapshot (int from, int to);
     void morphSnapshots (float amount);   // 0 is A, 1 is B; the first move stores the live settings in the active slot
@@ -84,26 +85,13 @@ private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
 
     void raisePeak (std::atomic<float>& peak, float value) noexcept;
-    void handleMidi (const juce::MidiBuffer& midi) noexcept;
-    int parameterIndexOf (const juce::String& parameterId) const;
-    std::vector<hordak::state::MidiAssignment> midiAssignments() const;
-    void setMidiAssignments (const std::vector<hordak::state::MidiAssignment>& assignments);
-
-    void endMorph();                                  // ends a morph, restoring the active slot's settings first
-    juce::ValueTree settledSnapshot (int slot) const;  // a slot's settings, as they are when no morph runs
 
     hordak::dsp::SignalChain chain;
     hordak::params::ParameterCache parameterCache;
 
-    hordak::ui::SnapshotSlots<juce::ValueTree> snapshots;
-    bool morphing = false;
-
-    // The parameters that a controller can drive, in the order of the layout, with their pointers. Built once in the
-    // constructor, so the audio thread reads them without a lock.
-    std::vector<juce::String> parameterIds;
-    std::vector<juce::RangedAudioParameter*> midiParameters;
-    std::atomic<int> learningIndex { -1 };                     // the parameter waiting for a controller, or -1
-    std::atomic<int> controllerTargets[128];                    // for each controller, the parameter index, or -1
+    // Built after apvts, from its parameters, in this order.
+    hordak::midi::MidiLearn midiLearn;
+    hordak::state::SnapshotController snapshots;
 
     std::atomic<float> inputPeak { 0.0f };
     std::atomic<float> outputPeak { 0.0f };

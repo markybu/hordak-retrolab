@@ -12,6 +12,7 @@
 ### Changed
 - The ON switches of the modules, and the TAPE and VINYL switches, look like hardware push-buttons: a steel bezel around a dark well. When off, the cap stands proud with a pale cream face; when on, the cap sinks and the whole face lights in the page's colour, with a halo. This replaces the look described under 2026-12-16.
 - MODULES has eight modules and no blank unit. Each unit has its ON switch in the name column, then a rule, then its controls. On a unit with a meter the VU meter is at the right end, and on the three tube modules the valve sits beside it. The name column is the same width on every unit. TAPE and VINYL units are unchanged.
+- The MIDI learn and the A and B snapshots, with their morph, are in their own classes: `hordak::midi::MidiLearn` and `hordak::state::SnapshotController`. The processor forwards to them, so the sound and the interface do not change. Both classes are tested without a processor, in `Tests/MidiLearnTests.cpp` and `Tests/SnapshotControllerTests.cpp` (20 sections in all).
 
 ### Not checked yet
 - Nobody has listened to the compressor, and the valves and meters have not been seen in a DAW or on Windows. The compressor's defaults, the preset, the VU reference, the look of the valves and switches, and the VU meters on the five units without a valve are the author's choices, open for the owner (PROJECT_STATUS.md, decisions 22 to 27).

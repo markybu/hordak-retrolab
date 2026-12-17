@@ -38,8 +38,8 @@ INPUT GAIN → VINYL → PREAMP → NOISE (Pre) → MECHANICS → WOW/FLUTTER �
 Hordak-RetroLab/
 ├── CMakeLists.txt                  plugin (juce_add_plugin: VST3 + Standalone) and HordakTests
 ├── Source/
-│   ├── PluginProcessor.h/.cpp      AudioProcessor: owns the APVTS, the cache and the SignalChain; the A and B snapshots, the
-│   │                               morph and MIDI learn; reads the host tempo; reports the meter peaks and modulation rates
+│   ├── PluginProcessor.h/.cpp      AudioProcessor: owns the APVTS, the cache, the SignalChain, the MIDI learn and the snapshots
+│   │                               (both in Parameters/); reads the host tempo; reports the meter peaks and modulation rates
 │   ├── PluginEditor.h/.cpp         the window: arranges the top bar, meters, pages, global bar and footer; the 30 Hz timer;
 │   │                               MIDI learn forwarding; zoom; the Standalone window icon
 │   ├── DSP/
@@ -75,8 +75,10 @@ Hordak-RetroLab/
 │   │   ├── ParameterIDs.h          parameter ID strings (hordak::params::id)
 │   │   ├── ParameterLayout.h/.cpp  createLayout(): the APVTS parameter list (140 parameters)
 │   │   ├── ParameterCache.h/.cpp   atomic reads of parameter values for processBlock
-│   │   └── PluginState.h/.cpp      the saved state (hordak::state): parameters, the A and B snapshots, the active slot, the MIDI
-│   │                               assignments; morphParameters
+│   │   ├── PluginState.h/.cpp      the saved state (hordak::state): parameters, the A and B snapshots, the active slot, the MIDI
+│   │   │                           assignments; morphParameters
+│   │   ├── MidiLearn.h/.cpp        the MIDI learn (hordak::midi): the controller of each parameter; handle() runs on the audio thread
+│   │   └── SnapshotController.h/.cpp  the A and B snapshots and the morph (hordak::state), on the message thread
 │   └── UI/                         the interface (hordak::ui; phase 5, plugin only where noted)
 │       ├── HordakLookAndFeel.h/.cpp  the palette (copper for MODULES and TAPE, sepia for VINYL), knobs, buttons, tabs, combo boxes
 │       ├── CustomKnob.h/.cpp       a knob with its tooltip, the pulsing modulation ring and the MIDI learn menu;
@@ -122,6 +124,8 @@ Hordak-RetroLab/
 │   ├── VinylTests.cpp              HordakTests: the vinyl engine and the envelope follower (phase 5)
 │   ├── ParameterTests.cpp          HordakTests: the vinyl parameters, preset compatibility, the morph and the state (phase 5)
 │   ├── PresetTests.cpp             HordakTests: the factory presets (phase 7)
+│   ├── MidiLearnTests.cpp          HordakTests: the MIDI learn (phase 6)
+│   ├── SnapshotControllerTests.cpp HordakTests: the A and B snapshots and the morph (phase 6)
 │   └── UiTests.cpp                 HordakTests: the controls, the pages, the tabs at four scales, the snapshot slots (phase 5)
 ├── Resources/                      the Hordak Records logo (compiled into the plugin by juce_add_binary_data), and its icon sizes, 1024 and 256 px (ICON_BIG and ICON_SMALL)
 ├── Scripts/
@@ -171,8 +175,8 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
 - A module that is off is not processed. Its output is the dry signal, delayed by the module's latency, so the dry and wet paths
   stay aligned when the module switches on.
 - The host tempo is also published as an atomic (`hostTempoBpm`, read by `getHostTempoBpm()`) for the machine's picture. Nothing on the audio thread reads it.
-- MIDI learn and the meters talk to the interface through atomics. `processBlock` writes `learningIndex`, `controllerTargets` (one
-  slot per controller), `inputPeak`, `outputPeak` and `modulationRates`, and the editor's timer reads them. A controller message
+- MIDI learn and the meters talk to the interface through atomics. `MidiLearn::handle` (called from `processBlock`) writes `learningIndex` and `controllerTargets` (one
+  slot per controller). `processBlock` writes `inputPeak`, `outputPeak` and `modulationRates`, and the editor's timer reads them. A controller message
   sets its parameter with `setValueNotifyingHost`. The parameters it can reach are fixed in an array at construction.
 - The stage levels of the VU meters are atomics too: the chain writes one per metered stage in each block (`StageLevels`), and the editor's timer reads them through `getStageMeanSquare()`.
 - The morph and the snapshot copies run on the message thread. They write the parameters from the stored snapshots. The audio
@@ -227,7 +231,7 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
 | Vinyl section | `Source/DSP/VinylEngine.*`, `Source/DSP/VinylSettings.h` | 5 (done) |
 | Envelope follower | `Source/DSP/ModulationEngine.*` | 5 (done) |
 | Interface (tabs, pages, meters, bars, footer) | `Source/UI/*`, `Source/PluginEditor.*`, `Source/PluginProcessor.*` | 5 (done) |
-| Snapshots, morph and MIDI learn | `Source/Parameters/PluginState.*`, `Source/UI/SnapshotSlots.h`, `Source/PluginProcessor.*` | 5 (done) |
+| Snapshots, morph and MIDI learn | `Source/Parameters/PluginState.*`, `Source/Parameters/SnapshotController.*`, `Source/Parameters/MidiLearn.*`, `Source/UI/SnapshotSlots.h`, `Source/PluginProcessor.*` | 5 (done); moved out of the processor in 6 |
 | Factory presets and their browser | `Source/Presets/FactoryPresets.*`, `Source/UI/FactoryPresetBrowser.*` | 7 (done) |
 | Rack units (1U modules, blank panels, global unit) | `Source/UI/RackLayout.h`, `Source/UI/RackFaceplate.*`, `Source/UI/ModuleCard.*`, `Source/UI/PanelBase.*`, `Source/UI/GlobalBar.*` | 7 (done) |
 | VINYL machine (tape deck, turntable) | `Source/UI/MachinePanel.*`, `Source/UI/MachineMotion.h` | 7 (done) |

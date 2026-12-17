@@ -53,6 +53,8 @@ set(HORDAK_PARAMETER_SOURCES
     Source/Parameters/ParameterCache.cpp
     Source/Parameters/ParameterLayout.cpp
     Source/Parameters/PluginState.cpp
+    Source/Parameters/MidiLearn.cpp
+    Source/Parameters/SnapshotController.cpp
     Source/Presets/FactoryPresets.cpp)
 
 # Interface code that does not need the processor: the layout tables, the value text, the look and feel, the faceplates,
@@ -178,6 +180,8 @@ target_sources(HordakTests
         Tests/UiTests.cpp
         Tests/ParameterTests.cpp
         Tests/PresetTests.cpp
+        Tests/MidiLearnTests.cpp
+        Tests/SnapshotControllerTests.cpp
         ${HORDAK_DSP_SOURCES}
         ${HORDAK_PARAMETER_SOURCES}
         ${HORDAK_UI_SHARED_SOURCES})
