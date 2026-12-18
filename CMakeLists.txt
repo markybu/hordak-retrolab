@@ -94,8 +94,11 @@ juce_add_binary_data(HordakLogo
 # VST3 and Standalone plugin. ICON_BIG (1024 px) and ICON_SMALL (256 px) are the same logo scaled for the icon files that
 # JUCE builds on Windows and macOS. Linux gets no icon file from JUCE, which is why the Standalone window also sets its icon
 # at run time.
+# The company name is what a DAW shows as the vendor. The bundle identifier is pinned to the value it had when the company
+# was "Hordak": JUCE would build it from the company name, and a name with a space is not a valid identifier.
 juce_add_plugin(HordakRetroLab
-    COMPANY_NAME                "Hordak"
+    COMPANY_NAME                "Hordak Records"
+    BUNDLE_ID                   "com.Hordak.HordakRetroLab"
     PLUGIN_MANUFACTURER_CODE    Hdrk
     PLUGIN_CODE                 Hrlb
     PRODUCT_NAME                "HORDAK RETROLAB"
