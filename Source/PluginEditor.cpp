@@ -23,7 +23,7 @@ HordakRetroLabEditor::HordakRetroLabEditor (HordakRetroLabProcessor& audioProces
     : AudioProcessorEditor (&audioProcessor),
       plugin (audioProcessor),
       tooltips (this, 400),
-      topBar (audioProcessor),
+      topBar (audioProcessor, *this),
       inMeter ("IN"),
       outMeter ("OUT"),
       pages (audioProcessor.apvts, *this, [this] { return static_cast<double> (plugin.getHostTempoBpm()); }),
@@ -181,6 +181,11 @@ bool HordakRetroLabEditor::isMidiLearning (const juce::String& parameterId) cons
 int HordakRetroLabEditor::getMidiController (const juce::String& parameterId) const
 {
     return plugin.getMidiController (parameterId);
+}
+
+int HordakRetroLabEditor::getMidiNote (const juce::String& parameterId) const
+{
+    return plugin.getMidiNote (parameterId);
 }
 
 void HordakRetroLabEditor::clearMidiAssignment (const juce::String& parameterId)

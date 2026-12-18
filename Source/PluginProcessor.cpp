@@ -130,6 +130,11 @@ int HordakRetroLabProcessor::getMidiController (const juce::String& parameterId)
     return midiLearn.getController (parameterId);
 }
 
+int HordakRetroLabProcessor::getMidiNote (const juce::String& parameterId) const
+{
+    return midiLearn.getNote (parameterId);
+}
+
 void HordakRetroLabProcessor::clearMidiAssignment (const juce::String& parameterId)
 {
     midiLearn.clear (parameterId);
@@ -170,6 +175,7 @@ void HordakRetroLabProcessor::getStateInformation (juce::MemoryBlock& destData)
     hordak::state::PluginState state;
     snapshots.fillState (state);
     state.midi = midiLearn.assignments();
+    state.midiNotes = midiLearn.noteAssignments();
 
     copyXmlToBinary (*hordak::state::toXml (state), destData);
 }
@@ -188,6 +194,7 @@ void HordakRetroLabProcessor::setStateInformation (const void* data, int sizeInB
         return;
 
     midiLearn.setAssignments (state.midi);
+    midiLearn.setNoteAssignments (state.midiNotes);
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

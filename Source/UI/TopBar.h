@@ -5,9 +5,26 @@
 #include "PluginProcessor.h"
 #include "FactoryPresetBrowser.h"
 #include "PresetBrowser.h"
+#include "MidiLearnTarget.h"
 
 namespace hordak::ui
 {
+
+//==============================================================================
+// The BYPASS button. Its right click opens the MIDI menu, which learns the note that toggles the bypass.
+class BypassButton final : public juce::TextButton
+{
+public:
+    explicit BypassButton (MidiLearnTarget& target);
+
+    void mouseDown (const juce::MouseEvent& event) override;
+    juce::String getTooltip() override;
+
+private:
+    MidiLearnTarget& midi;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BypassButton)
+};
 
 //==============================================================================
 // The strip across the top of the window: the Hordak Records logo, the name, the factory presets, the snapshot buttons A and B,
@@ -15,7 +32,7 @@ namespace hordak::ui
 class TopBar final : public juce::Component
 {
 public:
-    explicit TopBar (HordakRetroLabProcessor& processor);
+    explicit TopBar (HordakRetroLabProcessor& processor, MidiLearnTarget& midi);
 
     void paint (juce::Graphics& g) override;
     void resized() override;
@@ -25,7 +42,7 @@ public:
 
 private:
     juce::Label title;
-    juce::TextButton bypass;
+    BypassButton bypass;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> bypassAttachment;
     PresetBrowser presets;
     FactoryPresetBrowser factoryPresets;

@@ -255,8 +255,11 @@ reference for names and values.
      the Warp rate (0.4 Hz, fixed), the Spin Down times (a 4 s stop and a 0.5 s restart), the Stereo crosstalk (20 % at 100 %), the
      60 Hz hum (there is no 50 Hz setting), and the proposed ranges: percent for the 0 to 1 controls and ±24 dB for the gains.
    - Spin Down is a latching switch. Decide whether a hold-to-stop control is wanted.
-   - MIDI learn: the next controller message after "MIDI Learn" is assigned. One controller per parameter, saved in the state.
-     Decide whether a parameter may have more than one controller, and how a learn is cancelled (the menu's Cancel item).
+   - MIDI learn: for a knob, the next controller message after "MIDI Learn" is assigned. For a switch (BYPASS, the module ON
+     switches, TAPE and VINYL), the next note-on is assigned, and each later note-on of that note toggles the switch. One
+     controller or note per parameter, saved in the state. A learn is cancelled from the menu (Cancel MIDI Learn).
+     Decide whether a switch should also take a controller (a footswitch sends one), and whether a learn note should toggle
+     the switch as well.
    - A and B: switching stores the live settings in the slot being left. A morph in progress is not saved; the file keeps the slot
      the morph started from. Decide whether a morph should be saved as a mix.
    - Envelope follower: the 5 ms attack and 200 ms release are fixed. Decide whether they should be controls.

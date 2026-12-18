@@ -30,6 +30,29 @@ void HardwareSwitch::setAccent (juce::Colour newAccent)
     repaint();
 }
 
+void HardwareSwitch::setMidiLearn (MidiLearnTarget& target, const juce::String& parameterId)
+{
+    midi = &target;
+    midiParameterId = parameterId;
+}
+
+void HardwareSwitch::mouseDown (const juce::MouseEvent& event)
+{
+    if (midi != nullptr && event.mods.isPopupMenu())
+    {
+        // The menu replaces the click: a right click does not toggle the switch.
+        showSwitchMidiMenu (*this, *midi, midiParameterId);
+        return;
+    }
+
+    Button::mouseDown (event);
+}
+
+juce::String HardwareSwitch::getTooltip()
+{
+    return midi != nullptr ? switchMidiTooltip (*midi, midiParameterId) : juce::String();
+}
+
 void HardwareSwitch::paintButton (juce::Graphics& g, bool isMouseOverButton, bool isButtonDown)
 {
     const auto area = getLocalBounds().toFloat().reduced (1.0f);

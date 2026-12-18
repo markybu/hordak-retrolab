@@ -3,21 +3,10 @@
 #include <JuceHeader.h>
 
 #include "ControlLayout.h"
+#include "MidiLearnTarget.h"
 
 namespace hordak::ui
 {
-
-// What a knob's right-click menu asks of the plugin. The editor implements it through the processor; the tests use a stub.
-class MidiLearnTarget
-{
-public:
-    virtual ~MidiLearnTarget() = default;
-    virtual void startMidiLearn (const juce::String& parameterId) = 0;
-    virtual void cancelMidiLearn() = 0;
-    virtual bool isMidiLearning (const juce::String& parameterId) const = 0;
-    virtual int getMidiController (const juce::String& parameterId) const = 0;   // -1 when none
-    virtual void clearMidiAssignment (const juce::String& parameterId) = 0;
-};
 
 //==============================================================================
 // A rotary knob bound to one parameter. The label sits above the dial, the value text below it, in the parameter's units.

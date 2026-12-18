@@ -105,6 +105,7 @@ ModuleCard::ModuleCard (juce::AudioProcessorValueTreeState& apvts, const PanelSp
                 control->button->setAccent (accentFor (pageToShow));
 
                 addAndMakeVisible (*control->button);
+                control->button->setMidiLearn (midi, parameterId);
                 control->buttonAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (apvts, parameterId, *control->button);
                 break;
             }
@@ -116,6 +117,7 @@ ModuleCard::ModuleCard (juce::AudioProcessorValueTreeState& apvts, const PanelSp
                 control->button = std::make_unique<HardwareSwitch> (controlSpec.label);
                 control->button->setAccent (accentFor (pageToShow));
                 addAndMakeVisible (*control->button);
+                control->button->setMidiLearn (midi, parameterId);
 
                 if (auto* parameter = apvts.getParameter (parameterId))
                 {
@@ -143,6 +145,7 @@ ModuleCard::ModuleCard (juce::AudioProcessorValueTreeState& apvts, const PanelSp
     {
         led = std::make_unique<HardwareSwitch> ("ON");
         led->setAccent (accentFor (pageToShow));
+        led->setMidiLearn (midi, juce::String (spec.ledParameterId));
         addAndMakeVisible (*led);
         ledAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (apvts, juce::String (spec.ledParameterId), *led);
         switchValue = apvts.getRawParameterValue (spec.ledParameterId);

@@ -1,6 +1,7 @@
-// Unit tests for the MIDI learn (phase 6). A learn takes the next controller message for its parameter, a controller moves the
-// parameter, a learn takes a controller away from the parameter that had it, and the assignments are saved and loaded. The
-// learn is tested on its own, with a stub host, because the processor is not linked into the test program.
+// Unit tests for the MIDI learn (phases 6 and 7). A learn takes the next controller message for a knob, or the next note-on for a
+// switch. A controller moves a knob, a note-on toggles a switch, and a learn takes a controller or a note away from the parameter
+// that had it. The assignments are saved and loaded. The learn is tested on its own, with a stub host, because the processor is
+// not linked into the test program.
 
 #include <JuceHeader.h>
 
@@ -88,6 +89,18 @@ bool sameAssignments (const std::vector<hordak::state::MidiAssignment>& a, const
 
     for (size_t i = 0; i < a.size(); ++i)
         if (a[i].controller != b[i].controller || a[i].parameterId != b[i].parameterId)
+            return false;
+
+    return true;
+}
+
+bool sameNoteAssignments (const std::vector<hordak::state::MidiNoteAssignment>& a, const std::vector<hordak::state::MidiNoteAssignment>& b)
+{
+    if (a.size() != b.size())
+        return false;
+
+    for (size_t i = 0; i < a.size(); ++i)
+        if (a[i].note != b[i].note || a[i].parameterId != b[i].parameterId)
             return false;
 
     return true;
@@ -283,6 +296,157 @@ public:
             hordak::midi::MidiLearn restored (rig.apvts);
             restored.setAssignments (rig.learn.assignments());
             expect (sameAssignments (restored.assignments(), expected), "the assignments survive a save and a load");
+        }
+
+        beginTest ("TestMidi_SwitchLearnsNoteNotController");
+        {
+            MidiRig rig;
+
+            rig.learn.start (id::vinylSpinDown);
+            sendController (rig.learn, 7, 127);
+            expect (rig.learn.isLearning (id::vinylSpinDown), "a controller does not learn a switch");
+            expect (rig.learn.getController (id::vinylSpinDown) == -1, "and a switch takes no controller");
+
+            sendNoteOn (rig.learn, 60);
+            expect (! rig.learn.isLearning(), "a note ends the learn of a switch");
+            expect (rig.learn.getNote (id::vinylSpinDown) == 60, "the note is assigned to the switch");
+            expect (nearlyEqual (plainOf (rig.apvts, id::vinylSpinDown), 0.0f), "the note that completes the learn does not toggle the switch");
+        }
+
+        beginTest ("TestMidi_NoteToggleSwitch");
+        {
+            MidiRig rig;
+
+            rig.learn.start (id::bypass);
+            sendNoteOn (rig.learn, 36);
+
+            sendNoteOn (rig.learn, 36);
+            expect (nearlyEqual (plainOf (rig.apvts, id::bypass), 1.0f), "the next note-on turns the switch on");
+            sendNoteOn (rig.learn, 36);
+            expect (nearlyEqual (plainOf (rig.apvts, id::bypass), 0.0f), "and the one after turns it off");
+
+            juce::MidiBuffer release;
+            release.addEvent (juce::MidiMessage::noteOff (1, 36), 0);
+            rig.learn.handle (release);
+            expect (nearlyEqual (plainOf (rig.apvts, id::bypass), 0.0f), "a note-off does nothing");
+        }
+
+        beginTest ("TestMidi_KindsStayApart");
+        {
+            MidiRig rig;
+
+            rig.learn.start (id::vinylWear);
+            sendController (rig.learn, 7, 127);
+
+            rig.learn.start (id::bypass);
+            sendNoteOn (rig.learn, 36);
+
+            sendNoteOn (rig.learn, 36);
+            expect (nearlyEqual (plainOf (rig.apvts, id::bypass), 1.0f), "the note toggles the switch");
+            expect (nearlyEqual (plainOf (rig.apvts, id::vinylWear), 1.0f), "and leaves the knob where it was");
+
+            sendController (rig.learn, 7, 0);
+            expect (nearlyEqual (plainOf (rig.apvts, id::vinylWear), 0.0f), "the controller moves the knob");
+            expect (nearlyEqual (plainOf (rig.apvts, id::bypass), 1.0f), "and leaves the switch where it was");
+
+            const auto notes = rig.learn.noteAssignments();
+            expect (notes.size() == 1 && notes[0].note == 36 && notes[0].parameterId == id::bypass, "the note list holds the switch only");
+            expect (rig.learn.assignments().size() == 1, "the controller list holds the knob only");
+        }
+
+        beginTest ("TestMidi_NoteRelearnReplacesNote");
+        {
+            MidiRig rig;
+
+            rig.learn.start (id::bypass);
+            sendNoteOn (rig.learn, 36);
+
+            rig.learn.start (id::bypass);
+            sendNoteOn (rig.learn, 37);
+            expect (rig.learn.getNote (id::bypass) == 37, "the new note replaces the old one");
+
+            sendNoteOn (rig.learn, 36);
+            expect (nearlyEqual (plainOf (rig.apvts, id::bypass), 0.0f), "the old note no longer toggles the switch");
+            sendNoteOn (rig.learn, 37);
+            expect (nearlyEqual (plainOf (rig.apvts, id::bypass), 1.0f), "the new note does");
+        }
+
+        beginTest ("TestMidi_NoteMovesToOtherSwitch");
+        {
+            MidiRig rig;
+
+            rig.learn.start (id::bypass);
+            sendNoteOn (rig.learn, 36);
+
+            rig.learn.start (id::vinylSpinDown);
+            sendNoteOn (rig.learn, 36);
+            expect (rig.learn.getNote (id::vinylSpinDown) == 36 && rig.learn.getNote (id::bypass) == -1, "the note moves to the other switch");
+
+            sendNoteOn (rig.learn, 36);
+            expect (nearlyEqual (plainOf (rig.apvts, id::vinylSpinDown), 1.0f) && nearlyEqual (plainOf (rig.apvts, id::bypass), 0.0f),
+                    "and it toggles the switch that has it now");
+        }
+
+        beginTest ("TestMidi_NoteCancelAndClear");
+        {
+            MidiRig rig;
+
+            rig.learn.start (id::bypass);
+            rig.learn.cancel();
+            sendNoteOn (rig.learn, 36);
+            expect (rig.learn.getNote (id::bypass) == -1, "a cancelled learn takes no note");
+
+            rig.learn.start (id::bypass);
+            sendNoteOn (rig.learn, 36);
+            rig.learn.clear (id::bypass);
+            expect (rig.learn.getNote (id::bypass) == -1 && rig.learn.noteAssignments().empty(), "clear removes the note");
+
+            sendNoteOn (rig.learn, 36);
+            expect (nearlyEqual (plainOf (rig.apvts, id::bypass), 0.0f), "a cleared note toggles nothing");
+
+            rig.learn.start (id::vinylSpinDown);
+            sendNoteOn (rig.learn, 61);
+            rig.learn.clearAll();
+            expect (rig.learn.noteAssignments().empty() && rig.learn.assignments().empty(), "clearAll removes the notes too");
+        }
+
+        beginTest ("TestMidi_SwitchesAreNotControllerTargets");
+        {
+            MidiRig rig;
+
+            const std::vector<hordak::state::MidiAssignment> loaded { { 7, id::bypass }, { 8, id::vinylWear } };
+            rig.learn.setAssignments (loaded);
+
+            expect (rig.learn.getController (id::bypass) == -1, "a controller entry for a switch is left out");
+            expect (rig.learn.getController (id::vinylWear) == 8, "the knob entry is kept");
+
+            sendController (rig.learn, 7, 127);
+            expect (nearlyEqual (plainOf (rig.apvts, id::bypass), 0.0f), "so CC 7 does not move the switch");
+        }
+
+        beginTest ("TestMidi_NoteAssignmentsRoundTrip");
+        {
+            MidiRig rig;
+
+            const std::vector<hordak::state::MidiNoteAssignment> loaded
+            {
+                { 36, id::bypass }, { 61, id::vinylSpinDown }, { 62, id::vinylWear }, { 200, id::vinylSpinDown },
+                { 63, "noSuchParameter" }, { 40, id::bypass }
+            };
+            rig.learn.setNoteAssignments (loaded);
+
+            expect (rig.learn.getNote (id::bypass) == 40, "the last note of a switch is kept");
+            expect (rig.learn.getNote (id::vinylSpinDown) == 61, "Spin Down takes its note");
+            expect (rig.learn.getNote (id::vinylWear) == -1, "a knob takes no note");
+
+            const std::vector<hordak::state::MidiNoteAssignment> expected { { 40, id::bypass }, { 61, id::vinylSpinDown } };
+            expect (sameNoteAssignments (rig.learn.noteAssignments(), expected), "only the valid entries are listed, in the order of their notes");
+
+            hordak::state::PluginState state;
+            state.midi = rig.learn.assignments();
+            state.midiNotes = rig.learn.noteAssignments();
+            const auto restored = hordak::state::fromXml (*hordak::state::toXml (state));
+            expect (sameNoteAssignments (restored.midiNotes, expected), "the note assignments survive the XML of the state");
         }
     }
 };

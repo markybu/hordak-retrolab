@@ -32,6 +32,7 @@ private:
     void cancelMidiLearn() override;
     bool isMidiLearning (const juce::String& parameterId) const override;
     int getMidiController (const juce::String& parameterId) const override;
+    int getMidiNote (const juce::String& parameterId) const override;
     void clearMidiAssignment (const juce::String& parameterId) override;
 
     void zoomTo (int percent);

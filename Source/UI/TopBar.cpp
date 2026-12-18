@@ -8,8 +8,31 @@
 namespace hordak::ui
 {
 
-TopBar::TopBar (HordakRetroLabProcessor& processor)
-    : bypass ("BYPASS"),
+BypassButton::BypassButton (MidiLearnTarget& target)
+    : juce::TextButton ("BYPASS"),
+      midi (target)
+{
+}
+
+void BypassButton::mouseDown (const juce::MouseEvent& event)
+{
+    if (event.mods.isPopupMenu())
+    {
+        // The menu replaces the click: a right click does not toggle the bypass.
+        showSwitchMidiMenu (*this, midi, juce::String (hordak::params::id::bypass));
+        return;
+    }
+
+    juce::TextButton::mouseDown (event);
+}
+
+juce::String BypassButton::getTooltip()
+{
+    return switchMidiTooltip (midi, juce::String (hordak::params::id::bypass));
+}
+
+TopBar::TopBar (HordakRetroLabProcessor& processor, MidiLearnTarget& midi)
+    : bypass (midi),
       presets (processor),
       factoryPresets (processor.apvts)
 {

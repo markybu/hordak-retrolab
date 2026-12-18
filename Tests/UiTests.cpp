@@ -65,6 +65,7 @@ public:
     void cancelMidiLearn() override {}
     bool isMidiLearning (const juce::String&) const override { return false; }
     int getMidiController (const juce::String&) const override { return -1; }
+    int getMidiNote (const juce::String&) const override { return -1; }
     void clearMidiAssignment (const juce::String&) override {}
 };
 

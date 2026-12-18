@@ -63,13 +63,15 @@ public:
     // The host tempo in beats per minute, or 0 when the host gives none. The tape deck's stop takes its length from it.
     float getHostTempoBpm() const noexcept;
 
-    // MIDI learn (hordak::midi::MidiLearn). The next controller message after startMidiLearn is assigned to the parameter, and
-    // the parameter keeps only that controller. A parameter with no controller returns -1 from getMidiController.
+    // MIDI learn (hordak::midi::MidiLearn). For a knob, the next controller message after startMidiLearn is assigned to it, and
+    // the knob keeps only that controller. For a switch, the next note-on is assigned, and a note-on of that note toggles the
+    // switch. A parameter with no controller returns -1 from getMidiController, and one with no note returns -1 from getMidiNote.
     void startMidiLearn (const juce::String& parameterId);
     void cancelMidiLearn();
     bool isMidiLearning (const juce::String& parameterId) const;
     bool isMidiLearning() const;
     int getMidiController (const juce::String& parameterId) const;
+    int getMidiNote (const juce::String& parameterId) const;
     void clearMidiAssignment (const juce::String& parameterId);
     void clearAllMidiAssignments();
 

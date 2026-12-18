@@ -61,6 +61,18 @@ std::unique_ptr<juce::XmlElement> toXml (const PluginState& state)
     }
 
     root->addChildElement (midi.release());
+
+    auto notes = std::make_unique<juce::XmlElement> ("MIDI_NOTE");
+
+    for (const auto& assignment : state.midiNotes)
+    {
+        auto element = std::make_unique<juce::XmlElement> ("ASSIGN");
+        element->setAttribute ("note", juce::jlimit (0, 127, assignment.note));
+        element->setAttribute ("parameter", assignment.parameterId);
+        notes->addChildElement (element.release());
+    }
+
+    root->addChildElement (notes.release());
     return root;
 }
 
@@ -106,6 +118,20 @@ PluginState fromXml (const juce::XmlElement& xml)
 
                 if (controller >= 0 && controller <= 127 && parameterId.isNotEmpty())
                     state.midi.push_back ({ controller, parameterId });
+            }
+        }
+        else if (element->hasTagName ("MIDI_NOTE"))
+        {
+            for (auto* assign = element->getFirstChildElement(); assign != nullptr; assign = assign->getNextElement())
+            {
+                if (! assign->hasTagName ("ASSIGN"))
+                    continue;
+
+                const auto note = assign->getIntAttribute ("note", -1);
+                const auto parameterId = assign->getStringAttribute ("parameter");
+
+                if (note >= 0 && note <= 127 && parameterId.isNotEmpty())
+                    state.midiNotes.push_back ({ note, parameterId });
             }
         }
     }

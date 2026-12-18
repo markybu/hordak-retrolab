@@ -14,7 +14,10 @@
 //     <SNAPSHOT slot="A"><PARAMETERS/></SNAPSHOT>
 //     <SNAPSHOT slot="B"><PARAMETERS/></SNAPSHOT>
 //     <MIDI_CC><ASSIGN cc="7" parameter="vinylWear"/></MIDI_CC>
+//     <MIDI_NOTE><ASSIGN note="60" parameter="bypass"/></MIDI_NOTE>
 //   </HORDAK_STATE>
+//
+// A preset saved before the MIDI_NOTE element has no note assignments, and loads with none.
 //
 // A preset saved before phase 5 has the root PARAMETERS alone. It loads with the parameters it holds, and every other
 // parameter goes to its default, so the new vinyl controls start at rest. Its two snapshots both start as its settings.
@@ -24,10 +27,17 @@ namespace hordak::state
 inline constexpr const char* rootTag = "HORDAK_STATE";
 inline constexpr const char* parametersTag = "PARAMETERS";
 
-// One controller assignment: the MIDI CC number that drives a parameter.
+// One controller assignment: the MIDI CC number that drives a knob.
 struct MidiAssignment
 {
     int controller = 0;   // 0 to 127
+    juce::String parameterId;
+};
+
+// One note assignment: the MIDI note whose note-on toggles a switch.
+struct MidiNoteAssignment
+{
+    int note = 0;         // 0 to 127
     juce::String parameterId;
 };
 
@@ -37,6 +47,7 @@ struct PluginState
     juce::ValueTree snapshots[2];             // stored A and B settings, each a PARAMETERS tree
     int activeSnapshot = 0;                   // 0 for A, 1 for B
     std::vector<MidiAssignment> midi;
+    std::vector<MidiNoteAssignment> midiNotes;
 };
 
 // The XML of a state. Never null.
