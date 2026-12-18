@@ -127,11 +127,11 @@ shown values and phase. Still open:
 - **Next, in this order:**
   1. The DAW check. Install the Windows build on a Windows machine with Ableton Live 11 or 12, and check that the plugin loads,
      its window opens and its controls respond. Record the result here.
-  2. pluginval on the Windows and macOS builds. Phase 6 ran pluginval on Linux only. The Windows job runs it (strictness 10,
-     GUI tests included, pinned to `v2.0.0-beta3`), and it passed in CI on 2026-12-15 (run 49450285101). macOS has the same step
-     now (commit `8faf482`), but its job runs on demand, and GitHub gave it no macOS runner twice (see DEVELOPMENT_LOG.md,
-     2026-12-16). Start the run again from the Actions tab when a macOS runner is free, then check the macOS job and the
-     `pluginval-logs-macos` artifact.
+  2. pluginval on the Windows and macOS builds: done for commit `3352a13`. Phase 6 ran pluginval on Linux only. The Windows job
+     runs it (strictness 10, GUI tests included, pinned to `v2.0.0-beta3`). It passed in CI on 2026-12-15 (run 49450285101) and on
+     the push of `3352a13` (run 50224774325). The macOS job has the same step. It ran by hand on 2026-12-18 (run 50225936489) and
+     passed; its `pluginval-logs-macos` artifact was uploaded but not downloaded in this session (see DEVELOPMENT_LOG.md, 2026-12-18).
+     The macOS job still runs only by hand (PROJECT_STATUS.md, decision 16).
   3. Packaging: a Windows installer, built and silently tested in the CI (`Installer/HordakRetroLab.iss`, see DEVELOPMENT_LOG.md,
      2026-12-15), and a signed and notarised macOS build. Signing needs certificates the project does not have yet. Automatic updates
      are built for the owner's token (`Installer/HordakUpdate.ps1`, DEVELOPMENT_LOG.md, 2026-12-15). The owner sets the token on the PC
