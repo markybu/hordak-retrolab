@@ -144,7 +144,7 @@ shown values and phase. Still open:
 - **VINYL machine:** the owner looks at it on Windows and in a DAW. It was checked in screenshots at 100 % zoom only.
 - **Licence:** decided on 2026-12-15, AGPL-3.0 (version 3; see `LICENSE`). Publishing builds is a separate decision.
 - **Automatic updates from GitHub:** built for the owner's token, not yet run on the owner's PC. Create the fine-grained token (see
-  Installer/README.md) and save it with "Configurar token de atualizacao". Open: whether an update installs by itself or only asks,
+  Installer/README.md) and save it with "Configurar token de atualizacao". Updates install by themselves (the owner's choice, 2026-12-18). Open:
   and the token's expiry date. A public installer channel waits for the owner's go-ahead; the licence is decided. See DEVELOPMENT_LOG.md, 2026-12-15.
 - **Windows and macOS builds:** built on GitHub Actions (Phase 7). Not yet run on those machines.
 - **pluginval and the VST3 validator:** done on Linux in Phase 6 (see above), and in the Windows CI on 2026-12-15, where the VST3

@@ -28,7 +28,7 @@
 #endif
 
 #define MyAppName "HORDAK RETROLAB"
-#define MyAppPublisher "Hordak"
+#define MyAppPublisher "Hordak Records"
 #define MyAppExe "HORDAK RETROLAB.exe"
 
 [Setup]
@@ -38,6 +38,7 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
+AppCopyright=Copyright (C) 2026 {#MyAppPublisher}
 DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableDirPage=yes

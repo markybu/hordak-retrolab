@@ -185,7 +185,7 @@ reference for names and values.
 
 ## Owner decisions still open
 
-1. **Project licence: decided on 2026-12-15, AGPL-3.0, version 3.** See `LICENSE` and [LICENSES.md](LICENSES.md). JUCE is used under its AGPLv3 option.
+1. **Project licence: decided on 2026-12-15, AGPL-3.0, version 3.** See `LICENSE` and [LICENSES.md](LICENSES.md). JUCE is used under its AGPLv3 option. The copyright holder is Hordak Records (2026-12-18), as the README and the installer say.
 2. **Parameter IDs and ranges:** the values in `Docs/PARAMETERS.md` are proposed. Confirm them, or
    send the earlier architecture document so the earlier IDs can be kept. Sessions saved with the
    earlier version do not restore their values until one of these happens.
@@ -277,7 +277,7 @@ reference for names and values.
     - The deck has no transport buttons, and the counter resets on a click. Decide whether transport buttons are wanted.
     - The platter follows the RECORD's speed and Spin Down, with the DSP's times (a 4 s brake, a 0.5 s restart). The reels follow TAPE STOP at the host tempo. The motion shows the DSP's curves; it does not change the sound.
     - The counter keeps counting while the VINYL page is hidden, as the tape does.
-19. **Automatic updates (Windows installer):** the owner chose option 1 on 2026-12-15, "por enquanto" (for now): a read-only GitHub token for the owner only, stored encrypted for the Windows user. The repository stays private. Still open: whether an update installs by itself at the next check or only asks, and the token's expiry date. A public installer channel waits for the owner's decision to publish builds. The licence itself is decided (item 1).
+19. **Automatic updates (Windows installer):** the owner chose option 1 on 2026-12-15, "por enquanto" (for now): a read-only GitHub token for the owner only, stored encrypted for the Windows user. The repository is public since 2026-12-17, but its builds are GitHub artifacts that need a login, so the token stays. On 2026-12-18 the owner chose that updates install by themselves, and the updater already does that: at logon and every 6 hours, with no question, and never while the plugin or the Standalone is open. Still open: the token's expiry date. A public installer channel waits for the owner's decision to publish builds. The licence itself is decided (item 1).
 20. **Tape delay (DELAY module):** the voices (60s, 70s and Dub), their limits and the defaults are the author's, and nobody has listened to them. Listen, and say which to change. Choices to confirm: the delay sits after the magnetic loss and before the space; Division stays visible when Sync is off; the delay adds no latency.
 21. **The empty unit under DELAY on MODULES: done.** The tape compressor fills it (the COMPRESSOR module, phase 4e, the eighth unit of MODULES). The radio band candidate was not built.
 22. **VU meter reference and scale:** 0 VU is −18 dBFS RMS, and the scale runs from −20 to +6 VU, with a red zone from 0 to +6 VU. The reference is the author's choice. Decide whether it should be another level, and whether the scale should run wider.

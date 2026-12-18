@@ -23,7 +23,7 @@ The installer never closes a program. If your DAW has the plugin open, the insta
 
 ## Automatic updates
 
-The updater reads the newest successful run of the Windows job on `main`. If that run is newer than the installed build, it downloads that run's installer and installs it silently. A build's version looks like `0.2.0.123`, where `123` is the run number of the Windows job.
+The updater reads the newest successful run of the Windows job on `main`. If that run is newer than the installed build, it downloads that run's installer and installs it silently. Nothing asks first. A build's version looks like `0.2.0.123`, where `123` is the run number of the Windows job.
 
 Set-up, once per Windows user:
 
