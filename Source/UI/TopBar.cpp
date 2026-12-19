@@ -4,6 +4,7 @@
 
 #include "HordakLookAndFeel.h"
 #include "Parameters/ParameterIDs.h"
+#include "Parameters/PresetFile.h"
 
 namespace hordak::ui
 {
@@ -32,7 +33,8 @@ juce::String BypassButton::getTooltip()
 }
 
 TopBar::TopBar (HordakRetroLabProcessor& processor, MidiLearnTarget& midi)
-    : bypass (midi),
+    : plugin (processor),
+      bypass (midi),
       presets (processor),
       factoryPresets (processor.apvts)
 {
@@ -51,6 +53,13 @@ TopBar::TopBar (HordakRetroLabProcessor& processor, MidiLearnTarget& midi)
     addAndMakeVisible (bypass);
     addAndMakeVisible (presets);
     addAndMakeVisible (factoryPresets);
+
+    saveButton.setTooltip ("Salvar o som atual num arquivo de preset (.hrpreset)");
+    openButton.setTooltip ("Abrir um preset salvo (.hrpreset); o som atual passa a ser o dele");
+    saveButton.onClick = [this] { saveClicked(); };
+    openButton.onClick = [this] { openClicked(); };
+    addAndMakeVisible (saveButton);
+    addAndMakeVisible (openButton);
 }
 
 void TopBar::paint (juce::Graphics& g)
@@ -83,6 +92,10 @@ void TopBar::resized()
                            .reduced (juce::roundToInt (width * 0.004f), juce::roundToInt (innerHeight * 0.1f)));
     factoryPresets.setBounds (area.removeFromRight (juce::roundToInt (width * 0.24f))
                                   .reduced (juce::roundToInt (width * 0.004f), juce::roundToInt (innerHeight * 0.1f)));
+    openButton.setBounds (area.removeFromRight (juce::roundToInt (width * 0.05f))
+                              .reduced (juce::roundToInt (width * 0.004f), juce::roundToInt (innerHeight * 0.1f)));
+    saveButton.setBounds (area.removeFromRight (juce::roundToInt (width * 0.05f))
+                              .reduced (juce::roundToInt (width * 0.004f), juce::roundToInt (innerHeight * 0.1f)));
     title.setBounds (area);
     title.setFont (juce::Font (juce::FontOptions (juce::jmax (14.0f, height * 0.316f)).withStyle ("Bold")));
 }
@@ -90,6 +103,70 @@ void TopBar::resized()
 void TopBar::refresh()
 {
     presets.refresh();
+}
+
+namespace
+{
+
+// The alert for a preset that could not be opened. The plugin's messages are in Portuguese.
+juce::String loadFailureMessage (hordak::state::presetFile::LoadResult result)
+{
+    using hordak::state::presetFile::LoadResult;
+
+    switch (result)
+    {
+        case LoadResult::loaded:       return {};
+        case LoadResult::unreadable:   return "Não foi possível abrir o arquivo do preset.";
+        case LoadResult::notPreset:    return "Este arquivo não é um preset do HORDAK RETROLAB.";
+        case LoadResult::newerVersion: return "Este preset foi salvo por uma versão mais nova do HORDAK RETROLAB. Atualize o plugin para abri-lo.";
+    }
+
+    return {};
+}
+
+} // namespace
+
+void TopBar::saveClicked()
+{
+    const auto suggested = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("Preset.hrpreset");
+    fileChooser = std::make_unique<juce::FileChooser> ("Salvar preset", suggested, "*.hrpreset");
+
+    fileChooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting,
+                              [safe = juce::Component::SafePointer<TopBar> (this)] (const juce::FileChooser& chooser)
+    {
+        const auto chosen = chooser.getResult();
+
+        if (safe == nullptr || chosen == juce::File())
+            return;
+
+        const auto file = chosen.hasFileExtension (hordak::state::presetFile::fileExtension)
+                              ? chosen
+                              : chosen.withFileExtension (hordak::state::presetFile::fileExtension);
+
+        if (! hordak::state::presetFile::saveToFile (safe->plugin.apvts, file))
+            juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, "HORDAK RETROLAB",
+                                                    "Não foi possível salvar o preset. Tente outra pasta ou outro nome.");
+    });
+}
+
+void TopBar::openClicked()
+{
+    const auto start = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory);
+    fileChooser = std::make_unique<juce::FileChooser> ("Abrir preset", start, "*.hrpreset");
+
+    fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+                              [safe = juce::Component::SafePointer<TopBar> (this)] (const juce::FileChooser& chooser)
+    {
+        const auto chosen = chooser.getResult();
+
+        if (safe == nullptr || chosen == juce::File())
+            return;
+
+        const auto message = loadFailureMessage (hordak::state::presetFile::loadFromFile (safe->plugin.apvts, chosen));
+
+        if (message.isNotEmpty())
+            juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, "HORDAK RETROLAB", message);
+    });
 }
 
 } // namespace hordak::ui

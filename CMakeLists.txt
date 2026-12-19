@@ -54,6 +54,7 @@ set(HORDAK_PARAMETER_SOURCES
     Source/Parameters/ParameterCache.cpp
     Source/Parameters/ParameterLayout.cpp
     Source/Parameters/PluginState.cpp
+    Source/Parameters/PresetFile.cpp
     Source/Parameters/MidiLearn.cpp
     Source/Parameters/SnapshotController.cpp
     Source/Presets/FactoryPresets.cpp)
@@ -185,6 +186,7 @@ target_sources(HordakTests
         Tests/UiTests.cpp
         Tests/ParameterTests.cpp
         Tests/PresetTests.cpp
+        Tests/PresetFileTests.cpp
         Tests/MidiLearnTests.cpp
         Tests/SnapshotControllerTests.cpp
         ${HORDAK_DSP_SOURCES}

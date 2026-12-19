@@ -76,6 +76,7 @@ Hordak-RetroLab/
 │   │   ├── ParameterIDs.h          parameter ID strings (hordak::params::id)
 │   │   ├── ParameterLayout.h/.cpp  createLayout(): the APVTS parameter list (140 parameters)
 │   │   ├── ParameterCache.h/.cpp   atomic reads of parameter values for processBlock
+│   │   ├── PresetFile.h/.cpp       the user presets in a file: the sound parameters as XML, without the performance controls (presetFile)
 │   │   ├── PluginState.h/.cpp      the saved state (hordak::state): parameters, the A and B snapshots, the active slot, the MIDI
 │   │   │                           assignments; morphParameters
 │   │   ├── MidiLearn.h/.cpp        the MIDI learn (hordak::midi): the controller of each parameter; handle() runs on the audio thread
@@ -102,7 +103,7 @@ Hordak-RetroLab/
 │       ├── MeterComponent.h/.cpp   the IN and OUT meters; MeterBallistics.h, the fall of the peaks
 │       ├── CorrelationMeter.h/.cpp  the stereo correlation bar under the OUT meter (a Component)
 │       ├── GlobalBar.h/.cpp        the seven global knobs
-│       ├── TopBar.h/.cpp           the top bar (plugin only): the Hordak Records logo, the title, A, B and BYPASS
+│       ├── TopBar.h/.cpp           the top bar (plugin only): the Hordak Records logo, the title, the factory presets, SAVE and OPEN for preset files, A, B and BYPASS
 │       ├── PresetBrowser.h/.cpp    the A and B buttons (plugin only; they use the processor's snapshots)
 │       ├── FactoryPresetBrowser.h/.cpp  the factory preset list, with previous and next arrows (takes the parameters, so the tests build it too)
 │       ├── FooterBar.h/.cpp        copy A → B and B → A, the morph slider, Clear MIDI Map, zoom and fit (plugin only)
@@ -226,6 +227,7 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
 | Tape compressor (RMS or peak detector, soft knee) | `Source/DSP/TapeCompressor.*` | 4e (done) |
 | VU meters, valves and stage levels | `Source/DSP/StageLevels.*`, `Source/UI/VuMeter.*`, `Source/UI/ValveLamp.*` | 4e (done) |
 | Stereo correlation meter | `Source/DSP/StereoCorrelation.*`, `Source/UI/CorrelationMeter.*` | 2026-12-18 (done) |
+| User presets in a file | `Source/Parameters/PresetFile.*`, `Source/UI/TopBar.*` | 2026-12-18 (done) |
 | Magnetic / loss | `Source/DSP/MagneticLoss.*` | 4a (done) |
 | Tape filter | `Source/DSP/TapeFilter.*` | 4a (done) |
 | Master section (drive, tone, cuts) | `Source/DSP/MasterSection.*` | 4c (done) |

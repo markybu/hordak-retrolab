@@ -41,11 +41,18 @@ public:
     void refresh();
 
 private:
+    HordakRetroLabProcessor& plugin;   // the processor that the Save and Open buttons write and read the sound of
     juce::Label title;
     BypassButton bypass;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> bypassAttachment;
     PresetBrowser presets;
     FactoryPresetBrowser factoryPresets;
+    juce::TextButton saveButton { "SAVE" };
+    juce::TextButton openButton { "OPEN" };
+    std::unique_ptr<juce::FileChooser> fileChooser;   // open while a save or an open dialog is up
+
+    void saveClicked();
+    void openClicked();
     juce::Image logo;   // the Hordak Records logo, decoded once when the bar is made
     juce::Rectangle<int> logoArea;
 
