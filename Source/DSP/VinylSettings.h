@@ -9,10 +9,9 @@ namespace hordak::dsp
 // The turntable speeds the vinyl section offers, in the order of the vinylRPM choices.
 inline constexpr std::array<int, 3> vinylRpmChoices { 33, 45, 78 };
 
-// The spin-down is a tape stop of index 2 (two bars) at 120 BPM, so it takes 4 s, and its restart takes 0.5 s (TapeStop.h).
-// The turntable on the screen takes the same times. At or above the trigger, the turntable stops.
-inline constexpr int vinylSpinLengthIndex = 2;
-inline constexpr double vinylSpinTempoBpm = 120.0;
+// The spin-down is a tape stop, in bars of the host tempo (vinylSpinLength). Its default, two bars, takes 4 s at 120 BPM, and its
+// restart takes 0.5 s (TapeStop.h). The turntable on the screen takes the same times. At or above the trigger, the turntable stops.
+inline constexpr int vinylSpinLengthDefault = 2;
 inline constexpr float vinylSpinTrigger = 0.5f;
 
 // The vinyl section (phase 5): the surface, the record and the playback. Each field matches one parameter, named in
@@ -31,6 +30,8 @@ struct VinylSettings
     float stereo = 0.0f;           // 0 to 1: groove crosstalk between the channels (vinylStereo)
     float inputGainDb = 0.0f;      // -24 to +24 dB, before the vinyl section (vinylInGain)
     float outputGainDb = 0.0f;     // -24 to +24 dB, after the vinyl section (vinylOutGain)
+    int spinLength = vinylSpinLengthDefault;   // 0 to 5: the spin-down's length in bars, as the tape stop's choice (vinylSpinLength)
+    double spinTempoBpm = 120.0;               // the tempo that sets that length: the host tempo, or 120 BPM when there is none
 
     // True when every control is at its default, so that the vinyl section changes nothing.
     bool isDefault() const noexcept

@@ -1054,3 +1054,12 @@ The last open item of Phase 6 was that the snapshot and MIDI logic lived in `Plu
 - **The interface.** `MidiLearnTarget` moved from `CustomKnob.h` to `UI/MidiLearnTarget.h`, and gained `getMidiNote`. The header also holds the shared switch menu and tooltip. `HardwareSwitch` opens that menu on a right click when it has a target, and so does BYPASS. `ModuleCard` gives the target to the module ON switches and to the TAPE and VINYL switches.
 - **Tests.** `Tests/MidiLearnTests.cpp` gains eight sections: a switch learns a note, the note toggles it, the two kinds stay apart, relearn, a note moves to another switch, cancel and clear, a switch is not a controller target, and the note round trip through the state's XML. `HordakTests`: 295 suites, 0 failures.
 - **Not yet checked on a device.** There is no MIDI device here, so the tests use a stub host, as the other learn tests do. A pad on the owner's machine is still needed.
+
+## 2026-12-18 — Spin Down in bars, synced to the host tempo
+
+- **The suggestion.** The owner accepted suggestion 3: the Spin Down stop is measured in bars of the host tempo, as TAPE STOP is. It was fixed at 4 s.
+- **The choice.** Spin Length, in the RECORD page of VINYL, gives 8, 4, 2, 1, 1/2 or 1/4 bars. The default, 2 bars, is 4 s at 120 BPM, so a project saved before this change sounds the same. The host tempo is read each block, and 120 BPM is used when the host gives none, as TAPE STOP does.
+- **The decision.** The stop takes its length and tempo when Spin Down turns on, as TAPE STOP takes them, so a tempo change during the stop does not change its speed curve. The picture does the same: `MachineMotion` takes the stop length at the start of the stop. The restart stays 0.5 s.
+- **The code.** The new parameter `vinylSpinLength` is a choice. `VinylSettings` gained `spinLength` and `spinTempoBpm`, `VinylEngine` gives them to its `TapeStop`, and `SignalChain` supplies the host tempo. The layout registers 141 parameters, and the RECORD page shows the control.
+- **Verification.** GCC Release build: 0 warnings, 0 errors. `HordakTests`: 296 suites, 0 failures. The new section `TestVinylEngine_SpinDownBarsAndTempo` checks that 1 bar at 120 BPM stops in 2 s and 2 bars at 60 BPM in 8 s, measured from the last loud sample of a sine. The existing Spin Down test (3 to 5 s at the default) still passes.
+- **Not yet checked.** The stop length in Ableton Live is the owner's test.

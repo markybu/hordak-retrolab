@@ -184,6 +184,7 @@ namespace hordak::params::id
     inline constexpr const char* vinylYear      = "vinylYear";
     inline constexpr const char* vinylRPM       = "vinylRPM";
     inline constexpr const char* vinylSpinDown  = "vinylSpinDown";
+    inline constexpr const char* vinylSpinLength = "vinylSpinLength";
     inline constexpr const char* vinylStereo    = "vinylStereo";
     inline constexpr const char* vinylInGain    = "vinylInGain";
     inline constexpr const char* vinylOutGain   = "vinylOutGain";

@@ -171,7 +171,10 @@ void SignalChain::setSettings (const SignalSettings& requested) noexcept
     inputStage.setGainDb (newSettings.inputGainDb);
     outputStage.setGainDb (newSettings.outputGainDb);
     dryGain.setGainDb (newSettings.outputGainDb);     // the dry signal gets the same output gain as the processed one
-    vinyl.setSettings (newSettings.vinyl);
+    // The spin-down takes the host tempo when there is one, and 120 BPM when there is none, as the tape stop does.
+    auto vinylSettings = newSettings.vinyl;
+    vinylSettings.spinTempoBpm = newSettings.hostTempoBpm > 0.0 ? newSettings.hostTempoBpm : 120.0;
+    vinyl.setSettings (vinylSettings);
     preamp.setSettings (newSettings.preamp);
     noise.setSettings (newSettings.noise);
     mechanics.setSettings (newSettings.mechanics);

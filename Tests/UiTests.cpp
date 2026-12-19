@@ -1,4 +1,4 @@
-// Unit tests for the interface's data and logic (phase 5): the layout shows each of the 140 parameters once, every control
+// Unit tests for the interface's data and logic (phase 5): the layout shows each of the 141 parameters once, every control
 // has the parameter type it needs, each module fits its rack unit, the value text matches the screenshots, the A and B slots
 // keep separate settings, and
 // the meters jump up and fall at their set rate. The window itself is checked by eye, against Docs/reference.
@@ -150,18 +150,18 @@ public:
 
     void runTest() override
     {
-        beginTest ("the interface shows each of the 140 parameters exactly once");
+        beginTest ("the interface shows each of the 141 parameters exactly once");
         {
             const auto ids = interfaceIds();
             const std::set<std::string> unique (ids.begin(), ids.end());
 
-            expectEquals (static_cast<int> (ids.size()), 140, "the pages, the bottom bar and Bypass");
+            expectEquals (static_cast<int> (ids.size()), 141, "the pages, the bottom bar and Bypass");
             expectEquals (static_cast<int> (unique.size()), static_cast<int> (ids.size()), "no ID appears twice");
 
             UiTestHost host;
             juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", hordak::params::createLayout());
 
-            expectEquals (host.getParameters().size(), 140, "the layout registers 140 parameters");
+            expectEquals (host.getParameters().size(), 141, "the layout registers 141 parameters");
 
             for (const auto& id : ids)
                 expect (apvts.getParameter (juce::String (id)) != nullptr, juce::String (id) + " is in the layout");

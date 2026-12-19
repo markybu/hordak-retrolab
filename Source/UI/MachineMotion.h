@@ -103,6 +103,7 @@ struct Inputs
     int rpm = 33;                // the turntable's speed: 33, 45 or 78
     bool tapeStop = false;       // the TAPE STOP switch: on stops the reels and the turntable
     int tapeStopLength = 3;      // the TAPE STOP length choice
+    int spinLengthIndex = 2;     // the Spin Down length choice, in bars of the host tempo (vinylSpinLength)
     double hostTempoBpm = 0.0;   // the host tempo, or 0 when the host gives none
 };
 
@@ -234,7 +235,7 @@ private:
         auto seconds = 0.0;
 
         if (inputs.spinDown)
-            seconds = hordak::dsp::tapeStopSeconds (hordak::dsp::vinylSpinLengthIndex, hordak::dsp::vinylSpinTempoBpm);
+            seconds = hordak::dsp::tapeStopSeconds (inputs.spinLengthIndex, inputs.hostTempoBpm);
 
         if (inputs.tapeStop)
         {

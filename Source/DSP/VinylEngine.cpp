@@ -172,8 +172,8 @@ void VinylEngine::setSettings (const VinylSettings& newSettings) noexcept
     // Spin-down: the trigger rising starts the stop, and falling starts the restart. TapeStop sees the change of state.
     TapeStopSettings tape;
     tape.engaged = spinEngaged;
-    tape.lengthIndex = vinylSpinLengthIndex;
-    tape.tempoBpm = vinylSpinTempoBpm;
+    tape.lengthIndex = newSettings.spinLength;
+    tape.tempoBpm = newSettings.spinTempoBpm;
     spin.setSettings (tape);
 
     // Surface: mechanical noise, and half of the wear. Hum: electrical noise. Crackle: dust for the density and the

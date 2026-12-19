@@ -180,6 +180,47 @@ public:
             }
         }
 
+        beginTest ("TestVinylEngine_SpinDownBarsAndTempo");
+        {
+            // The stop takes the length choice in bars of the tempo: one bar at 120 BPM is 2 s, and two bars at 60 BPM is 8 s.
+            // Each stop is measured as the one above, from the last loud sample after the trigger.
+            struct Case
+            {
+                int lengthIndex;
+                double tempoBpm;
+                double seconds;
+            };
+
+            const Case cases[] { { 3, 120.0, 2.0 }, { 2, 60.0, 8.0 } };
+
+            for (const auto& testCase : cases)
+            {
+                const auto input = makeSine (1000.0, 12 * 48000, 0.5f);
+                const size_t trigger = 24064;               // block 47: the first block boundary after 0.5 s
+
+                dsp::VinylSettings spinning;
+                spinning.spinDown = 1.0f;
+                spinning.spinLength = testCase.lengthIndex;
+                spinning.spinTempoBpm = testCase.tempoBpm;
+
+                auto engine = makeEngine ({});
+                const auto output = runVinyl (*engine, input, [&] (dsp::VinylEngine& e, size_t start)
+                {
+                    e.setSettings (start >= trigger ? spinning : dsp::VinylSettings {});
+                });
+
+                size_t lastLoud = trigger;
+
+                for (size_t n = trigger; n < output.size(); ++n)
+                    if (std::abs (output[n]) > 1.0e-4f)
+                        lastLoud = n;
+
+                const auto silentAfter = static_cast<double> (lastLoud + 1 - trigger) / testRate;
+                expect (std::abs (silentAfter - testCase.seconds) < 0.5,
+                        "the stop took " + juce::String (silentAfter) + " s, expected " + juce::String (testCase.seconds) + " s");
+            }
+        }
+
         beginTest ("TestVinylEngine_Warp");
         {
             // The same 1 kHz tone with and without warp. At full depth the wow moves the pitch by about 0.5 %, so the

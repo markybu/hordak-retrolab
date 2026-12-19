@@ -391,6 +391,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (std::make_unique<juce::AudioParameterInt> (makeID (id::vinylYear), "Vinyl Year", 1920, 2020, 2020));
     layout.add (makeChoiceParameter (id::vinylRPM, "Vinyl RPM", toStringArray (vinylRpmNames), 0));
     layout.add (makeRangeParameter (id::vinylSpinDown, "Vinyl Spin Down", 0.0f, 1.0f, 1.0f, 0.0f, ""));
+    layout.add (makeChoiceParameter (id::vinylSpinLength, "Vinyl Spin Length", toStringArray (tapeStopLengthNames), 2));
     layout.add (makeRangeParameter (id::vinylStereo, "Vinyl Stereo", 0.0f, 1.0f, 0.001f, 0.0f, ""));
     layout.add (makeDecibelParameter (id::vinylInGain, "Vinyl In Gain", -24.0f, 24.0f, 0.0f));
     layout.add (makeDecibelParameter (id::vinylOutGain, "Vinyl Out Gain", -24.0f, 24.0f, 0.0f));

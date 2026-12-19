@@ -11,7 +11,7 @@ The screenshots show each control, its label, and the value it displayed. They d
 
 106 controls plus global bypass make **107 parameters**. The earlier architecture document also gave 107, including global bypass, so this list matches the earlier plugin.
 
-Phase 4d adds the ten tape delay parameters, and phase 5 adds 13: the twelve VINYL controls and the envelope follower amount. Phase 4e adds the ten tape compressor parameters. With them the layout registers **140 parameters**. The delay, the compressor and these 13 are not on the screenshots, which show only the MODULES and TAPE tabs.
+Phase 4d adds the ten tape delay parameters, and phase 5 adds 13: the twelve VINYL controls and the envelope follower amount. Phase 4e adds the ten tape compressor parameters. With them the layout registered 140 parameters. On 2026-12-18 the Spin Length choice was added, so the layout registers **141 parameters**. The delay, the compressor and these 13 are not on the screenshots, which show only the MODULES and TAPE tabs.
 
 The A and B buttons and the IN/OUT meters on the screenshots are not parameters and are not counted.
 
@@ -45,7 +45,8 @@ The IDs below are new. The earlier IDs are not in the project folder or in the t
 | 4d | 10 | Tape delay (10). Registered now |
 | 4e | 10 | Tape compressor (10). Registered now |
 | 5 | 13 | Vinyl (12), Envelope follower (1). Registered now |
-| **Total** | **140** | |
+| 5b | 1 | Vinyl Spin Length (1), added 2026-12-18. Registered now |
+| **Total** | **141** | |
 
 ## Global
 
@@ -498,6 +499,7 @@ Not on the screenshots: the VINYL tab comes from the Phase 5 brief. Registered i
 | Year | `vinylYear` | int | 2020 | 1920 to 2020 | Pressing age: the bandwidth. Steps of ten years, interpolated between them |
 | RPM | `vinylRPM` | choice | 33 RPM | 33, 45, 78 | Changes the bandwidth only, not the speed or the pitch |
 | Spin Down | `vinylSpinDown` | switch | off | off, on | Latching: on stops the turntable, off restarts it |
+| Spin Length | `vinylSpinLength` | choice | 2 bars | 8 bars, 4 bars, 2 bars, 1 bar, 1/2 bar, 1/4 bar | The Spin Down stop's length, in bars of the host tempo (120 BPM when the host gives none) |
 | Stereo | `vinylStereo` | float, % | 0 % | 0 to 100 % | Groove crosstalk: each channel takes up to 20 % of the other |
 | Input | `vinylInGain` | float, dB | 0.0 dB | −24 to +24 dB | Gain before the vinyl section |
 | Output | `vinylOutGain` | float, dB | 0.0 dB | −24 to +24 dB | Gain after the vinyl section |
@@ -506,7 +508,7 @@ Not on the screenshots: the VINYL tab comes from the Phase 5 brief. Registered i
 - **Surface and clicks:** Dust and Scratch use the crackle generator of the noise engine. The clicks are random, so the count varies from second to second around the rate given.
 - **Warp:** the wow of the tape engine, with the flutter off. Its depth wanders at random, as the tape wow does. The Warp ring on the knob pulses at 0.4 Hz, the rate in use. The Phase 5 brief gives 0.1 to 0.5 Hz. The rate is fixed at 0.4 Hz and has no control.
 - **Year and RPM:** the bandwidth of the record. The top end runs from 4 kHz (1920) to 20 kHz (2020), and the bass rolloff from 120 Hz to 20 Hz, both on a log scale. RPM scales them: the top end × 1.0, × 1.2 and × 1.5 at 33, 45 and 78 RPM; the bass rolloff × 1.0, × 0.8 and × 0.5. These readings are the author's.
-- **Spin Down:** the switch is latching. On: the turntable stops over 4 s (two bars at 120 BPM), with a cosine speed curve, so the pitch falls smoothly. Off: it restarts over 0.5 s. The output fades only as the speed reaches zero. It is not a hold-to-stop control, and it is not a volume fade.
+- **Spin Down:** the switch is latching. On: the turntable stops over the length chosen in Spin Length, in bars of the host tempo. The default, two bars, is 4 s at 120 BPM. The tempo and the length are taken when the switch turns on, as TAPE STOP takes them, so a tempo change during the stop does not change its curve. The stop has a cosine speed curve, so the pitch falls smoothly. Off: it restarts over 0.5 s. The output fades only as the speed reaches zero. It is not a hold-to-stop control, and it is not a volume fade.
 - **Stereo:** at 0 % the channels are untouched, bit for bit.
 - **Magnitude:** scales the Mech Noise, Elec Noise, Wear, Dust, Scratch, Warp and Stereo amounts, as the Phase 4c notes list. Year, RPM, Spin Down and the gains are not scaled. An earlier note said that Magnitude did not touch this section; the code does (`withMagnitude` in `Source/DSP/SignalChain.cpp`).
 - **Defaults and latency:** every VINYL control is at its neutral value. The section then does no DSP, but it still delays the signal by its 336 samples at 48 kHz. The plugin therefore reports 732 samples of latency even with the section unused.

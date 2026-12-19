@@ -1200,12 +1200,12 @@ public:
             expectWithinAbsoluteError (settings.space.preDelayMs, 100.0f, 0.05f);
         }
 
-        beginTest ("the layout registers 140 parameters after phase 5");
+        beginTest ("the layout registers 141 parameters, the vinyl spin length included");
         {
             HostProcessor host;
             juce::AudioProcessorValueTreeState apvts (host, nullptr, "PARAMETERS", params::createLayout());
 
-            expectEquals (host.getParameters().size(), 140);
+            expectEquals (host.getParameters().size(), 141);
         }
 
         beginTest ("the master and global parameters are registered and start at the proposed defaults");

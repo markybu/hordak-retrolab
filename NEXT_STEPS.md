@@ -16,8 +16,8 @@ and turntable. Also open: tick marks around the knobs (the knob cells are too sm
 
 ## Parameter list
 
-Partly resolved. [Docs/PARAMETERS.md](Docs/PARAMETERS.md) lists the 140 parameters: 107 from the earlier
-plugin's MODULES and TAPE screenshots, 10 added in phase 4d (the DELAY module), 13 added in Phase 5 (the VINYL tab and the envelope follower), and 10 added in phase 4e (the COMPRESSOR module), with names, types,
+Partly resolved. [Docs/PARAMETERS.md](Docs/PARAMETERS.md) lists the 141 parameters: 107 from the earlier
+plugin's MODULES and TAPE screenshots, 10 added in phase 4d (the DELAY module), 13 added in Phase 5 (the VINYL tab and the envelope follower), and 10 added in phase 4e (the COMPRESSOR module), and 1 added on 2026-12-18 (Spin Length, phase 5b), with names, types,
 shown values and phase. Still open:
 
 - **Ranges:** not visible in the screenshots. The file proposes them.

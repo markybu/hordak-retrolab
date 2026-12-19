@@ -215,6 +215,7 @@ void ParameterCache::bind (juce::AudioProcessorValueTreeState& apvts)
     vinylYear = findRaw (apvts, id::vinylYear);
     vinylRPM = findRaw (apvts, id::vinylRPM);
     vinylSpinDown = findRaw (apvts, id::vinylSpinDown);
+    vinylSpinLength = findRaw (apvts, id::vinylSpinLength);
     vinylStereo = findRaw (apvts, id::vinylStereo);
     vinylInGain = findRaw (apvts, id::vinylInGain);
     vinylOutGain = findRaw (apvts, id::vinylOutGain);
@@ -397,6 +398,7 @@ void ParameterCache::read (dsp::SignalSettings& settings) const noexcept
     settings.vinyl.year = juce::jlimit (1920, 2020, juce::roundToInt (vinylYear->load (std::memory_order_relaxed)));
     settings.vinyl.rpm = hordak::dsp::vinylRpmChoices[static_cast<std::size_t> (readChoice (vinylRPM, 3))];
     settings.vinyl.spinDown = vinylSpinDown->load (std::memory_order_relaxed);
+    settings.vinyl.spinLength = readChoice (vinylSpinLength, dsp::tapeStopLengthCount);
     settings.vinyl.stereo = readUnit (vinylStereo);
     settings.vinyl.inputGainDb = vinylInGain->load (std::memory_order_relaxed);
     settings.vinyl.outputGainDb = vinylOutGain->load (std::memory_order_relaxed);

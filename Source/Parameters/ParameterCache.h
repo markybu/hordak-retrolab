@@ -192,6 +192,7 @@ private:
     std::atomic<float>* vinylYear = nullptr;
     std::atomic<float>* vinylRPM = nullptr;
     std::atomic<float>* vinylSpinDown = nullptr;
+    std::atomic<float>* vinylSpinLength = nullptr;
     std::atomic<float>* vinylStereo = nullptr;
     std::atomic<float>* vinylInGain = nullptr;
     std::atomic<float>* vinylOutGain = nullptr;

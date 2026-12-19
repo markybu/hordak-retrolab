@@ -195,6 +195,7 @@ const std::vector<PanelSpec>& vinylPanels()
 
         { "RECORD", nullptr, {
             combo (id::vinylRPM, "RPM", 2), trigger (id::vinylSpinDown, "Spin Down", 1),
+            combo (id::vinylSpinLength, "Spin Length", 2),
             knob (id::vinylYear, "Year", Format::year),
             knob (id::vinylStereo, "Stereo", Format::unitPercent),
             knob (id::vinylInGain, "Input", Format::decibel),

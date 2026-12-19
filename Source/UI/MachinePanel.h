@@ -57,6 +57,7 @@ private:
 
     std::function<double()> hostTempo;
     std::atomic<float>* spinDown = nullptr;
+    std::atomic<float>* spinLength = nullptr;
     std::atomic<float>* rpmChoice = nullptr;
     std::atomic<float>* tapeStopOn = nullptr;
     std::atomic<float>* tapeStopLength = nullptr;

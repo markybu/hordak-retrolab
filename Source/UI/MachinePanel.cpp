@@ -358,6 +358,7 @@ private:
 MachinePanel::MachinePanel (juce::AudioProcessorValueTreeState& apvts, std::function<double()> hostTempoBpm)
     : hostTempo (std::move (hostTempoBpm)),
       spinDown (apvts.getRawParameterValue (hordak::params::id::vinylSpinDown)),
+      spinLength (apvts.getRawParameterValue (hordak::params::id::vinylSpinLength)),
       rpmChoice (apvts.getRawParameterValue (hordak::params::id::vinylRPM)),
       tapeStopOn (apvts.getRawParameterValue (hordak::params::id::tapeStopOn)),
       tapeStopLength (apvts.getRawParameterValue (hordak::params::id::tapeStopLength)),
@@ -429,6 +430,8 @@ void MachinePanel::timerCallback()
 
     machine::Inputs inputs;
     inputs.spinDown = spinDown->load (std::memory_order_relaxed) >= hordak::dsp::vinylSpinTrigger;
+    inputs.spinLengthIndex = juce::jlimit (0, hordak::dsp::tapeStopLengthCount - 1,
+                                           juce::roundToInt (spinLength->load (std::memory_order_relaxed)));
     inputs.rpm = hordak::dsp::vinylRpmChoices[static_cast<size_t> (rpmIndex)];
     inputs.tapeStop = tapeStopOn->load (std::memory_order_relaxed) >= 0.5f;
     inputs.tapeStopLength = juce::jlimit (0, hordak::dsp::tapeStopLengthCount - 1,
