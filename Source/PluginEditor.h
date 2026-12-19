@@ -4,6 +4,7 @@
 
 #include "PluginProcessor.h"
 #include "UI/ControlPages.h"
+#include "UI/CorrelationMeter.h"
 #include "UI/FooterBar.h"
 #include "UI/GlobalBar.h"
 #include "UI/HordakLookAndFeel.h"
@@ -47,6 +48,7 @@ private:
     hordak::ui::TopBar topBar;
     hordak::ui::MeterComponent inMeter;
     hordak::ui::MeterComponent outMeter;
+    hordak::ui::CorrelationMeter correlationMeter;
     hordak::ui::ControlPages pages;
     hordak::ui::GlobalBar globals;
     hordak::ui::FooterBar footer;

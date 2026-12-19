@@ -1,12 +1,14 @@
 // Unit tests for the meters of the MODULES page: a stage's level is the mean square of its output and settles at a steady level,
 // each stage has its own slot, a level reads in VU with 0 VU at -18 dBFS, the needle has the ballistics of a VU meter, and the
-// valve lamp warms up and cools down rather than switching.
+// valve lamp warms up and cools down rather than switching. The stereo correlation of the output reads +1 for two equal channels,
+// -1 for two that cancel, about 0 for unrelated noise, and 0 in silence.
 
 #include <JuceHeader.h>
 
 #include <limits>
 
 #include "DSP/StageLevels.h"
+#include "DSP/StereoCorrelation.h"
 #include "UI/ValveLamp.h"
 #include "UI/VuMeter.h"
 
@@ -15,6 +17,7 @@ namespace
 
 using hordak::dsp::MeteredStage;
 using hordak::dsp::StageLevels;
+using hordak::dsp::StereoCorrelation;
 using hordak::ui::ValveLamp;
 using hordak::ui::VuMeter;
 
@@ -33,7 +36,7 @@ juce::AudioBuffer<float> constantBlock (float level, int samples)
 class MeterTests final : public juce::UnitTest
 {
 public:
-    MeterTests() : juce::UnitTest ("Stage levels, VU meter and valve lamp", "Hordak UI") {}
+    MeterTests() : juce::UnitTest ("Stage levels, VU meter, valve lamp and stereo correlation", "Hordak UI") {}
 
     void runTest() override
     {
@@ -133,6 +136,95 @@ public:
                 glow = ValveLamp::stepGlow (glow, false, 1.0 / 30.0);
 
             expect (glow < 0.1f, "dark after half a second, the glow is " + juce::String (glow));
+        }
+
+        beginTest ("the stereo correlation reads +1 for two equal channels, and -1 for one that is the inverse of the other");
+        {
+            StereoCorrelation same;
+            same.prepare (48000.0);
+            StereoCorrelation inverse;
+            inverse.prepare (48000.0);
+
+            juce::Random random (7);   // a fixed seed, so the test runs the same way every time
+            juce::AudioBuffer<float> equal (2, 512);
+            juce::AudioBuffer<float> opposite (2, 512);
+
+            for (int block = 0; block < 100; ++block)   // about one second of noise
+            {
+                for (int i = 0; i < 512; ++i)
+                {
+                    const auto sample = random.nextFloat() * 2.0f - 1.0f;
+                    equal.setSample (0, i, sample);
+                    equal.setSample (1, i, sample);
+                    opposite.setSample (0, i, sample);
+                    opposite.setSample (1, i, -sample);
+                }
+
+                same.process (equal, 512);
+                inverse.process (opposite, 512);
+            }
+
+            expectWithinAbsoluteError (same.getCorrelation(), 1.0f, 0.001f, "two equal channels");
+            expectWithinAbsoluteError (inverse.getCorrelation(), -1.0f, 0.001f, "two inverse channels");
+        }
+
+        beginTest ("unrelated noise in the two channels reads about 0");
+        {
+            StereoCorrelation unrelated;
+            unrelated.prepare (48000.0);
+
+            juce::Random leftRandom (11);
+            juce::Random rightRandom (23);
+            juce::AudioBuffer<float> buffer (2, 512);
+
+            for (int block = 0; block < 200; ++block)   // about two seconds
+            {
+                for (int i = 0; i < 512; ++i)
+                {
+                    buffer.setSample (0, i, leftRandom.nextFloat() * 2.0f - 1.0f);
+                    buffer.setSample (1, i, rightRandom.nextFloat() * 2.0f - 1.0f);
+                }
+
+                unrelated.process (buffer, 512);
+            }
+
+            expect (std::abs (unrelated.getCorrelation()) < 0.1f, "unrelated noise reads " + juce::String (unrelated.getCorrelation()));
+        }
+
+        beginTest ("silence reads 0 in the first silent block, and one channel alone reads +1 while it plays");
+        {
+            StereoCorrelation meter;
+            meter.prepare (48000.0);
+
+            juce::Random random (5);
+            juce::AudioBuffer<float> buffer (2, 512);
+
+            for (int block = 0; block < 10; ++block)
+            {
+                for (int i = 0; i < 512; ++i)
+                {
+                    const auto sample = random.nextFloat() * 2.0f - 1.0f;
+                    buffer.setSample (0, i, sample);
+                    buffer.setSample (1, i, sample);
+                }
+
+                meter.process (buffer, 512);
+            }
+
+            expectWithinAbsoluteError (meter.getCorrelation(), 1.0f, 0.001f, "equal channels before the silence");
+
+            buffer.clear();
+            meter.process (buffer, 512);
+            expectWithinAbsoluteError (meter.getCorrelation(), 0.0f, 0.001f, "silence reads 0 at once");
+
+            // One channel alone: the two channels are taken to be the same, so the reading is +1 while the signal plays.
+            juce::AudioBuffer<float> mono (1, 512);
+
+            for (int i = 0; i < 512; ++i)
+                mono.setSample (0, i, random.nextFloat() * 2.0f - 1.0f);
+
+            meter.process (mono, 512);
+            expectWithinAbsoluteError (meter.getCorrelation(), 1.0f, 0.001f, "one channel reads +1");
         }
     }
 };

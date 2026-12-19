@@ -5,6 +5,7 @@
 #include <atomic>
 
 #include "DSP/SignalChain.h"
+#include "DSP/StereoCorrelation.h"
 #include "Parameters/MidiLearn.h"
 #include "Parameters/ParameterCache.h"
 #include "Parameters/PluginState.h"
@@ -56,6 +57,9 @@ public:
     // The mean square of a metered stage's output, for its VU meter (see dsp::StageLevels). Read on the message thread.
     float getStageMeanSquare (hordak::dsp::MeteredStage stage) const noexcept;
 
+    // The stereo correlation of the output, from -1 to +1 (see dsp::StereoCorrelation). Read on the message thread.
+    float getStereoCorrelation() const noexcept;
+
     // The rates of the modulation in use, in Hz. The interface pulses its rings at them.
     enum class Modulation { wow, flutter, drift, warp };
     float getModulationRateHz (Modulation which) const noexcept;
@@ -97,6 +101,7 @@ private:
 
     std::atomic<float> inputPeak { 0.0f };
     std::atomic<float> outputPeak { 0.0f };
+    hordak::dsp::StereoCorrelation outputCorrelation;           // measured on the output in processBlock
     std::atomic<float> hostTempoBpm { 0.0f };                   // the host tempo, or 0 when the host gives none
     std::atomic<float> modulationRates[4];                      // wow, flutter, drift, warp
 

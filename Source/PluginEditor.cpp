@@ -37,6 +37,7 @@ HordakRetroLabEditor::HordakRetroLabEditor (HordakRetroLabProcessor& audioProces
     addAndMakeVisible (topBar);
     addAndMakeVisible (inMeter);
     addAndMakeVisible (outMeter);
+    addAndMakeVisible (correlationMeter);
     addAndMakeVisible (pages);
     addAndMakeVisible (globals);
     addAndMakeVisible (footer);
@@ -85,7 +86,10 @@ void HordakRetroLabEditor::resized()
     area.removeFromBottom (gap);
 
     inMeter.setBounds (area.removeFromLeft (meterWidth).reduced (juce::roundToInt (static_cast<float> (width) * 0.004f), 0));
-    outMeter.setBounds (area.removeFromRight (meterWidth).reduced (juce::roundToInt (static_cast<float> (width) * 0.004f), 0));
+    // The OUT column ends with the stereo correlation meter, under the OUT meter.
+    auto outColumn = area.removeFromRight (meterWidth).reduced (juce::roundToInt (static_cast<float> (width) * 0.004f), 0);
+    correlationMeter.setBounds (outColumn.removeFromBottom (rack::correlationHeightFor (width)));
+    outMeter.setBounds (outColumn);
     pages.setBounds (area);
 }
 
@@ -98,6 +102,7 @@ void HordakRetroLabEditor::timerCallback()
 
     inMeter.pushPeak (plugin.takeInputPeak(), interval);
     outMeter.pushPeak (plugin.takeOutputPeak(), interval);
+    correlationMeter.setValue (plugin.getStereoCorrelation());
 
     const auto bypassed = plugin.apvts.getRawParameterValue (hordak::params::id::bypass)->load() > 0.5f;
     pages.setBypassed (bypassed);

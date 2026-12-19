@@ -10,6 +10,7 @@
 - Tests: `Tests/CompressorTests.cpp` (11 sections) and `Tests/MeterTests.cpp` (6 sections). `Tests/UiTests.cpp` checks that each MODULES unit has a VU meter, that only the three tube modules have a valve, that TAPE and VINYL units have neither, and that the valve and the meter follow their own ON switch and stage level.
 - MIDI notes for the switches. Right-click BYPASS, a module's ON switch, or the TAPE and VINYL switches, and choose MIDI Learn. The next note-on from a pad or key is assigned to the switch, and each later note-on of that note toggles it. The note shows in the switch's tooltip, and its menu can clear it. Knobs keep the controller learn. Clear MIDI Map clears the notes too, and the notes are saved in the plugin's state.
 - Spin Length, a choice in the RECORD page of VINYL: the length of the Spin Down stop, in bars of the host tempo, from 8 bars to a quarter bar. The default, 2 bars, is 4 s at 120 BPM, as before. The tempo is 120 BPM when the host gives none. Like TAPE STOP, the stop takes its length and tempo when Spin Down turns on, so a tempo change during the stop does not change it. The layout now has 141 parameters.
+- A stereo correlation meter under the OUT meter: the correlation of the output, from -1 to +1. The bar grows to the right when the two channels agree, and to the left when they cancel, which is a warning for mono. It is averaged over about 0.3 s, and reads 0 in silence. It only measures the output, so no sound changes. Tests: `Tests/MeterTests.cpp` (three sections).
 
 ### Changed
 - The copyright holder and the plugin's company name are both Hordak Records. The company name is the vendor a DAW shows. The README and the installer (its publisher and copyright line) say so too. The macOS bundle identifier keeps its old value. A DAW identifies the plugin by its manufacturer and plugin codes, which did not change.
@@ -20,6 +21,7 @@
 ### Not checked yet
 - Nobody has listened to the compressor, and the valves and meters have not been seen in a DAW or on Windows. The compressor's defaults, the preset, the VU reference, the look of the valves and switches, and the VU meters on the five units without a valve are the author's choices, open for the owner (PROJECT_STATUS.md, decisions 22 to 27).
 - The Spin Length and the MIDI notes have not been tried in Ableton Live or on a MIDI device.
+- The stereo correlation meter has not been seen in a DAW. Its 0.3 s averaging is the author's choice.
 
 ## [Unreleased] — Tape delay and presets, 2026-12-16
 

@@ -66,6 +66,7 @@ Hordak-RetroLab/
 │   │   ├── TapeFilter.h/.cpp       high pass and low pass with resonance, and a tilt (a ModuleBase)
 │   │   ├── TapeCompressor.h/.cpp   tape compressor: RMS or peak detector, soft knee, makeup, tape drive and mix (a ModuleBase)
 │   │   ├── StageLevels.h/.cpp      the output level of each metered stage, averaged over about 30 ms, for the VU meters (not a ModuleBase)
+│   │   ├── StereoCorrelation.h/.cpp  the stereo correlation of the output, from -1 to +1, averaged over about 0.3 s (not a ModuleBase)
 │   │   ├── AnalogDrift.h/.cpp      slow level and tone drift, with no ON switch (not a ModuleBase)
 │   │   ├── MasterSection.h/.cpp    master: drive, tone, low and high cut (not a ModuleBase: no ON switch)
 │   │   ├── OutputProtection.h/.cpp stereo-linked lookahead limiter at 0 dBFS (not a ModuleBase: no ON switch)
@@ -99,6 +100,7 @@ Hordak-RetroLab/
 │       ├── MachineMotion.h         the machine's motion, apart from the painting (header only)
 │       ├── ControlPages.h/.cpp     the three pages in a juce::TabbedComponent
 │       ├── MeterComponent.h/.cpp   the IN and OUT meters; MeterBallistics.h, the fall of the peaks
+│       ├── CorrelationMeter.h/.cpp  the stereo correlation bar under the OUT meter (a Component)
 │       ├── GlobalBar.h/.cpp        the seven global knobs
 │       ├── TopBar.h/.cpp           the top bar (plugin only): the Hordak Records logo, the title, A, B and BYPASS
 │       ├── PresetBrowser.h/.cpp    the A and B buttons (plugin only; they use the processor's snapshots)
@@ -176,7 +178,7 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
   stay aligned when the module switches on.
 - The host tempo is also published as an atomic (`hostTempoBpm`, read by `getHostTempoBpm()`) for the machine's picture. Nothing on the audio thread reads it.
 - MIDI learn and the meters talk to the interface through atomics. `MidiLearn::handle` (called from `processBlock`) writes `learningIndex` and `controllerTargets` (one
-  slot per controller). `processBlock` writes `inputPeak`, `outputPeak` and `modulationRates`, and the editor's timer reads them. A controller message
+  slot per controller). `processBlock` writes `inputPeak`, `outputPeak`, the output's correlation (`StereoCorrelation`) and `modulationRates`, and the editor's timer reads them. A controller message
   sets its parameter with `setValueNotifyingHost`. The parameters it can reach are fixed in an array at construction.
 - The stage levels of the VU meters are atomics too: the chain writes one per metered stage in each block (`StageLevels`), and the editor's timer reads them through `getStageMeanSquare()`.
 - The morph and the snapshot copies run on the message thread. They write the parameters from the stored snapshots. The audio
@@ -223,6 +225,7 @@ Namespaces: the code is in `hordak::dsp`, `hordak::params`, `hordak::state` and 
 | Tape delay (60s, 70s, Dub; tempo sync) | `Source/DSP/TapeDelay.*` | 4d (done) |
 | Tape compressor (RMS or peak detector, soft knee) | `Source/DSP/TapeCompressor.*` | 4e (done) |
 | VU meters, valves and stage levels | `Source/DSP/StageLevels.*`, `Source/UI/VuMeter.*`, `Source/UI/ValveLamp.*` | 4e (done) |
+| Stereo correlation meter | `Source/DSP/StereoCorrelation.*`, `Source/UI/CorrelationMeter.*` | 2026-12-18 (done) |
 | Magnetic / loss | `Source/DSP/MagneticLoss.*` | 4a (done) |
 | Tape filter | `Source/DSP/TapeFilter.*` | 4a (done) |
 | Master section (drive, tone, cuts) | `Source/DSP/MasterSection.*` | 4c (done) |

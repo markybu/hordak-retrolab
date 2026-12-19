@@ -1063,3 +1063,13 @@ The last open item of Phase 6 was that the snapshot and MIDI logic lived in `Plu
 - **The code.** The new parameter `vinylSpinLength` is a choice. `VinylSettings` gained `spinLength` and `spinTempoBpm`, `VinylEngine` gives them to its `TapeStop`, and `SignalChain` supplies the host tempo. The layout registers 141 parameters, and the RECORD page shows the control.
 - **Verification.** GCC Release build: 0 warnings, 0 errors. `HordakTests`: 296 suites, 0 failures. The new section `TestVinylEngine_SpinDownBarsAndTempo` checks that 1 bar at 120 BPM stops in 2 s and 2 bars at 60 BPM in 8 s, measured from the last loud sample of a sine. The existing Spin Down test (3 to 5 s at the default) still passes.
 - **Not yet checked.** The stop length in Ableton Live is the owner's test.
+
+## 2026-12-18 — The stereo correlation meter
+
+- **The suggestion.** The owner accepted suggestion 4: a meter for the stereo correlation of the output. There was none.
+- **The reading.** `StereoCorrelation` (`Source/DSP/StereoCorrelation.*`) gives the correlation of the output's two channels, from -1 to +1. The products of the channels are averaged over about 0.3 s, and the reading is their ratio, so the level does not move it. +1 is the same signal in both channels, 0 is unrelated, and -1 is one channel inverted, which cancels in mono.
+- **The decisions.** The averages follow the output over about 0.3 s, which is the author's choice. A block in which both channels are quieter than -100 dBFS clears the averages, so the reading falls to 0 at once when a sound stops. Without that rule the averages would decay for several seconds, and the meter would hold +1 through the silence. A buffer with one channel reads +1 while it plays.
+- **The meter.** `CorrelationMeter` is a bar from -1 to +1, with its centre at 0, under the OUT meter: right for agreement, left for cancellation, with the marks -1, 0 and +1 and the caption CORR. It is a bar, not a goniometer (the dot display of left and right against each other). A goniometer would be a separate item.
+- **Wiring.** `processBlock` measures the output after the chain. The editor's 30 Hz timer reads the value through `getStereoCorrelation()`. The meter takes the bottom of the OUT column, 5 % of the window width (`rack::correlationHeightFor`), and the OUT meter keeps the rest. Nothing in the sound changes.
+- **Verification.** GCC Release build: 0 warnings, 0 errors. `HordakTests`: 299 suites, 0 failures. The three new sections in `Tests/MeterTests.cpp` check that two equal channels read +1 and two inverted ones -1, that unrelated noise reads within 0.1 of 0, and that silence reads 0 at once while one channel reads +1.
+- **Not checked yet.** How the meter looks and reads in Ableton Live is the owner's test.

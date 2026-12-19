@@ -24,6 +24,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout HordakRetroLabProcessor::cre
 void HordakRetroLabProcessor::prepareToPlay (double newSampleRate, int newSamplesPerBlock)
 {
     chain.prepare (newSampleRate, newSamplesPerBlock, 2);
+    outputCorrelation.prepare (newSampleRate);
     setLatencySamples (chain.getLatencySamples());
 }
 
@@ -69,6 +70,7 @@ void HordakRetroLabProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
     raisePeak (inputPeak, buffer.getMagnitude (0, buffer.getNumSamples()));
     chain.process (buffer);
     raisePeak (outputPeak, buffer.getMagnitude (0, buffer.getNumSamples()));
+    outputCorrelation.process (buffer, buffer.getNumSamples());
 }
 
 void HordakRetroLabProcessor::raisePeak (std::atomic<float>& peak, float value) noexcept
@@ -88,6 +90,11 @@ float HordakRetroLabProcessor::takeInputPeak() noexcept
 float HordakRetroLabProcessor::takeOutputPeak() noexcept
 {
     return outputPeak.exchange (0.0f, std::memory_order_relaxed);
+}
+
+float HordakRetroLabProcessor::getStereoCorrelation() const noexcept
+{
+    return outputCorrelation.getCorrelation();
 }
 
 float HordakRetroLabProcessor::getStageMeanSquare (hordak::dsp::MeteredStage stage) const noexcept

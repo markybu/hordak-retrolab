@@ -23,6 +23,12 @@ inline int meterWidthFor (int windowWidth) noexcept
     return juce::roundToInt (static_cast<float> (windowWidth) * 0.055f);
 }
 
+// The height of the stereo correlation meter, at the foot of the OUT column. It scales with the window, as the meter columns do.
+inline int correlationHeightFor (int windowWidth) noexcept
+{
+    return juce::roundToInt (static_cast<float> (windowWidth) * 0.05f);
+}
+
 // The rack is the width between the two meter columns. Its faceplates are as wide as the rack, ears included.
 inline int rackWidthFor (int windowWidth) noexcept
 {

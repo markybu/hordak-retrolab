@@ -44,6 +44,7 @@ set(HORDAK_DSP_SOURCES
     Source/DSP/TapeDelay.cpp
     Source/DSP/TapeCompressor.cpp
     Source/DSP/StageLevels.cpp
+    Source/DSP/StereoCorrelation.cpp
     Source/DSP/MasterSection.cpp
     Source/DSP/OutputProtection.cpp
     Source/DSP/VinylEngine.cpp
@@ -75,6 +76,7 @@ set(HORDAK_UI_SHARED_SOURCES
     Source/UI/GlobalBar.cpp
     Source/UI/MachinePanel.cpp
     Source/UI/MeterComponent.cpp
+    Source/UI/CorrelationMeter.cpp
     Source/UI/VuMeter.cpp
     Source/UI/ValveLamp.cpp)
 
